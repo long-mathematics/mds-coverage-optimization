@@ -9,6 +9,8 @@ Research manuscripts by **Christopher D. Long** on two closely related allocatio
 | **I. Optimal Allocations for Gamma Completion and MDS Recovery** | Complete common-Gamma optimizer classification and global support staircase, with unique transverse crossings and exact boundary ties | [PDF](gamma_mds_active_uniform.pdf) · [LaTeX](gamma_mds_active_uniform.tex) |
 | **II. Nonuniform Coverage and the Terminal-Cloud Staircase** | Active-uniform expected-defect minimizers and an exact adjacent-support staircase | [PDF](terminal_cloud_staircase.pdf) · [LaTeX](terminal_cloud_staircase.tex) |
 
+Both manuscripts were submitted to Hexagon on December 1, 2026 (New York time). The [deposit history](docs/HEXAGON.md) records the source revision and publication status.
+
 Both manuscripts are standalone, with principal results stated near the beginning. Their cross-references are bibliographical: neither paper's optimizer or staircase theorem depends on the companion theorem. The [PDF manifest](docs/pdf_manifest.json) records the current page counts and source/PDF hashes. Stable filenames are retained when a title or result changes.
 
 ### Paper I: deadline success
