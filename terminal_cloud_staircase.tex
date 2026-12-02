@@ -30,12 +30,13 @@
 
 \title{Nonuniform Coverage and the\\Terminal-Cloud Staircase}
 \author{Christopher D. Long}
-\date{December 1, 2026}
+\date{December 1, 2026 (revised manuscript)}
 \hypersetup{pdftitle={Nonuniform Coverage and the Terminal-Cloud Staircase},pdfauthor={Christopher D. Long}}
 \begin{document}
 \maketitle
 \begin{abstract}
 For independent Poisson read counts with a common recovery threshold, we minimize the expected number of unrecovered types under a fixed total read intensity. At threshold one, full uniformity is uniquely optimal. At higher thresholds, every minimizer is uniform on its positive support. We solve the remaining discrete optimization: the optimal support grows through an exact nondecreasing staircase with unique adjacent crossings and no skipped support sizes. A two-point collapse argument gives the optimizer classification, while the elasticity of a Poisson tail orders the phase boundaries. The staircase extends to every real Gamma shape greater than one. For exactly \(m\) multinomial reads, we classify all expected-coverage optimizers, including unequal two-type ties at \(m=2t-1\). We also give concentration bounds and conservative guarantees under calibration uncertainty and random sampling environments. These bounds concern specified allocations; the expected-defect objective must be distinguished from the probability of recovering a prescribed number of types.
+The fixed-read support crossings are ordered, and their asymptotic spacing ensures that every sufficiently large support wins at an integer read budget.
 \end{abstract}
 
 \section{Introduction}
@@ -775,6 +776,111 @@ their explicit optimizers.
 \end{proof}
 
 
+\subsection{Support transitions at fixed read counts}
+For a real budget \(m\ge t\) define the interpolation
+\[
+ f_m(x)=\frac{(m)_t}{(t-1)!}\int_0^x u^{t-1}(1-u)^{m-t}\,du,
+ \qquad A_s(m)=s f_m(1/s),\qquad s\ge1,
+\]
+where \((m)_t=m(m-1)\cdots(m-t+1)\). The beta integral gives
+\(f_m(1)=1\). For integer \(m\), \(f_m\) is the binomial tail in
+Theorem~\ref{thm:fixed-cloud}.
+
+\begin{theorem}[Ordered fixed-read support transitions]\label{thm:fixed-support-phases}
+Fix an integer threshold \(t\ge2\). For each \(q\ge1\) there is a unique
+real \(b_q>t\) with \(A_q(b_q)=A_{q+1}(b_q)\).
+The crossings are transverse, \(b_1=2t-1\), and \(b_q<b_{q+1}\).
+Among the first \(n\) supports, each \(q\) wins strictly between its
+two adjacent crossings, with the first and last intervals extended to
+the endpoints \(t\) and infinity. At \(b_q\) exactly \(q,q+1\) win
+when both are available. Restricting to integer read counts, the
+smallest and largest optimal support are nondecreasing for \(m\ge t\).
+\end{theorem}
+\begin{proof}
+For \(s_2>s_1\ge1\), \(A_{s_2}(m)/A_{s_1}(m)\) equals \(s_2/s_1\)
+times the conditional probability of \([0,1/s_2]\) within \([0,1/s_1]\)
+for density proportional to \(u^{t-1}(1-u)^{m-t}\).
+Its logarithmic derivative in \(m\) is the difference of the two
+conditional means of \(\log(1-u)\). This is strictly positive since
+the shorter interval excludes precisely the larger values of \(u\).
+The integrals and their derivatives are finite also when \(s_1=1\).
+The ratio is \((s_1/s_2)^{t-1}<1\) at \(m=t\) and tends to
+\(s_2/s_1>1\) as the beta density concentrates at zero. For example
+its unconditional mean is \(t/(m+1)\). This gives a unique
+transverse crossing for every pair.
+
+For \(s>1\), the derivative \(\partial_s A_s(m)\) has the sign of \(B(s,m)-1\), where
+\[
+ B(s,m)=\frac{f_m(1/s)}{f'_m(1/s)/s}
+ =\int_0^1 u^{t-1}\left(1+\frac{1-u}{s-1}\right)^{m-t}\,du .
+\]
+For \(m>t\), this decreases strictly from infinity to \(1/t\) as
+\(s\) goes from one to infinity. Hence \(A_s(m)\) increases up to
+one peak and then decreases. If two consecutive integer supports tie,
+the peak is strictly between them and every other integer does worse.
+In particular at \(b_q\) we have \(A_{q+2}<A_{q+1}\), so
+\(b_{q+1}>b_q\) by the crossing orientation. For \(m=t\),
+\(A_s=s^{1-t}\). At \(m=2t-1\), binomial symmetry at \(1/2\) gives
+\(A_2=A_1=1\). Chaining the adjacent comparisons proves the interval
+and tie assertions. Theorem~\ref{thm:fixed-cloud} supplies every
+optimizing law at integer budgets, including the unequal two-type
+laws when \(m=2t-1\).
+\end{proof}
+
+\begin{proposition}[Late crossings on the integer read lattice]\label{prop:fixed-crossing-spacing}
+Let \(\rho=\rho_t\) be the positive root of
+\(\int_0^1 u^{t-1} e^{\rho(1-u)}\,du=1\), the peak parameter
+of the Poissonized staircase. Put
+\[
+ J_j=\int_0^1u^{t-1}(1-u)^je^{\rho(1-u)}\,du,\qquad
+ h_t=t-\rho/2+\rho J_2/(2J_1).
+\]
+At fixed \(t\ge2\), \(b_q=\rho q+h_t+O_t(q^{-1})\).
+In particular \(b_q-b_{q-1}\to\rho>1\). Every sufficiently large
+support size is uniquely optimal at some integer budget whenever that
+support is available.
+\end{proposition}
+\begin{proof}
+For \(m=\rho q+h\), \(s=q+d\), with \(h\) bounded and \(0\le d\le1\),
+Taylor expansion uniformly for \(0\le y\le1\) gives
+\[
+ (m-t)\log(1+y/(s-1))=\rho y+
+ \frac{(h-t+\rho(1-d))y-\rho y^2/2}{q}+O_t(q^{-2}).
+\]
+In \(B(s,m)\) use \(y=1-u\) and integrate. The other factor in
+\(\partial_s A_s=(f'_m(1/s)/s)(B-1)\) is
+\(c_t+O_t(q^{-1})\), with \(c_t=\rho^te^{-\rho}/(t-1)!>0\),
+by its explicit density. Integration over \(0\le d\le1\) yields
+\[
+ A_{q+1}(m)-A_q(m)=c_t J_1(h-h_t)/q+O_t(q^{-2}).
+\]
+First take \(h=h_t\pm1\) to bracket the zero, then apply the same
+uniform estimate at the zero to obtain the asserted error.
+The integral defining \(\rho\) at \(1\) is at most
+\(\int_0^1u e^{1-u}\,du=e-2<1\).
+Thus the open interval between successive crossings eventually has length
+greater than one and contains an integer.
+\end{proof}
+
+\subsection{A risk-sensitive terminal cloud}
+\begin{proposition}[Risk can force unequal positive allocations]\label{prop:cloud-risk-asymmetry}
+For two independent Poisson counts, threshold two, total intensity
+\(13\), and \(\theta=\log 10000\), every minimizer of
+\(\E e^{\theta U}\) gives both types positive, unequal intensities.
+Here \(U\) counts the types below threshold.
+\end{proposition}
+\begin{proof}
+Write \(F(x)=1-(1+x)e^{-x}\), \(\alpha=1-e^{-\theta}\), and
+\(J(x)=F(x)+F(13-x)-\alpha F(x)F(13-x)\).
+Independence gives \(\E e^{\theta U}=e^{2\theta}(1-\alpha J(x))\).
+The exact rational certificate in the companion paper
+\cite[Example on frozen-pair equalization]{LongGamma2026} gives
+\(J(3)-J(0)>12/10^6\) and \(J(3)-J(13/2)>9/10^6\) at this \(\alpha\).
+Symmetry gives \(J(13)=J(0)\). By continuity there is a minimizer,
+and all three allocations uniform on their positive support are
+strictly worse than \((3,10)\).
+\end{proof}
+
 \section{Bias, random environments, and calibration}
 \label{sec:random-environments}
 \begin{theorem}[Uniform benchmark and perturbative bias penalty]\label{thm:uniform-penalty}
@@ -942,9 +1048,16 @@ needs an additional argument.
 \section{Further questions and verification scope}
 The expected-cloud staircase applies to integer Poisson thresholds and to common real Gamma requirements. The companion
 MDS support phases are settled independently in~\cite{LongGamma2026}.
-Theorem~\ref{thm:fixed-cloud} gives the exact finite comparison for the fixed-read mean. How its winning support changes with the integer read count remains open here. Further questions concern the fixed-read probability of recovering at least \(k\) types beyond the first feasible budget,
-heterogeneous recovery costs, and risk-sensitive objectives such as a
-terminal-cloud moment-generating function.
+Theorems~\ref{thm:fixed-cloud} and~\ref{thm:fixed-support-phases}
+give the maximizing laws for the fixed-read mean and order their
+crossings. Proposition~\ref{prop:fixed-crossing-spacing} shows that
+every sufficiently large support occurs on the integer lattice.
+Whether a finite early support can be skipped at integer read counts
+is open here. For risk-sensitive objectives, Proposition~\ref{prop:cloud-risk-asymmetry}
+excludes a general equal-on-support principle. Characterizing the
+unequal minimizers and the effect of heterogeneous costs remains open.
+Kleiner~\cite{Kleiner2026} studies a different risk model in which each
+unseen type can disappear before its first observation.
 Independent reconstruction given the full counts, and monotonicity
 when transferring between read budgets, remain essential hypotheses.
 
@@ -955,7 +1068,7 @@ proof-assistant certification is claimed. The original comprehensive
 source is preserved separately as an archive rather than included as
 a third active paper.
 
-\begin{thebibliography}{99}\raggedright
+\begin{thebibliography}{99}\raggedright\setlength{\itemsep}{0pt}
 
 \bibitem{Abraham2026} H. Abraham, I. Feldman, and E. Yaakobi,
 Analyzing Collection Strategies: A Computational Perspective on the Coupon Collector Problem,
@@ -994,10 +1107,13 @@ Optimizing the coverage depth in coding schemes for DNA data storage,
 Birthday paradox, coupon collectors, caching algorithms and self-organizing search,
 \href{https://doi.org/10.1016/0166-218X(92)90177-C}{\emph{Discrete Applied Mathematics} 39 (1992), 207--229}.
 
+\bibitem{Kleiner2026} I. Kleiner, The fragile coupon collector:
+random deadlines, critical fragility, and optimal sampling,
+\href{https://doi.org/10.3390/math14203729}{\emph{Mathematics} 14 (2026), 3729}.
+
 \bibitem{LongGamma2026} C. D. Long,
 Optimal Allocations for Gamma Completion and MDS Recovery,
-companion manuscript (2026),
-\href{https://github.com/long-mathematics/mds-coverage-optimization/blob/main/gamma_mds_active_uniform.tex}{repository source}.
+companion manuscript, \href{https://hexagonmath.org/2612.00173v1}{Hexagon 2612.00173v1} (2026).
 \bibitem{AgraliGeunes2009} S. A\u{g}ral\i{} and J. Geunes,
 Solving knapsack problems with S-curve return functions,
 \href{https://doi.org/10.1016/j.ejor.2007.10.060}{\emph{European Journal of Operational Research} 193 (2009), 605--615}.

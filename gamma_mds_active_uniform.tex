@@ -30,12 +30,13 @@
 
 \title{Optimal Allocations for Gamma Completion\\and MDS Recovery}
 \author{Christopher D. Long}
-\date{December 1, 2026}
+\date{December 1, 2026 (revised manuscript)}
 \hypersetup{pdftitle={Optimal Allocations for Gamma Completion and MDS Recovery},pdfauthor={Christopher D. Long}}
 \begin{document}
 \maketitle
 \begin{abstract}
-We optimize the probability that at least \(k\) of \(n\) independent Gamma requirements finish by a prescribed deadline, subject to a fixed total allocation rate. For a common shape greater than one, every maximizing allocation is uniform on its positive support. We completely classify the resulting support phases for \(k\ge2\): two support curves either are strictly ordered at every positive budget or have a unique transverse crossing in favor of the larger support. A continuous interpolation is strictly log-concave in the logarithm of support size. Consequently the optimal supports form a consecutive staircase from the small-budget winner through full support, with no re-entry or skipped transition and exactly two adjacent supports at each phase boundary. The allocation proof combines pivotal probabilities, log-concavity of Bernoulli convolutions, and a mixed Gamma tail-ratio bound; the support proof uses cumulative-hazard geometry, exponential order statistics, and the Pr\'ekopa--Leindler inequality. Shapes below one have a unique full-uniform optimum. At shape one, the same holds for \(k\ge2\), while every allocation ties for \(k=1\). For shapes greater than one and \(k=1\), one active coordinate is optimal. Integer shapes give Poissonized MDS recovery. For fixed \(k\ge2\) and shape \(\tau>1\), the late crossing budgets grow as \((\tau-1)q^2\log q/(k-1)\), with an explicit second-order expansion. We classify the degenerate stability threshold and give sufficient conditions for other common recovery responses.
+We maximize the probability that at least \(k\) of \(n\) independent Gamma requirements finish by a deadline, given a fixed total rate. For common shape \(\tau>1\), every optimizer is uniform on its positive support. For \(k\ge2\), the optimal support visits every integer from its small-budget winner through \(n\). Each transition is transverse, with a tie between exactly two adjacent supports. The late transition budgets grow as \((\tau-1)q^2\log q/(k-1)\) at fixed \(k,\tau\), with an explicit second-order expansion. We classify the equality cases at shapes at or below one and for a single required recovery. The proofs use a mixed Gamma tail-ratio inequality, pivotal probabilities, and strict log-concavity in logarithmic support.
+For deterministic read counts, we resolve two double recoveries among up to six types at every budget, and all feasible multi-copy, multi-type cases through ten reads for arbitrary catalogue size. When the recovery target grows proportionally to dimension, we determine the optimized fixed-read decoding probability in its normal transition window. At late deterministic deadlines we prove uniqueness and obtain the first allocation correction for unequal quotas. For sufficiently large common shape, equal rates on exactly \(k\) types minimize mean completion time.
 \end{abstract}
 
 \section{Introduction}
@@ -106,7 +107,7 @@ Section~\ref{sec:perturbation} gives a perturbation bound for finite
 comparisons.
 
 \paragraph{Related work and scope.}
-Nonuniform coupon collection and its links to caching were developed in \cite{FGT1992}. Equal non-null probabilities are stochastically optimal for collecting a prescribed number of distinct types \cite{Anceaume2015}; this supplies the first-copy benchmark. For integer shapes and \(k=n\), full uniformity is also the singleton-package specialization of the Poissonized multiple-copy result in~\cite{LongPackages2026}. The DNA coverage study \cite{BarLevSabaryGabrysYaakobi2025} states its uniform-allocation theorem for the first-copy case. Computational methods for collecting multiple copies of any prescribed number of types are given in \cite{Abraham2026}. Our companion paper \cite{LongCloud2026} treats the separable expected-defect objective and proves its exact support staircase. That is a different objective, and neither its optimizer nor its phase diagram automatically optimizes deadline success.
+Nonuniform coupon collection and its links to caching were developed in \cite{FGT1992}. Equal non-null probabilities are stochastically optimal for collecting a prescribed number of distinct types \cite{Anceaume2015}; this supplies the first-copy benchmark. For integer shapes and \(k=n\), full uniformity is also the singleton-package specialization of the Poissonized multiple-copy result in~\cite{LongPackages2026}. The DNA coverage study \cite{BarLevSabaryGabrysYaakobi2025} states its uniform-allocation theorem for the first-copy case. For equal integer quotas on all types, the fixed-read full-uniform comparison also follows from classical multinomial majorization~\cite{Olkin1972}. Zderzhikov and Shabanov~\cite{Zderzhikov2026} optimize complete collection with group draws. The radial residual-mass order in~\cite{LongResidual2026} concerns first discoveries. Computational methods for collecting multiple copies of any prescribed number of types are given in \cite{Abraham2026}. Our companion paper \cite{LongCloud2026} treats the separable expected-defect objective and proves its exact support staircase. That is a different objective, and neither its optimizer nor its phase diagram automatically optimizes deadline success.
 
 Dupraz et al.~\cite{Dupraz2026} optimize the rate split between inner and outer codes for average read cost. Gross et al.~\cite{Gross2026} optimize the choice of linear code for full-span recovery. We hold the recovery rule fixed and optimize the sampling law. Cao, Zhou and Chen~\cite{CaoZhouChen2026} estimate retrieval reliability for specified channel distributions. Cao and Kiah~\cite{CaoKiah2026} optimize a systematic/parity ratio for asymptotic mean random access to a specified information symbol. Here the target is a deadline for recovering any \(k\) types. At the minimum feasible fixed-read budget, the leading polynomial also occurs in Tur\'an graph inducibility; Corollary~\ref{cor:first-fixed-budget} gives the correspondence.
 
@@ -1683,6 +1684,76 @@ Substituting \(\log w_q=\log\log q+\log(a/d)+o(1)\) at that zero
 proves the expansion.
 \end{proof}
 
+\subsection{A proportional recovery target}
+The optimized deadline at a specified confidence admits a different
+expansion when the recovery target grows in proportion to dimension.
+
+\begin{theorem}[Optimized deadlines at a proportional target]\label{thm:proportional-quantile}
+Fix a shape \(\tau>1\), confidence \(0<\alpha<1\), and integers
+\(k=k(n)\) with \(\kappa_n=k/n\to\kappa\in(0,1)\).
+Write \(F,g\) for the unit-rate Gamma distribution and density,
+\(\rho\) for the unique maximum point of \(F(x)/x\), and
+\(z_\alpha\) for the standard normal \(\alpha\)-quantile. Define
+\[
+ s_n=\min\{1,\kappa_n/F(\rho)\},\qquad
+ u_n=\kappa_n/s_n,\qquad x_n=F^{-1}(u_n).
+\]
+The least budget \(M_\alpha\) at which some law reaches success
+probability \(\alpha\) satisfies
+\[
+ M_\alpha=n s_n x_n+
+ \sqrt n\,z_\alpha\frac{\sqrt{s_n u_n(1-u_n)}}{g(x_n)}+O(1).
+\]
+Every optimizing support size satisfies \(q=n s_n+O(\sqrt n)\).
+The formula includes \(\kappa=F(\rho)\).
+\end{theorem}
+\begin{proof}
+The active-uniform theorem reduces the quantile problem to the
+supports \(k\le q\le n\). On each support let \(p\) solve
+\(\Pbb(\Bin(q,p)\ge k)=\alpha\). Its budget is \(q F^{-1}(p)\).
+When \(u=k/q\) lies in a compact subinterval of \((0,1)\),
+the Berry--Esseen bound~\cite{Berry1941} gives, uniformly,
+\[
+ p=u+z_\alpha\sqrt{u(1-u)/q}+O(q^{-1}).
+\]
+Indeed, Chebyshev's inequality in the appropriate tail first gives
+\(|p-u|=O(q^{-1/2})\), with a constant depending only on \(\alpha\).
+The normal approximation then has uniform error \(O(q^{-1/2})\),
+including the threshold shift from \(k\) to \(k-1\). Inverting the
+normal distribution locally at the fixed confidence and replacing
+\(p(1-p)\) by \(u(1-u)\) gives the stated error in \(p\).
+
+Put \(s=q/n\), \(u=\kappa_n/s\), and \(x=F^{-1}(u)\). Taylor's
+formula now gives the support budget uniformly as
+\[
+ n A(s)+\sqrt n\,B(s)+O(1),\quad
+ A(s)=sx,\qquad B(s)=z_\alpha\sqrt{s u(1-u)}/g(x).
+\]
+If \(q/n\to\kappa\), then \(u\to1\) and the same Chebyshev bound
+forces \(p\to1\). The budget divided by \(n\) diverges. Such
+supports cannot minimize since \(q=n\) gives a bounded scaled
+budget. All minimizing sequences therefore stay in the stated
+compact regime.
+
+The sign of \((F(x)/x)'\) is that of \(xg(x)-F(x)\). The latter
+has derivative \(xg'(x)\), positive up to \(\tau-1\) and negative
+afterwards, and tends to \(-1\). Thus \(\rho>\tau-1\) is unique.
+Since \(A(s)=\kappa_n x/F(x)\), its unique constrained minimum
+is at \(s_n\). By compactness and the uniform approximation, every
+optimizing \(s\) approaches \(\lim s_n\). Near \(s_n\) one has
+\[
+ A'(s)=x-F(x)/g(x),\qquad
+ A''(s)=-F(x)^2g'(x)/(s g(x)^3)>0 .
+\]
+There is a uniform positive curvature bound here, including the
+transition at the cap. Also \(B\) is uniformly Lipschitz. A nearest
+feasible lattice point to \(s_n\) gives budget at most
+\(nA(s_n)+\sqrt n B(s_n)+O(1)\). The quadratic lower bound
+\(A(s)\ge A(s_n)+c|s-s_n|^2\) and Lipschitz bound on \(B\) give
+the reverse estimate by completing the square. They also imply
+\(|s-s_n|=O(n^{-1/2})\) for every optimal support.
+\end{proof}
+
 \subsection{Fixed reads at the first feasible deadline}
 \begin{corollary}[First feasible fixed-read budget]\label{cor:first-fixed-budget}
 For integer \(t\ge2\) and \(n\ge k\ge1\), let exactly \(kt\) independent
@@ -1734,6 +1805,626 @@ active-uniform candidates only: a global allocation theorem for a
 different response requires a separate argument, such as the criterion
 in Section~\ref{subsec:common-recovery-criterion}.
 \end{remark}
+
+\subsection{Late fixed-read deadlines and unequal quotas}\label{sec:fixed-late}
+Consider exactly \(m\) independent reads of law \(p\in\Delta_n\), where
+\(\Delta_n=\{p\ge0:\sum_i p_i=1\}\). Type \(i\) requires \(t_i\ge1\)
+copies. All type counts have their joint multinomial law. The next result
+holds for fixed dimension, recovery target and integer quotas as the
+read count grows.
+
+\begin{theorem}[Optimal fixed-read allocation at late deadlines]\label{thm:fixed-late}
+Let \(2\le k\le n\), \(r=n-k+1\), \(v=(k-1)/n\),
+\(a_i=t_i-1\), and
+\[
+ b_i=-a_i\log(k-1)-\log(a_i!),\qquad
+ \bar a=n^{-1}\sum_i a_i,\quad \bar b=n^{-1}\sum_i b_i .
+\]
+For all sufficiently large \(m\) there is a unique law maximizing the
+probability of recovering at least \(k\) types. It satisfies
+\[
+ p_i^*(m)=\frac1n+\frac{v}{m}
+  [(a_i-\bar a)\log m+b_i-\bar b]+O\!\left(\frac{(\log m)^2}{m^2}\right).
+\]
+The minimum failure probability is asymptotic to
+\(\binom nr v^m m^{r\bar a}e^{r\bar b}\).
+For equal quotas the unique optimum is exactly uniform for every
+sufficiently large integer \(m\).
+\end{theorem}
+\begin{proof}
+For a set \(S\) of types let \(p(S)=\sum_{i\in S}p_i\), and let \(P_S\)
+be the probability that every type in \(S\) fails. With
+\(j=\sum_{i\in S}j_i\) and the falling factorial \((m)_j\),
+\[
+ P_S=\sum_{0\le j_i\le a_i}(m)_j(1-p(S))^{m-j}
+             \prod_{i\in S}\frac{p_i^{j_i}}{j_i!}.
+\]
+Failure is the union of the events indexed by \(|S|=r\).
+Its probability \(D_m\) is a continuous polynomial, so it attains a
+minimum. Introduce tangent coordinates \(z\), \(\sum z_i=0\), by
+\[
+ p_i=n^{-1}+\frac vm[(a_i-\bar a)\log m+b_i-\bar b+z_i],
+ \qquad C_m=v^m m^{r\bar a}e^{r\bar b}.
+\]
+For \(|S|=r\), uniformly for \(\|z\|_\infty=O(\log m)\),
+\[
+ P_S/C_m=e^{-z(S)}(1+O((\log m)^2/m)),\qquad z(S)=\sum_{i\in S} z_i.
+\]
+To see this, factor out the term with every \(j_i=a_i\).
+Other terms are smaller by \(O(1/m)\) in total, since all \(p_i\)
+and \(1-p(S)\) stay bounded away from zero. The factors
+\(m^{-j}(m)_j\) tend to one with error \(O(1/m)\).
+Writing \(1-p(S)=v(1-h/m)\), one has
+\(h=\sum_{i\in S}[(a_i-\bar a)\log m+b_i-\bar b+z_i]\) and
+\((1-h/m)^m=e^{-h}(1+O(h^2/m+1/m))\).
+The remaining leading constant is
+\(\prod_{i\in S}\big[(nv)^{-a_i}/a_i!\big]=\exp(\sum_{i\in S}b_i)\),
+giving the formula. In particular, taking \(z=0\) in the union bound
+gives \(\min D_m=O(C_m)\).
+
+At an optimizer, \((1-p(S))^m\le P_S\le D_m=O(C_m)\) for every
+\(r\)-set. Hence \(p(S)-r/n\ge-O(\log m/m)\).
+The sum of all these differences is zero, so they are bounded above at
+the same scale. Subtracting two \(r\)-set sums that differ in one element
+bounds each pairwise coordinate difference, since \(1\le r<n\).
+This yields \(p_i=1/n+O(\log m/m)\) and \(z_i=O(\log m)\).
+The more precise estimate for \(P_S/C_m\) now bounds every \(e^{-z(S)}\)
+from above. Repeating the zero-sum and pair-difference argument puts all
+optimizers in one fixed compact ball of the tangent space.
+
+On any such ball the normalized failure function and its first two
+derivatives converge to those of
+\(\Phi(z)=\sum_{|S|=r}e^{-z(S)}\), with error \(O((\log m)^2/m)\).
+Here are the derivative details. In the factored multinomial formula,
+differentiation of a bounded-degree factor in \(p_i\) or \(1-p(S)\)
+carries a factor \(O(1/m)\). For the powered term the first and second
+derivatives in \(h\) of \(m\log(1-h/m)+h\) are
+\(-h/(m-h)\) and \(-m/(m-h)^2\). Thus the factored error estimate
+holds through order two on bounded \(z\)-sets. Intersections of two or
+more distinct \(r\)-set events correspond to sets of size at least
+\(r+1\). For size below \(n\), their powered base is bounded strictly
+below \(v\), and both derivatives have exponentially small normalized
+size, even after multiplication by any fixed power of \(m\).
+The full-set event vanishes when \(m>\sum_i a_i\).
+Finite inclusion--exclusion gives the claimed convergence.
+
+On the tangent space the Hessian quadratic form of \(\Phi\) is
+\(\sum_{|S|=r}e^{-z(S)}w(S)^2\). If it vanishes, the same subset
+differences give \(w_i=w_j\) for all pairs and hence \(w=0\).
+It has a positive lower eigenvalue bound on the compact ball.
+Consequently \(D_m\) is strictly convex there for large \(m\);
+all its optimizers are interior and there is only one. Since the
+tangent gradient of \(\Phi\) vanishes at zero by symmetry, the uniform
+gradient bound and strong convexity give \(z^*=O((\log m)^2/m)\).
+This proves the expansion and the failure constant \(\Phi(0)=\binom nr\).
+With equal quotas, permutation symmetry and uniqueness force exact
+uniformity.
+\end{proof}
+
+
+\subsection{All deadlines for two recoveries among three types}
+\begin{theorem}[First intermediate fixed-read phase diagram]\label{thm:fixed-three}
+Take three types, two required recoveries and a common quota of two.
+For \(m\le3\) all laws have zero success probability. At \(m=4,5\)
+the unique optimal law up to permutation is \((0,1/2,1/2)\), with
+failure probability \(5/8,3/8\), respectively. At every \(m\ge6\)
+the unique optimum is \((1/3,1/3,1/3)\); the failure probability
+there is \((m^2+m+1)/3^{m-1}\).
+\end{theorem}
+\begin{proof}
+Homogenize the sorted probabilities as \((a,b,c)/S\), where
+\(a=x,\ b=x+y,\ c=x+y+z,\ S=a+b+c>0\) and \(x,y,z\ge0\).
+For \(m\ge4\), a failed sample has one unique type of multiplicity
+at least two, and each other multiplicity is zero or one. Thus the
+homogeneous numerator of failure, with denominator \(S^m\), is
+\[
+ D_m=\sum_{\rm cyc}a^{m-2}T_a(m),\qquad
+ T_a(m)=a^2+ma(b+c)+m(m-1)bc .
+\]
+Put \(P(m)=m^2+m+1\). At the uniform law failure is
+\(P(m)/3^{m-1}\). By multiplication of the displayed linear factors,
+the three polynomials
+\[
+ 8D_4-5S^4,\qquad 8D_5-3S^5,\qquad 243D_6-43S^6
+\]
+have respectively \(13,19,25\) nonzero coefficients with minima
+\(3,5,200\). For \(m=4,5\) the coefficients of \(x^m,z^m\)
+are respectively \((99,3),(15,5)\); for \(m=6\) the coefficients
+of \(y^6,z^6\) are \((650,200)\). Hence the first two bounds
+are strict unless \(x=z=0\), and the third is strict unless
+\(y=z=0\). Substitution gives equality in the stated cases.
+
+For the infinite part it suffices to show that
+\(3^{m-1}D_m/(S^mP(m))\) is nondecreasing for \(m\ge6\) on
+every ray. Write \(m=6+d\) and define
+\[
+ H_a=a^4\{3P(m)aT_a(m+1)-P(m+1)S T_a(m)\},
+\]
+with \(H_b,H_c\) by cyclic permutation. The required sign equals
+the sign of \(c^d H_c+b^d H_b+a^d H_a\). In the variables
+\(x,y,z,d\), each of \(H_c,H_c+H_b,H_c+H_b+H_a\) has nonnegative
+coefficients. For reproducibility, the table gives the number of
+nonzero coefficients and the least of them in each power of \(d\).
+\[
+\begin{array}{c|ccccc}
+ & d^0&d^1&d^2&d^3&d^4\\ \hline
+ H_c &(35,72)&(35,24)&(35,2)&(34,1)&(26,1)\\
+ H_c+H_b &(35,72)&(35,24)&(35,2)&(34,2)&(26,1)\\
+ H_c+H_b+H_a &(33,72)&(33,24)&(33,2)&(32,2)&(24,2)
+\end{array}
+\]
+These entries follow by polynomial expansion, also reproduced in the
+repository. Summation by parts now gives
+\[
+ (c^d-b^d)H_c+(b^d-a^d)(H_c+H_b)+a^d(H_c+H_b+H_a)\ge0,
+\]
+using the constant polynomial one for the zeroth powers. The strict
+bound at six reads therefore persists at every later deadline.
+\end{proof}
+
+\begin{theorem}[Further exact fixed-read phase diagrams]\label{thm:fixed-six}
+For \(2\le n\le6\), two required recoveries and a quota of two,
+the unique optimizing law up to permutation at \(m\ge4\) is uniform
+on the following support size, capped at \(n\):
+\[
+\begin{array}{c|ccccc}
+ m&4,5&6,7&8,9,10&11,12,13,14&m\ge15\\ \hline
+ q&2&3&4&5&6 .
+\end{array}
+\]
+At \(m<4\) every law ties.
+\end{theorem}
+\begin{proof}
+For two types the all-type, equal-quota comparison is classical
+\cite{Olkin1972}. Strictness for feasible budgets follows directly:
+the success event for the first count is \(2\le X\le m-2\).
+Differentiating this binomial interval gives a positive derivative
+for \(p<1/2\) in the interior, and symmetry gives the other half.
+The three-type case is Theorem~\ref{thm:fixed-three}.
+
+For \(4\le n\le6\) write \(a_i=x_1+\cdots+x_i\), \(x_i\ge0\),
+\(S=\sum a_i>0\), and take probabilities \(a_i/S\).
+Write \(e_j\) for the elementary symmetric polynomial, with
+\(e_0=1\) and \(e_j=0\) above the number of arguments. The homogeneous
+failure numerator is
+\[
+ D_m=\sum_i\sum_{j=0}^{\min(m,n-1)}
+ (m)_j e_j(a_{-i})a_i^{m-j}-(n-1)m!e_m(a).
+\]
+Each term for distinguished type \(i\) permits every other type
+at most once. All-distinct outcomes were counted \(n\) times,
+explaining the subtraction. Evaluating this polynomial at the candidate
+law gives a reduced fraction \(u/v\) for failure. Up to the first
+full-support budget \(b\), multiply out \(vD_m-u S^m\).
+All its coefficients are nonnegative. The only vanishing pure power
+coefficient is that for \(x_{n-q+1}^m\). The following finite
+reproduction procedure specifies the certificate without any
+optimization or rounding:
+initialize \(e=[1]\); for each argument \(a\) update the coefficients
+in descending order by \(e_j\gets e_j+a e_{j-1}\).
+Use these coefficient lists in the displayed formula and subtract
+the pure-law value times \(S^m\) after clearing denominators.
+The numbers of base budgets checked for \(n=4,5,6\) are \(5,8,12\),
+respectively. Strictness at every other law follows from the pure
+powers of the nonnegative gap variables.
+
+For \(m=b+d\ge b\), define
+\[
+ P(m)=\sum_{j=0}^{n-1}\binom{n-1}{j}(m)_j,\qquad
+ T_i(m)=\sum_{j=0}^{n-1}(m)_j e_j(a_{-i})a_i^{n-1-j}.
+\]
+Full-uniform failure is \(P(m)/n^{m-1}\).
+To propagate the base comparison, clear denominators in the difference
+of consecutive failures normalized by that full-uniform value.
+Its sign is that of \(\sum_i a_i^d H_i\), where
+\[
+ H_i=a_i^{b-n+1}\{nP(m)a_i T_i(m+1)-P(m+1)S T_i(m)\}.
+\]
+The suffix sums of the \(H_i\), taken in decreasing rate order, have
+nonnegative coefficients in \((x_1,\ldots,x_n,d)\). The following
+table records the least nonzero coefficient at each successive step.
+\[
+\begin{array}{c|c|l}
+ n& b &\text{successive minima}\\ \hline
+ 4&8&1,2,1,3\\
+ 5&11&1,2,2,1,4\\
+ 6&15&1,2,3,2,1,5
+\end{array}
+\]
+For the last column, form \((m)_j\) recursively by multiplication by
+\(b+d-j+1\), use the same elementary-symmetric recurrence, and sum
+the polynomials \(H_n,H_{n-1},\ldots\) cumulatively. The repository
+includes the complete integer arithmetic for both checks.
+Summation by parts as in Theorem~\ref{thm:fixed-three} proves the
+inequality at all later budgets and preserves strictness.
+\end{proof}
+
+\subsection{Short read budgets for arbitrary catalogue sizes}
+\begin{theorem}[Exact short budgets with any number of types]\label{thm:short-any-size}
+Let \(n\ge k\ge2\), \(t\ge2\), and \(kt\le m\le10\).
+The unique maximizing law up to permutation is uniform on
+\(\min(n,q_*)\) types. In each entry below the successive values of
+\(q_*\) correspond to \(k=2,\ldots,\lfloor m/t\rfloor\).
+\[
+\begin{array}{c|cccc}
+ m & t=2 & t=3 & t=4 & t=5 \\ \hline
+ 4 & 2 &&&\\
+ 5 & 2 &&&\\
+ 6 & 3,3 & 2 &&\\
+ 7 & 3,4 & 2 &&\\
+ 8 & 4,4,4 & 2 & 2 &\\
+ 9 & 4,5,5 & 2,3 & 2 &\\
+ 10 & 4,5,5,5 & 2,3 & 2 & 2
+\end{array}
+\]
+\end{theorem}
+\begin{proof}
+Order the sampling probabilities decreasingly, set \(p_{n+1}=0\),
+and let \(u_r\) be uniform on the first \(r\) types.
+Then \(p=\sum_{r=1}^n r(p_r-p_{r+1})u_r\).
+Independently sample this mixture on each of the \(m\) reads.
+Given the mixture choices, permutation invariance in read order lets
+us sort their support sizes \(r_1\le\cdots\le r_m\).
+This produces independent uniform draws on nested sets.
+
+Keep a state \((h_1,\ldots,h_t)\), counting types seen exactly
+\(1,\ldots,t-1\) times and at least \(t\) times. On a draw of
+support size \(r\), a new type appears with probability
+\(1-\sum_j h_j/r\). A type in bucket \(j\) is drawn with probability
+\(h_j/r\); move it to bucket \(\min(j+1,t)\).
+Previous labels all belong to the current support. Each step is affine
+in \(1/r\), so the final success probability is separately affine in
+each of the \(m\) reciprocals.
+
+For entries \(r_i<m\) enumerate the ordered integers as given.
+Every subsequent reciprocal belongs to \([0,1/m]\). By successive
+linear interpolation, the success probability is bounded by its
+largest value when those remaining reciprocals are independently set to
+\(0\) or \(1/m\). This bound is valid even if endpoint choices are
+out of order. At zero the transition always adds a new type.
+At \(1/m\) its weights are nonnegative since fewer than \(m\)
+types have previously appeared. The resulting finite checks use
+no catalogue-size cutoff.
+
+For clarity, the exact certificate starts with mass one in state zero.
+For a finite support \(r\) propagate integer weights with multipliers
+\(r-\sum h_j,h_1,\ldots,h_t\) and multiply the common denominator
+by \(r\). At a zero reciprocal add one new type with multiplier one.
+At each leaf sum the weights with \(h_t\ge k\). With only small
+supports, compare against the uniform candidate at the cap \(r_m\);
+once a tail endpoint has been used, compare against the candidate at
+cap \(m\). All comparisons, after clearing denominators, give the
+asserted upper bounds. For \(m=4,\ldots,10\), the numbers of leaves
+per feasible quota are respectively
+\(99,382,1486,5812,22819,89846,354522\).
+The accompanying exact recurrence reproduces the inequalities and
+checks that among the pure uniform supports up to each cap, the listed
+feasible winner is unique.
+
+For any finite pure support \(r>m\), interpolation of the all-\(r\)
+tuple puts positive weight on the all-\(m\) corner. That corner is
+strictly inferior, since each unrestricted winning size is below
+\(m\), so every pure \(r>m\) is strictly inferior as well.
+For smaller catalogues, their allowed supports are a subset of the
+checked small supports and the candidate values are nondecreasing
+with the cap. Finally, if a law's mixture has positive weight on any
+nonwinning size \(r\), the all-\(r\) tuple has positive probability
+and is strictly inferior. All other tuples satisfy the bound.
+This proves uniqueness.
+\end{proof}
+
+\subsection{Certified comparisons for individual read budgets}
+For a specified block the success objective is a homogeneous multinomial
+polynomial. Write \(P(a)\) for its unnormalized value, summing
+\(m!\prod_i a_i^{j_i}/j_i!\) over successful multiplicities of total
+\(m\), and \(S=\sum_i a_i\). Sorting the rates allows the substitution
+\(a_i=x_1+\cdots+x_i\) with nonnegative gaps. For every such law,
+\(P(a)/S^m\) is a weighted average of the coefficient ratios of these
+two polynomials in the gaps. Thus the largest ratio is a global upper
+bound. Comparing a candidate to every coefficient can prove exact
+optimality, as in Theorem~\ref{thm:fixed-six}.
+
+\begin{proposition}[A finite certificate at any specified budget]\label{prop:fixed-grid-certificate}
+Let \(G_N\) be the maximum fixed-read success probability among
+laws with denominator \(N\ge1\). For any event on \(m\) independent
+labels of a common law on \(n\) types,
+\[
+ G_N\le \max_p\Pbb_p(\text{event})\le G_N+\frac{m(m-1)n}{8N^2}.
+\]
+For the symmetric recovery event, sorting the grid laws suffices.
+\end{proposition}
+\begin{proof}
+For \(m\le1\) the objective is affine. Otherwise call it \(f(p)\).
+Along a coordinate transfer \(e_i-e_j\) the second derivative is a
+sum over \(m(m-1)\) ordered choices of two labels. For each ordered
+pair the four fixed-label probabilities enter with signs \(+,-,-,+\),
+so the derivative is at least \(-2m(m-1)\).
+Consequently \(f(p)+m(m-1)\sum_i p_i^2/2\) is convex on every
+such segment. Given two fractional coordinates of \(Np\), move
+mass between them until one is integral in each direction. Randomize
+between the two endpoints to preserve the conditional mean.
+Within \(n\) steps all coordinates are integral, and each coordinate
+of the final law is one of the two adjacent grid points surrounding
+its starting value. Its variance is at most \(1/(4N^2)\).
+Taking expectations in the convexity comparison proves the bound.
+Grid approximation of simplex polynomials and its quadratic rate are
+classical~\cite{deKlerkGrid}. The calculation here gives an explicit
+bound for bounded event coefficients.
+\end{proof}
+The accompanying exact-arithmetic program reports a feasible lower
+bound and a global upper bound. For example, with \(n=4,k=3,t=2,m=9\),
+it certifies the unique full-uniform optimizer and exact success
+probability \(5691/8192\). Enumeration is intended for small blocks.
+
+\subsection{File recovery in the fixed-read transition window}\label{sec:fixed-window}
+Let \(U_m(p)\) count types seen at least \(t\) times in exactly \(m\)
+independent reads. Define \(S^*_{n,m,k}=\max_p\Pbb(U_m(p)\ge k)\).
+Here the sampling law may vary with the block size and read budget.
+For integer \(t\ge2\), put \(F(x)=\Pbb(\Poisson(x)\ge t)\) and
+\(g(x)=F'(x)\). As in Theorem~\ref{thm:proportional-quantile}, \(\rho\)
+uniquely maximizes \(F(x)/x\). Its concave envelope is
+\[
+ H(\lambda)=\begin{cases}\lambda F(\rho)/\rho,&0\le\lambda\le\rho,\\
+ F(\lambda),&\lambda\ge\rho.\end{cases}
+\]
+Indeed \(F(x)/x\le F(\rho)/\rho\), \(F\) is strictly concave above
+\(\rho>t-1\), and the two slopes agree at the join.
+
+\begin{theorem}[Optimized fixed-read file-recovery probability]\label{thm:fixed-recovery-window}
+Fix \(t\ge2\) and let \(m/n=\lambda_n\to\lambda\in(0,\infty)\).
+Write \(s=\min(1,\lambda/\rho)\), \(x=\lambda/s\), and
+\[
+ \sigma^2(\lambda)=s\{F(x)(1-F(x))-xg(x)^2\}>0 .
+\]
+If \((nH(\lambda_n)-k)/\sqrt n\to d\in\R\), then
+\[
+ S^*_{n,m,k}\longrightarrow\Phi(d/\sigma(\lambda)),
+\]
+where \(\Phi\) is the standard normal distribution function.
+Equal probabilities on the nearest feasible integer to
+\(n\min(1,\lambda_n/\rho)\) attain the limit.
+For \(k/n\to\kappa\in(0,1)\), put \(c_n=H^{-1}(k/n)\),
+\(c=H^{-1}(\kappa)\). The least integer read budget attaining fixed
+confidence \(\alpha\in(0,1)\) satisfies
+\[
+ m_\alpha^*=n c_n+
+ \sqrt n\,\frac{\sigma(c)}{H'(c)}\Phi^{-1}(\alpha)+o(\sqrt n).
+\]
+\end{theorem}
+
+\begin{proof}
+Set \(x_i=mp_i\). For independent \(Z_i\sim\Poisson(x_i)\) put
+\(I_i=\1_{\{Z_i\ge t\}}\), \(A=\sum I_i\), \(T=\sum Z_i\) and
+\(a=\sum F(x_i)\). Conditioned on \(T=m\) the counts have the
+required multinomial law. The binomial--Poisson total variation bound
+of Barbour and Hall~\cite{BarbourHall1984} gives
+\[
+ |\E U_m-a|\le\sum_i p_i(1-e^{-x_i})\le1.
+\]
+Concavity gives \(a\le n H(\lambda_n)\). The stated rounded
+equal-support law has \(a=nH(\lambda_n)+O(1)\) by differentiability
+of \(qF(m/q)\) for \(q\) proportional to \(n\).
+Changing one read changes the net count \(U_m\) by at most one.
+Bounded differences~\cite{McDiarmid1989} therefore implies that
+any sequence with \((nH(\lambda_n)-a)/\sqrt n\to\infty\) has
+success probability tending to zero in the window of the theorem.
+
+Consider now any sequence with \(a=nH(\lambda_n)-O(\sqrt n)\).
+Let \(L\) be the tangent line of \(H\) at the limiting \(\lambda\).
+The nonnegative gap \(L(y)-F(y)\) has average tending to zero on the
+rates \(x_i\), since \(L(\lambda_n)-H(\lambda_n)\to0\).
+For \(\lambda\le\rho\) its zeros are \(0,\rho\), and for
+\(\lambda>\rho\) its only zero is \(\lambda\). Its slope at infinity
+is positive. Consequently the empirical rates concentrate near those
+zeros, and for every sufficiently large fixed \(R\) the rates above
+\(R\) have total mass \(o(n)\). Indeed the gap is bounded below by a
+positive constant on compact sets away from its zeros and by a
+positive multiple of \(y\) beyond \(R\). The mean rate tends to
+\(\lambda\), so the limiting proportions are \(s\) at \(x\)
+and \(1-s\) at zero. This also treats \(\lambda=\rho\), where \(s=1\).
+
+For completeness we give the conditioning argument for these
+possibly nonidentical rates. Conditional normal limits for occupancy
+sums have a long history~\cite{Holst1979}. Under the independent
+Poisson laws, the centered pair \((A-a,T-m)/\sqrt n\) converges
+to a bivariate normal with covariance entries
+\[
+ V=s F(x)(1-F(x)),\qquad C=s xg(x),\qquad \lambda .
+\]
+Indeed \(\Cov(I_i,Z_i)=x_i g(x_i)\) by the Poisson mass recursion.
+At bounded rates all third absolute centered moments are uniformly
+bounded, so the usual characteristic function expansion applies after
+summing and dividing by \(n^{3/2}\). Above \(R\), both centered sums
+have variance \(o(n)\), as follows from the preceding tail-mass bound.
+The limiting covariance follows from the empirical rate proportions.
+
+To condition exactly on \(T=m\), apply lattice Fourier inversion
+in the second coordinate, with angle \(v/\sqrt n\).
+A positive fraction of the rates lie in \([x/2,2x]\). For each such
+cell and any real \(u\), the squared modulus of the joint factor at
+angles \((u/\sqrt n,\theta)\) is at most
+\[
+ 1-2\Pbb(Z_i=0)\Pbb(Z_i=1)(1-\cos\theta).
+\]
+This follows by taking an independent copy: on the two ordered pairs
+of counts zero and one the indicators agree because \(t\ge2\).
+All other cosine deficits are nonnegative. The product over cells is
+bounded in modulus by \(e^{-c_0 v^2}\) for
+\(|v|\le\pi\sqrt n\), with \(c_0>0\) independent of \(n\).
+Dominated convergence in the Fourier integrals, and division by the
+same integral at \(u=0\), give the conditional characteristic function
+\(\exp[-u^2(V-C^2/\lambda)/2]\) in the limit. Its variance is
+\(\sigma^2(\lambda)\). Strict positivity follows from strict
+Cauchy--Schwarz: at positive Poisson mean the nonconstant threshold
+indicator is not affine in the count.
+
+Along every subsequence where
+\((nH(\lambda_n)-a)/\sqrt n\to\ell<\infty\), the limiting
+success probability is \(\Phi((d-\ell)/\sigma(\lambda))\).
+Here \(\ell\ge0\), and the rounded law gives \(\ell=0\).
+Together with the divergent-gap case, subsequence compactness proves
+the assertion for the maximum over all sampling laws. Finally set
+\(m=\lfloor nc_n+b\sqrt n\rfloor\). The centered target in the
+theorem tends to \(b H'(c)\), including at the differentiable join
+\(c=\rho\). Monotonicity in the integer budget and bracketing the
+normal quantile from both sides prove the inverse formula.
+\end{proof}
+
+\begin{corollary}[Finite reliability bounds and vanishing failure]\label{cor:fixed-reliability}
+Let \(m>0\) and \(\mu^*=\max_{1\le q\le n}q\Pbb(\Bin(m,1/q)\ge t)\).
+Then every law has success probability at most
+\(\exp[-2(k-\mu^*)_+^2/m]\). A uniform-support law attaining
+\(\mu^*\) has failure probability at most
+\(\exp[-2(\mu^*-k+1)_+^2/m]\).
+With the proportional target of Theorem~\ref{thm:fixed-recovery-window},
+if \(0<\delta_n\le1/2\) and \(\log(1/\delta_n)=o(n)\), then
+\[
+ nc_n-O(\sqrt n)\ \le\ m^*_{1-\delta_n}
+ \ \le\ nc_n+O\big(\sqrt{n\log(1/\delta_n)}\big).
+\]
+\end{corollary}
+\begin{proof}
+The fixed-read expected-count theorem of the companion paper identifies
+\(\mu^*\) (a standalone proof is given in its fixed-read section in
+\cite{LongCloud2026}). Apply bounded differences to each tail,
+using the integer failure cutoff \(k-1\). The preceding proof gives
+\(\mu^*=nH(m/n)+O(1)\) locally uniformly near \(c\).
+On such a neighborhood \(H'\) has a positive lower bound.
+Taking positive and negative offsets of the indicated orders and
+using monotonicity gives the budget bracket.
+\end{proof}
+
+\subsection{A single law for mean completion time}\label{sec:mean-law}
+Let \(Y_i\) be independent unit-rate Gamma variables of shape \(\tau\)
+and let \(T_{(k)}(p)\) be the \(k\)-th smallest of \(Y_i/p_i\), taking
+a zero rate to give infinity. For integer shapes the same mean is the
+expected number of independent reads until \(k\) types reach threshold:
+attach independent rate-one exponential waiting times to the read labels
+and condition on the number of labels used. Brown and Ross~\cite{BrownRoss2016}
+study mean collection time with specified quotas for all types.
+The next result addresses partial collection in a regime where the
+deadline-optimal support can vary.
+
+\begin{theorem}[Mean time at high common shape]\label{thm:mean-high-shape}
+Fix \(1\le k\le n\). For all sufficiently large real \(\tau\), the
+unique minimizers of \(\E T_{(k)}(p)\), up to permutation, are uniform
+on exactly \(k\) types. In particular it suffices that
+\[
+ \sqrt\tau\ge16k(\sqrt n+\sqrt k),\qquad 2^{\tau-1}>16k^3 .
+\]
+The optimum is \(k\E\max_{i\le k}Y_i\).
+\end{theorem}
+\begin{proof}
+Order rates from largest to smallest, writing \(p_{[k]}\) for the
+\(k\)-th. A law with fewer than \(k\) positive rates has infinite mean.
+Since one of the first \(k\) completions must have rate at most \(p_{[k]}\),
+\(T_{(k)}\ge \min_iY_i/p_{[k]}\).
+For any \(j\), Cauchy--Schwarz gives
+\(\E\max_{i\le j}|Y_i-\tau|\le\sqrt{j\tau}\).
+Comparison with the uniform \(k\)-point law therefore shows that any
+law at least as good as this benchmark satisfies
+\[
+ kp_{[k]}\ge\frac{\tau-\sqrt{n\tau}}{\tau+\sqrt{k\tau}},
+ \qquad s:=\sum_{i>k}p_{[i]}\le
+ \frac{\sqrt n+\sqrt k}{\sqrt\tau+\sqrt k}\le\frac1{16k}.
+\]
+In particular each top rate is at least \(1/(2k)\).
+
+Let \(B\) be the latest completion among the top \(k\) at their original
+rates. Moving all mass to these types in their existing proportions gives
+mean \((1-s)\E B\). An outside type can improve on \(B\) only by finishing
+before \(B\). By independence and
+\(F_\tau(x)\le x^\tau/\Gamma(\tau+1)\),
+\[
+ \E(B-T_{(k)})\le
+ \frac{\E B^{\tau+1}}{\Gamma(\tau+1)}
+       \sum_{i>k}p_{[i]}^\tau
+ \le k(2k)^{\tau+1}\tau 4^\tau s^\tau .
+\]
+For the last bound use the sum of the top \(k\) moments and
+\(\Gamma(2\tau+1)/(\Gamma(\tau)\Gamma(\tau+1))\le\tau 4^\tau\).
+Indeed the duplication formula reduces this inequality to
+\(\mathrm B(\tau+1/2,1/2)\le\pi\), immediate from its integral.
+Also \(\E B\ge\tau\). For \(s>0\) the displayed bound divided by
+\(s\tau\) is at most \(16k^3/2^{\tau-1}<1\). Thus the proportional
+reallocation strictly improves the mean. Among laws on exactly \(k\)
+types, strict log-concavity of \(F_\tau\) gives the uniform law a
+strictly larger completion probability at each positive deadline than
+any unequal law, by the all-must-succeed argument of
+Lemma~\ref{lem:mds-endpoint-cases}. Integrating gives strict mean
+optimality. It follows that no law can improve on the benchmark,
+and identifies every tie.
+\end{proof}
+
+\begin{proposition}[An exact mean in the first intermediate case]\label{prop:mean-three}
+For \(n=3,k=2,\tau=2\), full uniformity is the unique mean-time optimizer
+and the minimum is \(197/36\). The best two-type law has mean \(11/2\).
+\end{proposition}
+\begin{proof}
+With sorted probabilities \(a,b,c\) of sum one, let
+\(Q_p(u)=e^{-pu}(1+pu)\). The survival function is
+\(\sum_{i<j}Q_{p_i}Q_{p_j}-2Q_aQ_bQ_c\). Integrating gives
+\[
+ L=\sum_{i<j}\left[\frac2{p_i+p_j}+
+       \frac{2p_ip_j}{(p_i+p_j)^3}\right]-4-4(ab+ac+bc)-12abc .
+\]
+This holds on every face with at least two positive rates. Substitution
+gives the stated uniform values. The two-type optimum follows from the
+all-must-succeed comparison above.
+
+For an exact positivity certificate, put \(A=x,B=x+y,C=x+y+z\),
+\(R=A+B+C\), and use \((a,b,c)=(A,B,C)/R\), with \(x,y,z\ge0\).
+Write \(H=[(A+B)(B+C)(C+A)]^3\).
+The numerator \(36R^3H(L-197/36)\) is the degree-12 polynomial
+\[
+ 72R^4 \sum_{\{u,v\}\subset\{A,B,C\}}
+       [(u+v)^2+uv]\frac{H}{(u+v)^3}
+ -H[341R^3+144R(AB+AC+BC)+432ABC],
+\]
+where the sum runs over the three indexed pairs.
+There are 85 nonzero coefficients, all positive integers. Their
+minimum is 64. In rows indexed by the exponent of \(x\), from
+zero to ten, the numbers of nonzero entries are
+\(11,11,11,10,9,8,7,6,5,4,3\).
+The two higher rows vanish. These integers follow by multiplying the
+displayed linear factors. The accompanying exact polynomial expansion
+reproduces them. In particular the coefficients of \(y^{12}\) and
+\(x^{10}z^2\) are \(64\) and \(271872\). On a face with at least two
+positive rates, either \(y>0\), or \(x>0\). Thus equality requires
+\(y=z=0\), namely full uniformity. A one-type law never recovers two
+types.
+\end{proof}
+
+\begin{proposition}[A change of mean-optimal support]\label{prop:mean-three-cubic}
+For \(n=3,k=2,\tau=3\), the unique mean-time optimizer up to permutation
+is \((0,1/2,1/2)\) and the optimal mean is \(63/8\).
+\end{proposition}
+\begin{proof}
+Use the homogeneous variables \(A,B,C,R\) in
+Proposition~\ref{prop:mean-three}. For an indexed sublist \(I\) of
+\((A,B,C)\), put \(s_I=\sum_{i\in I}i\) and define
+\[
+ K_I=\sum_{0\le j_i\le2}
+       |j|!\,s_I^{2|I|-|j|}\prod_{i\in I}\frac{i^{j_i}}{j_i!},
+ \qquad |j|=\sum_{i\in I}j_i .
+\]
+The integral of the product of the shape-three survival functions
+for this sublist is \(RK_I/s_I^{2|I|+1}\). This follows by expanding
+\(e^{-w}(1+w+w^2/2)\) and integrating each power. Write \(H=\prod_{|I|=2}s_I^5\).
+Off the one-type vertices, multiplication of the pair-minus-twice-triple
+survival identity by \(R^6H\) gives the numerator
+\[
+ N=R^7\sum_{|I|=2}K_I\frac H{s_I^5}-2H K_{(A,B,C)}.
+\]
+In \(x,y,z\) the homogeneous degree-21 polynomial \(8N-63R^6 H\)
+has 241 nonzero coefficients, all positive, with minimum 24.
+The coefficients of \(x^{21}\) and \(y^{19}z^2\) are respectively
+112508928 and 55296. These finite integer identities can be checked
+by direct multiplication of the given sums. Positivity is strict
+for \(x>0\), or for \(y,z>0\). At \(x=z=0,y>0\), direct
+integration gives the asserted mean, and the remaining one-type
+case has infinite mean.
+\end{proof}
 
 \section{A sufficient criterion for a common recovery response}
 \label{subsec:common-recovery-criterion}
@@ -1989,7 +2680,7 @@ re-entry is impossible, and the optimizing support visits every
 integer from \(q_0\) through \(n\). Quantitative questions remain,
 including finite error bounds for the transition budgets \(\beta_q\), their
 dependence on \(k,\tau\), and asymptotic descriptions when the
-parameters grow together. Theorem~\ref{thm:late-crossing} handles growing support at fixed \(k,\tau\). The fixed-parameter endpoint expansions in
+parameters grow together. Theorem~\ref{thm:late-crossing} handles growing support at fixed \(k,\tau\). Theorem~\ref{thm:proportional-quantile} gives the confidence-dependent optimal budget for a recovery target proportional to dimension. Individual adjacent crossings in that joint regime require finer estimates. The fixed-parameter endpoint expansions in
 Section~\ref{sec:mds-support} do not assert uniformity in such regimes.
 
 Further directions are to identify common responses satisfying
@@ -2000,7 +2691,7 @@ thresholds \(t\ge2\), exact fixed-read optimization concerns coupled
 multinomial counts; a Poissonization sandwich transfers probability
 bounds, not coefficientwise optimizer classifications. Likewise,
 optimizing at each deadline does not justify interchanging optimization
-with integration to minimize expected completion time. When one law wins at every deadline (for example, full uniformity when \(q_0=n\)), integrating its survival function gives a mean-time minimizer. When \(q_0<n\) and \(k\ge2,\tau>1\), the disjoint unique support sizes on different open phases exclude a single law attaining all deadline optima. The minimizing fixed law for the mean in that regime remains to be determined.
+with integration to minimize expected completion time. When one law wins at every deadline (for example, full uniformity when \(q_0=n\)), integrating its survival function gives a mean-time minimizer. When \(q_0<n\) and \(k\ge2,\tau>1\), the disjoint unique support sizes on different open phases exclude a single law attaining all deadline optima. Theorem~\ref{thm:mean-high-shape} settles the mean for all sufficiently large shapes, and Propositions~\ref{prop:mean-three} and~\ref{prop:mean-three-cubic} give opposite support choices at shapes two and three for two recoveries among three types. For other intermediate shapes, the existence of a mean-optimal law uniform on its support is open here. Theorem~\ref{thm:fixed-late} settles all sufficiently late deterministic read budgets, including unequal quotas. For equal quotas, Theorem~\ref{thm:fixed-three} resolves all intervening deadlines for two double recoveries among three types. Theorem~\ref{thm:fixed-six} extends the two-double-recovery phase diagram to six types, and Theorem~\ref{thm:fixed-recovery-window} gives the optimized probability in the proportional fixed-read transition window. The general exact finite optimizer at intermediate deadlines remains open.
 
 The repository includes exact finite checks, symbolic identity checks,
 and explicitly labeled numerical diagnostics. They supplement the
@@ -2043,6 +2734,27 @@ Mills' ratio: reciprocal convexity and functional inequalities,
 \emph{Acta Universitatis Sapientiae Mathematica} 4 (2012), 26--35;
 \href{https://arxiv.org/abs/1010.3267}{arXiv:1010.3267}.
 
+\bibitem{BarbourHall1984} A. D. Barbour and P. Hall, On the rate of Poisson convergence,
+\href{https://doi.org/10.1017/S0305004100061806}{\emph{Math. Proc. Cambridge Philos. Soc.} 95 (1984), 473--480}.
+
+\bibitem{deKlerkGrid} E. de Klerk, M. Laurent, Z. Sun, and J. C. Vera,
+On the convergence rate of grid search for polynomial optimization over the simplex,
+\href{https://arxiv.org/abs/1510.01163}{arXiv:1510.01163}.
+
+\bibitem{Holst1979} L. Holst, A unified approach to limit theorems for urn models,
+\href{https://doi.org/10.1017/S0021900200046283}{\emph{J. Appl. Probab.} 16 (1979), 154--162}.
+
+\bibitem{McDiarmid1989} C. McDiarmid, On the method of bounded differences,
+\href{https://doi.org/10.1017/CBO9781107359949.008}{\emph{Surveys in Combinatorics, 1989}, 148--188}.
+
+\bibitem{Berry1941} A. C. Berry, The accuracy of the Gaussian approximation
+to the sum of independent variates,
+\href{https://doi.org/10.1090/S0002-9947-1941-0003498-3}{\emph{Trans. Amer. Math. Soc.} 49 (1941), 122--136}.
+
+\bibitem{BrownRoss2016} M. Brown and S. M. Ross,
+Optimality results for coupon collection,
+\href{https://doi.org/10.1017/jpr.2016.51}{\emph{J. Appl. Probab.} 53 (2016), 930--937}.
+
 \bibitem{CaoZhouChen2026} R. Cao, P. Zhou, and X. Chen,
 Modeling DNA storage retrieval reliability via sequencing coverage depth,
 \href{https://doi.org/10.1093/bib/bbag303}{\emph{Briefings in Bioinformatics} 27 (2026), bbag303}.
@@ -2070,8 +2782,20 @@ T. M. Liggett,
 
 \bibitem{LongCloud2026} C. D. Long,
 Nonuniform Coverage and the Terminal-Cloud Staircase,
-companion manuscript (2026),
-\href{https://github.com/long-mathematics/mds-coverage-optimization/blob/main/terminal_cloud_staircase.tex}{repository source}.
+companion manuscript, \href{https://hexagonmath.org/2612.00174v1}{Hexagon 2612.00174v1} (2026).
+
+\bibitem{Olkin1972} I. Olkin, Monotonicity properties of Dirichlet integrals
+with applications to the multinomial distribution and the analysis of variance,
+\href{https://doi.org/10.1093/biomet/59.2.303}{\emph{Biometrika} 59 (1972), 303--307}.
+
+\bibitem{Zderzhikov2026} N. I. Zderzhikov and D. A. Shabanov,
+Extremal distributions for \((a:b)\)-cuts in hypergraphs and the coupon
+collector's problem with group drawings,
+\href{https://arxiv.org/abs/2611.38970}{arXiv:2611.38970} (2026).
+
+\bibitem{LongResidual2026} C. D. Long, Residual-mass transform order for
+LRU caching and the coupon collector,
+\href{https://hexagonmath.org/2612.00065v1}{Hexagon 2612.00065v1} (2026).
 
 \bibitem{Prekopa1973} A. Pr\'ekopa,
 On logarithmic concave measures and functions,
