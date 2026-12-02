@@ -2,8 +2,8 @@
   "schema_version": 2,
   "status": "Analytic proofs supplied; no proof-assistant coverage claimed.",
   "source_sha256": {
-    "gamma_mds_active_uniform.tex": "ac5e724eb532291e6fd1971fe688c26dc04a0d5dc9ff605ad1ac656da68f8f55",
-    "terminal_cloud_staircase.tex": "2cd3768ec5af737bb66e8086aaa6b6e0504f9167fdac8e6e36140047260ec7ee"
+    "gamma_mds_active_uniform.tex": "290c4a6ff3099a311c88618a140cc359053c2f3a440af833d7afaf95acbcd9c6",
+    "terminal_cloud_staircase.tex": "6f2a03210a4c4c35f932916bd01e5c6ba621417facc1c88170993168645a5204"
   },
   "manuscripts": {
     "gamma_mds_active_uniform.tex": [
@@ -19,224 +19,224 @@
         "kind": "theorem",
         "title": "Gamma active-uniform theorem",
         "statement_sha256": "ae9a97e09ba2f1f4727e55909a962ce448f9081e6715d4d219cd82d9f7aeee1e",
-        "context_sha256": "5c08645bc7b90426d723812acdd63b55a237ab7e97a49e522eb710dfcf7f4f55"
+        "context_sha256": "fb2b4e2bd69d9d8e0bbcc8118af032b1deeb8b0e720705b50703a004c3f87a75"
       },
       {
         "label": "thm:full-mds-active-uniform",
         "kind": "theorem",
         "title": "Poissonized active-uniform MDS success theorem",
         "statement_sha256": "f3e7db78b1844e87e756141e982ac088372f6bbdf21b1ee2fccc6b076d53d097",
-        "context_sha256": "afeaa9661f8d0f418568a4eeb2935ceb572604e20cb1d4039b8c6528eec50805"
+        "context_sha256": "056c1fed82697dd715fa355ed1df05dc66db9183b678884f55913020176b3802"
       },
       {
         "label": "lem:gamma-tail-ratio-bound",
         "kind": "lemma",
         "title": "Mixed Gamma tail-ratio bound",
         "statement_sha256": "33ba9f026da61e3ad06a08932aa3822a84d0785a86e082610ee3d02fc98b0a69",
-        "context_sha256": "6a5415c678b06f0df5889da63c3c52620c3bd8d0d7dffd66f0f149618323c73e"
+        "context_sha256": "a9e276c63d362cd0aa6a864c62a6c1ef35c6a51f49db34b2c2e0997ff5b90295"
       },
       {
         "label": "lem:scaled-tail-auxiliary-monotonicity",
         "kind": "lemma",
         "title": "Two slope monotonicities",
         "statement_sha256": "9bd4ced6628da60f389e31ede047f66f31d78714801f77403e6d37bfa9eac7cc",
-        "context_sha256": "b9a9c21cea15548dadad30d92d67462abd9cfbb0fe8c16b7ae8059099887f29a"
+        "context_sha256": "cfabd6631b3a9d1bd2abc15685204ea6286a6b275ade22bb104d7ab5d87be6da"
       },
       {
         "label": "lem:mds-endpoint-cases",
         "kind": "lemma",
         "title": "Endpoint cases",
         "statement_sha256": "1063d010af2dc4300fe86ea1ff09423fe87e9aa4cf1029cf318634f9c7a5eb25",
-        "context_sha256": "238ff6ed2e123cfef0af8b63ad88670cb8ce82173f73ea354c0615802a886fc6"
+        "context_sha256": "579519e43ea701fee6bdcba302ac66c78d1f948c831c2f067cffd12b1ef6e9a7"
       },
       {
         "label": "lem:support-shadow-kkt-general",
         "kind": "lemma",
         "title": "Support-shadow KKT equations",
         "statement_sha256": "f104f7ae67df990e4accd7f6851c67e8e33f241752d13f09fbce2ed395fa8f7e",
-        "context_sha256": "ce47f04414882cff7cc1dea814f4d532cdf2798eef2a135a6ae4a9f41ca0c7ea"
+        "context_sha256": "ed6e707db475c0ff95a6f71ec4aa9e402f8ee5d3d61ef506549665e667b3f581"
       },
       {
         "label": "lem:pair-shadow-reduction",
         "kind": "lemma",
         "title": "Pair-shadow reduction",
         "statement_sha256": "d25b84f46e59ecf605dc11aa3bdece25e4fd372643997d8a9ce5e916f94487e9",
-        "context_sha256": "089013c9804524e2e1ac24028a7914d70bdbcf942340a3f7ad0a96609a164ab5"
+        "context_sha256": "96b0455cd7bbabc21be94b766ae7952d9e0bc5fa1edec8e2e8af13f32559670b"
       },
       {
         "label": "lem:general-marginal-ratio-shape",
         "kind": "lemma",
         "title": "Marginal-ratio shape",
         "statement_sha256": "f754b6df49b7ab6f6143590d6aeea06bb0830ddc80b639886433686887491743",
-        "context_sha256": "8349ec746b31ecdc27503899153ea75cd6c042e2a0156a749ed61800c5004662"
+        "context_sha256": "be44cb17816b1f42c70479d165753caa3c9a1b3d509926c98dbde5432327f401"
       },
       {
         "label": "lem:pair-shadow-monotonicity",
         "kind": "lemma",
         "title": "Pair-shadow monotonicity",
         "statement_sha256": "5862fd21c8fdbb88226d80b882877fa2ed4e81df993634d4c18145c47940e5d2",
-        "context_sha256": "19105035cba15f46956833636ebfb1e657013c5b7d2726ba4f42c5cdb9e3d9ac"
+        "context_sha256": "ccf8b237bb41e32fd8fb46596946df11d9bc45198fbb521e00d09046b3bde43e"
       },
       {
         "label": "prop:no-three-active-levels",
         "kind": "proposition",
         "title": "No three active levels",
         "statement_sha256": "d93fa0e596762573f2cd86bbf33e47bc5ef01b6630ca172d581b631144f5f996",
-        "context_sha256": "989a17643bae3b03824719b849de31eb4333d4b78370367183d95604fb25e039"
+        "context_sha256": "910cc7df192c53a9125ba2e257be709612fa70dec41f2d1a6878c1c32ea1ae0b"
       },
       {
         "label": "prop:two-level-one-small",
         "kind": "proposition",
         "title": "Two-level local maxima are one-small",
         "statement_sha256": "b10bc5bc2c08770101e1b86ee47bcb01390ff42df155a68a37a4a947103f3430",
-        "context_sha256": "72030d0b97216f4045e6b20e132479f643674463d273316eb1a7b401ac2406cc"
+        "context_sha256": "0cc520821c38ca5656e7c4a329d6c2d88a672ff6e7b1eb6cac5020f4734e82f2"
       },
       {
         "label": "lem:one-small-critical-equation",
         "kind": "lemma",
         "title": "One-small critical equation",
         "statement_sha256": "03aa57c3857b15d6b17238fdd9ffaf6a1ef887da00865999de771c4c11756138",
-        "context_sha256": "3973b9b83e8225ffc201e8d1a769b92516cec35cf33953669bc6d0cecf2d93c5"
+        "context_sha256": "1dc8b8bdebd4ff702b2000a3707cdd321e4b2d64aeed15df4221c560ede3728e"
       },
       {
         "label": "prop:no-one-small-local-max",
         "kind": "proposition",
         "title": "No asymmetric one-small local maximum",
         "statement_sha256": "9c7afc3be0082a80485a0de6f177c759b60f295b0683a72570030db39f98bc2f",
-        "context_sha256": "486ad60b71448595fb1c343ff5e2118a63bd5259808051d69bf2384481870f59"
+        "context_sha256": "fd00a8cc1b6d32448efb52051d2070a7285f57557e9665a4cc09e7046f2e78d5"
       },
       {
         "label": "thm:facewise-active-uniform-maximum",
         "kind": "theorem",
         "title": "Facewise active-uniform maximum",
         "statement_sha256": "5db9fd74b78ad29ae1d6c55583814a66303d75d91d694c9a50693c9ab79d13f0",
-        "context_sha256": "842cd2b7cdcd98162c729fbadb5481f8fa935a47cc0b162221da251fb4e5f9e7"
+        "context_sha256": "e2e8d94b0428bce06405e960a8d0a21b064d04eeb3ea0b6d2f9b1267c00e42f0"
       },
       {
         "label": "prop:mds-small-depth",
         "kind": "proposition",
         "title": "Small-depth expansion and tie-breaking",
         "statement_sha256": "4cfb9fb387ab70ece9d0961d7a4d73132d470b5008569c0bf97b2dd7e4a8043d",
-        "context_sha256": "783dc94a3d7a7ebeccf3235dae84bd85bc16e30a7ca0dbe44a9211f27c535df8"
+        "context_sha256": "8f015cf3016710abdf4ae4014091f89533507a96fc18c49a6d069c4fe6a94799"
       },
       {
         "label": "prop:mds-leading-localization",
         "kind": "proposition",
         "title": "Continuous localization of the leading support",
         "statement_sha256": "6b47d21c70c53fc32193a4a7628347141e4909994f01ee8472f0cfa6315a62a2",
-        "context_sha256": "a796999166a3c76cce8991b60c661a2efce8a0f5cf6077c2974d9801ee39e7cd"
+        "context_sha256": "4690fe907df1a61fc4edd5524592020954f0cea5c7672103b5e0e8b7804ab01d"
       },
       {
         "label": "prop:mds-large-depth",
         "kind": "proposition",
         "title": "Eventual full support",
         "statement_sha256": "2d569292ff02e1427c7f6eb3ecd3bb075af29fb5c383709d25248349dc238c74",
-        "context_sha256": "7778f894c54957b24d767c7fff5a81808f33ad90439ef43b479990f250958759"
+        "context_sha256": "59cb19b79286db1e975fcf3a4bb41b5b7a2aac98d6864a1814cba18c1cad3d98"
       },
       {
         "label": "prop:mds-barycenter-stability",
         "kind": "proposition",
         "title": "Barycenter stability and its threshold",
         "statement_sha256": "cc8ee0cd10ac25326884efa75a04f007b2b4f28c4931dbb6b79c7c40b1f6942b",
-        "context_sha256": "75569fbcab14383a680f85ed48aa81f0bd4e2912aaa382d1e855449eeff98c36"
+        "context_sha256": "9aa965f7d901ba6b1e0fe5bad72dceea3b50aae370560c1ed2538664d861c0b0"
       },
       {
         "label": "cor:degenerate-saddle",
         "kind": "corollary",
         "title": "The degenerate barycenter is a saddle",
         "statement_sha256": "aa67cdea7405eee916c119ef1a4daafbc24b6b1b22f84b808b58be79f38dd7e5",
-        "context_sha256": "2ae905cfee39e12ef7e67b1b703dae81ea06e7d0300a9588c0a402f631c62d3a"
+        "context_sha256": "5bb2253e2fbb544986dc669bced375987c2ced6e2e5e7038cf6d10a66e2aca91"
       },
       {
         "label": "thm:mds-pairwise-crossing",
         "kind": "theorem",
         "title": "Complete pairwise crossing classification",
         "statement_sha256": "b40150993419a0ac86944ca61c3c16244c8b5ab7e61d19de163251e0e087cd04",
-        "context_sha256": "8a0475db04504d8627d7094c87a13a62d06d0c78c3f00ecfe935aa53a888cd0d"
+        "context_sha256": "0acd9ee5cc85955e929476177112bd270aec149cb347a27be0c9e760d2a68633"
       },
       {
         "label": "thm:mds-log-support-concavity",
         "kind": "theorem",
         "title": "Strict concavity in logarithmic support",
         "statement_sha256": "dfd5fc3475b460d838943c89065427d1bd7706b0ebf6d59f8296ccde28e7a76f",
-        "context_sha256": "cf7fe06e3b7d05c8d2eefbcb8dbfff858e62d8d234a856796fd10cdf45a86450"
+        "context_sha256": "239b222563e74df649c7cc1a14639c02640e6e7afc657a1e17258f9b18846be6"
       },
       {
         "label": "lem:mds-cumulative-hazard-geometry",
         "kind": "lemma",
         "title": "Cumulative-hazard geometry",
         "statement_sha256": "35f799b1ae40f3ac840a5029f9051b4901fb04362b9da446a6cc0d780d119445",
-        "context_sha256": "b0e1c4fdeca99e58487912699c53e08fc241a52563f2bc6e2cdf52c61e623457"
+        "context_sha256": "4195dc4eb8557d333e61b02ca6182f2af3df33f10016c96ea8c7d432185ffbe3"
       },
       {
         "label": "lem:mds-density-ratio-crossing",
         "kind": "lemma",
         "title": "Density-ratio crossing lemma",
         "statement_sha256": "bf230d775293b82a5517e982e5d99831da5383486d4087cfcf986bca387b10ae",
-        "context_sha256": "3c603a7eac1abb1e09f714eeaabfd26da82c3a2b51e5837ead532910db2dca0f"
+        "context_sha256": "6e9e6fa86fa41c166db42a801bc1726af376134d80dac1cdd5622dcf615170e4"
       },
       {
         "label": "lem:mds-exponential-quantile-ratio",
         "kind": "lemma",
         "title": "Exponential quantile-ratio monotonicity",
         "statement_sha256": "11a2c2e6ffe4c4c245dca6425b7726186c9b92a4f1bee1148dc167e9c3457eeb",
-        "context_sha256": "968b4fcd047eb8adc16a9329eafd8d232f92c977b3f58c089ed66c7664c627a9"
+        "context_sha256": "a92a92806b9ba3f9a5f5671347f72d8c514404a78b4da06e88951bf26dfd8477"
       },
       {
         "label": "lem:mds-quantile-transfer",
         "kind": "lemma",
         "title": "Transfer through a geometrically convex function",
         "statement_sha256": "14b6659dd18e331e95e09223b8efb9667212b04fe5667f0d2af742e2a6c21f77",
-        "context_sha256": "9c6aad928dfc8f84b4ee2ab011640e0810bd509ccd0a570f39e7ef16a116c3f1"
+        "context_sha256": "1aa39a6075cd03eee02f43d85a5ad5e464791f26b6be6b897168ca04fbd8efda"
       },
       {
         "label": "prop:mds-gamma-quantile-order",
         "kind": "proposition",
         "title": "Strict scaled Gamma quantile order",
         "statement_sha256": "677c0f8024620d727979dc942d6a3bdcfb22c23718b61b7c496771a98b015671",
-        "context_sha256": "1246cec3e07244a80aee619c9ecc26fb4bd9b3dc11325eeacee76eab82c1a988"
+        "context_sha256": "4ce90c243038fdcd3dbfc9051e2056b61f27b94559b2a08ffdf29ce5ad8ac7f5"
       },
       {
         "label": "lem:mds-adjacent-global-tie",
         "kind": "lemma",
         "title": "An adjacent tie is a global tie",
         "statement_sha256": "3f1e50f47b0a979a67ef0ed5eaadcbfa176c1c8624bf06787b230f5b864342f8",
-        "context_sha256": "1d94b4a296dea18de92693d78c7594a5e7599b0c76ca5060d55b21d81847c8ba"
+        "context_sha256": "151b804504e07434db7768e83372d7fd0f31251ac078e3baefb20771d4997c34"
       },
       {
         "label": "cor:mds-nonadjacent-crossing-location",
         "kind": "corollary",
         "title": "Nonadjacent crossing locations",
         "statement_sha256": "75fcb5bf7356cc50e446655ef1be7fff0cdbd92612de39e0e64c16af1b67c5a1",
-        "context_sha256": "3fe1f871161c4f56338a2f5b49176a435fd726fc5fea6e08e8c839896744443d"
+        "context_sha256": "ea2255c7285d89dad65369c7c90c573aaae8871edb2baf910b364340e051c94e"
       },
       {
         "label": "thm:late-crossing",
         "kind": "theorem",
         "title": "Large-support transition budget",
         "statement_sha256": "7e425cc84694c0dbaa6bc5314cace16988cdd780db1f0d9af51e07e9994a2255",
-        "context_sha256": "785b284ad3d43a1f54b2581b376b4fe1f8347ce5ee248cdcd94bd17e1f5daf77"
+        "context_sha256": "db3d37cb5e0c4834258e02b3eec090e38c7a553b9d3b827e7354e1b8f82f055c"
       },
       {
         "label": "cor:first-fixed-budget",
         "kind": "corollary",
         "title": "First feasible fixed-read budget",
         "statement_sha256": "c454b067aec7bae86d5cd44a72a98493506a9ddf5c65223931e6afb642e079c0",
-        "context_sha256": "a48def400579a0478e41bbf4796d7d68b004d8d9b71071b1f31729b223eeda19"
+        "context_sha256": "f27c5dc24e1f56a223f92d238dcb39a857c621114a3c5a2af8b946568c09f762"
       },
       {
         "label": "prop:common-recovery-active-uniform",
         "kind": "proposition",
         "title": "A common-response tail-ratio criterion",
         "statement_sha256": "e0886ba2baf7efec5479bc3f3fad1b34635b38d50fa14cb93579457eb9a761f6",
-        "context_sha256": "5ef828b44d0aef10fcbe3c588f3991aad7e108ef41a1a6cf6ea5cd1bea66e369"
+        "context_sha256": "1940759409a790313d94f7cb0e2fc0a316d2d694498941104daa9aab45f8c4eb"
       },
       {
         "label": "prop:recovery-perturbation",
         "kind": "proposition",
         "title": "Perturbation bound",
         "statement_sha256": "64de592dbd98362fc4998b8c08da0200d89e751ffe1f1fc6c8377acba368b8d5",
-        "context_sha256": "6787d9960354051d33b24413a1784d586845ce91584df6cd8d0f6d897deac3ec"
+        "context_sha256": "62a3fe3a47a75bff77b0f2481e4dc00c48cf1789eff12ef066a17e7474fc9447"
       }
     ],
     "terminal_cloud_staircase.tex": [
@@ -245,119 +245,119 @@
         "kind": "theorem",
         "title": "Active-uniform minimizers for the expected terminal cloud",
         "statement_sha256": "9bf08518646851936c6a5180b253969599e10d6c2bc1b64fc3cf35439a52fb6c",
-        "context_sha256": "7593e6e6ef2b391a3a77c583057e022f8e0ba37bbdac207ac309d53f2602ff94"
+        "context_sha256": "cda8dd094eddf2ce46c99af02961028d3842b3d98b4fde3479465fa33865e09c"
       },
       {
         "label": "thm:terminal-cloud-staircase",
         "kind": "theorem",
         "title": "Exact support staircase for the expected terminal cloud",
         "statement_sha256": "3381f6171e199b6c8b61e82092527cc8e5ce6d2c53e6718cce4762fb02ef3071",
-        "context_sha256": "65d6c9540c27472be5865aec82c72ce0043e5a3e22ae5133e6573d11332e26d8"
+        "context_sha256": "1d8b46da41da9d1afb2f5e8b3629be3e5e8ca7524818e926ada627fdc86b4b81"
       },
       {
         "label": "thm:abstract-two-point-collapse",
         "kind": "theorem",
         "title": "Abstract two-point collapse principle",
         "statement_sha256": "88575f653e70bb56738f620980948d4ff13f604adaf02fca05f65fec92f68423",
-        "context_sha256": "a75edcf1d157c961408233b08c31477f6d29e15e0cbef60fe06fa824978b6a1d"
+        "context_sha256": "65b759a456a8d3766ae507bb5de2b01f7a03cf0d3551a6a5363e08516b0fe468"
       },
       {
         "label": "lem:two-point-radial-collapse",
         "kind": "lemma",
         "title": "Two-point radial collapse",
         "statement_sha256": "9574e45d004370221d85cc6e0ca952293091ede726b8a16069d01eb669f8f4ea",
-        "context_sha256": "6b788a4c84c188375ab043dad8259488e99d42fb364cb87a675134596a6e5587"
+        "context_sha256": "6fc63fb6007d32e0c3e20218a0bf5f414e489d9512640f6023651b2f7729df34"
       },
       {
         "label": "cor:real-cloud",
         "kind": "corollary",
         "title": "Common real Gamma requirements",
         "statement_sha256": "86eabc76c277f353c6bc911a63bc3d28f6528aa616224ad723ae6ec6cf684817",
-        "context_sha256": "8fff83b688aca6d375e41e1527ded83b81e8b34b5f8f26d1327611bc1de6ef88"
+        "context_sha256": "09e2f20d9395046ac4413a0c2a6e6505b367f88a082ec711847d9a22d04ad503"
       },
       {
         "label": "cor:cloud-full-support",
         "kind": "corollary",
         "title": "Full-support threshold for the expected terminal cloud",
         "statement_sha256": "0523cd457fe88fb1cd95438307eaa62d44b575ef6bbe8795bc30b25a674e51ad",
-        "context_sha256": "5c8d2e9db8068d1a96e0ff7ce93ad33a8e9325ac02da2124d04ff713e3c31f39"
+        "context_sha256": "5f885c4d9eb8387bd336ac046a1bdada55509f528a8d2e420106342e364e89c6"
       },
       {
         "label": "cor:cloud-localization",
         "kind": "corollary",
         "title": "Localization of the optimal support",
         "statement_sha256": "5a1271c35a5185b53f756931a1ffdf6912c6f95b7bbdbd7d27fa8ad35f16e778",
-        "context_sha256": "7a0b53630be5caf0f1b23dee6b232f99b966b4d69fd0c0c260138da4f5c20ddf"
+        "context_sha256": "aff09e41aac7ce8c747524cc70a16d0bf1909fc7d0505b19bdd8ed1289c4e652"
       },
       {
         "label": "thm:poissonized-identity",
         "kind": "proposition",
         "title": "Independent recovery and the Poisson-binomial tail",
         "statement_sha256": "a7d7709db4e4e25d5e34d470677b9d497e16098856f344332ea526eba600c0a9",
-        "context_sha256": "bc74e4cfc83168dddf470d7519232ee125e8ecb787203b92c03c5e9f2b4e2950"
+        "context_sha256": "54c5a2d7c671dd82fae0456a22ab217f665ecc27c2d768449ec8e77adbcb21df"
       },
       {
         "label": "thm:dp",
         "kind": "proposition",
         "title": "Exact dynamic program",
         "statement_sha256": "05bb31941e0098e3a15fcc47e10b20baa71c7e95d12af4a1578d7930b714a9f0",
-        "context_sha256": "c0af6420508bb7be98fcaec6b1b4ca1a6e0e2c6396e86b8a8d19be14bc0280f5"
+        "context_sha256": "34edba0728cfefca5b1114b96b1a1d5c0e3c25f874202551bf6355b376577f17"
       },
       {
         "label": "thm:terminal-cloud",
         "kind": "proposition",
         "title": "Terminal cloud and concentration",
         "statement_sha256": "a191135ba0d5d5bd8d6817a483133b6412f0deab3a43b0909e6b5528c18272d1",
-        "context_sha256": "2394ee18ead7c097cbaa14a66968faba63e938ada92772f27d3f7546737b28e5"
+        "context_sha256": "8372f10f0383fa82d6e71d2b0a527e6c6833a27095dad96f00b4f41b27ea182a"
       },
       {
         "label": "thm:depoissonization",
         "kind": "theorem",
         "title": "De-Poissonization sandwich",
         "statement_sha256": "ad0d3b52146d766cdb342814bb9d2c156ce35fbacbf9b386b2ad85459b0dc21c",
-        "context_sha256": "903fca1f484d1a1430c17f726e95361d95050e6328fc080d3ed380203779328d"
+        "context_sha256": "b4b9e4dddb009f95d4029c84f4b2c54609a77753fbc1d4885fcc7d52abd3b66a"
       },
       {
         "label": "cor:monotone-transfer",
         "kind": "corollary",
         "title": "Monotone recovery rules",
         "statement_sha256": "46f6ec3187602d2599f79a6568825f92f92ea58c0798de6cd8d0d2d8d874871f",
-        "context_sha256": "7b51c4188e2e98c75ae00512d8374042ce038d872bc33a83f4eb36f3e930a0d6"
+        "context_sha256": "dff49226932b349efb7173ee157ce7e36e6f7dfb82d55127819da1480a6ae58b"
       },
       {
         "label": "thm:fixed-cloud",
         "kind": "theorem",
         "title": "Fixed-read expected coverage",
         "statement_sha256": "883cbe60bba0f1ae6b8d3ab289a309350f524080c1634e57af9a418c248ccef1",
-        "context_sha256": "67afa00da8dffe2ac200573a804f4491f4fcdae0a9bc9fba4d8e846beaa485b2"
+        "context_sha256": "7fe7e58d98bc845fd0afe7bece7481bcb94ae9f485a5211ccc9459d6a3e43949"
       },
       {
         "label": "thm:uniform-penalty",
         "kind": "theorem",
         "title": "Uniform benchmark and perturbative bias penalty",
         "statement_sha256": "48071c121f560ccae63c95cc7e791ad807c6e65c95fe7a096b52ac27417cf36a",
-        "context_sha256": "6cf5d67066d3907ff849a081ec09fc32e16939ac25e72f86fb34d814fce60e79"
+        "context_sha256": "e12faed47aaa1eb3af49daee2f711d494701aa717d922952cacef52ad594cabc"
       },
       {
         "label": "thm:random-environment",
         "kind": "proposition",
         "title": "Conditional environments and a two-stage guarantee",
         "statement_sha256": "47cd7d4e4ab3564d1d95451d2f0a47c73c957a5283fb222356aa829862e136a7",
-        "context_sha256": "de7aa9ce2997edffb29dfa328c0898180f0c69e410b730b2fde80ee9983dae28"
+        "context_sha256": "c1efcf33f358003940bd10929189d65b190531ee5de6c045053edaf51636008a"
       },
       {
         "label": "thm:annealed-jensen",
         "kind": "proposition",
         "title": "Annealed one-read bias penalty",
         "statement_sha256": "c9607b0b126bffef5b6c0ba981409c793ea86c77ef24068385bfaa26bb401fb8",
-        "context_sha256": "35e48b2c4913bf3af0ee9276790246dc3fccb6e7ba199a72a9d34fe2951cb435"
+        "context_sha256": "dbd05638c9ea4606bf49655b8646475bd17faa89a8b80fd00ab7603865fdcb99"
       },
       {
         "label": "thm:plugin",
         "kind": "theorem",
         "title": "Conservative calibration guarantee",
         "statement_sha256": "69078f789a9ed245ade2418d3c0e108761038ef6af38fc86838d87e8eb47394e",
-        "context_sha256": "93f5c51c0f58c6ca5663cb045282e7593a062fef343e7e9ddadd957011a690da"
+        "context_sha256": "939360f8ebde3b7cc363ebe6b27fbcc4ea53342bc5fd3c904e17c6a9f4b2be68"
       }
     ]
   }

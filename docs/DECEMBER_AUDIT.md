@@ -38,7 +38,9 @@ The December 1 search included arXiv's latest-announcement order for coverage de
 | [Cao, Zhou and Chen](https://doi.org/10.1093/bib/bbag303) and [Abraham, Feldman and Yaakobi](https://arxiv.org/abs/2601.12351) | Analyze nonuniform channels or compute multiple-copy collection quantities for a specified sampling law. |
 | [Yuster](https://doi.org/10.1016/j.jctb.2025.11.006) and [Liu, Ma and Zhu, Theorem 3.1](https://arxiv.org/abs/2601.10548v2) | Direct overlap at the first feasible fixed-read deadline. The positive-budget Gamma crossing and finite-read mean theorems address different functions. |
 | [Ağralı and Geunes](https://doi.org/10.1016/j.ejor.2007.10.060) | Related separable resource-allocation model with S-shaped returns. The present Gamma and binomial density formulas give the pair and equality arguments. |
-| [Zderzhikov and Shabanov](https://arxiv.org/abs/2611.38970), [Long on group drawings](https://hexagonmath.org/2611.00814v2), and [Long on residual mass](https://hexagonmath.org/2612.00065) | One-copy coverage of packages or transform comparisons. The independent singleton multiple-copy model has different feasible laws and objectives. |
+| [Zderzhikov and Shabanov](https://arxiv.org/abs/2611.38970), [Long on group drawings](https://hexagonmath.org/2611.00814v2), and [Long on residual mass](https://hexagonmath.org/2612.00065) | Group-draw and residual-mass comparisons. The Poissonized package result with singleton packages already gives Paper I’s all-types endpoint for every integer multiplicity. It does not give the intermediate-k staircase. |
+
+The [expected missing-mass paper](https://hexagonmath.org/2611.00732) weights unobserved indicators by their sampling probabilities and imposes an entropy constraint. Paper II counts unweighted defects.
 
 The search found no source establishing either full manuscript's combination of results. Indexing lag and differences in terminology limit any priority claim.
 
