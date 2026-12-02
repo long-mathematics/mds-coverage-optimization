@@ -59,6 +59,10 @@ All minimizers are active-uniform. The optimal support grows through a **proved 
 
 The expected-defect objective and the MDS success probability have **separate analytic staircase proofs**. Optimizing one objective does not optimize the other. Fixed-read probability transfer likewise does not identify the exact higher-threshold fixed-read optimizer.
 
+Paper I also determines the large-support transition scale. For fixed $k\ge2$ and $\tau>1$, the crossing from $q$ to $q+1$ occurs at $\beta_q\sim (\tau-1)q^2\log(q)/(k-1)$. The paper gives the next logarithmic term and the constant, classifies the degenerate facewise saddle, and relates the first feasible fixed-read deadline to Turán graph inducibility.
+
+Paper II extends its staircase to all positive real Gamma shapes above one. With exactly $m$ reads it classifies the optimizers of the expected recovered count at every threshold. For example, with $m=2t-1$ and $t\ge2$, every distribution on at most two types is optimal, including unequal ones. The fixed-read probability of reaching a target count remains a separate problem. See the [December audit and open problems](docs/DECEMBER_AUDIT.md).
+
 ## Status and scope
 
 These are research manuscripts with analytic proofs, **not proof-assistant-certified results**. Numerical diagnostics are not proofs. See [theorem status](THEOREM_STATUS.md), the [context-sensitive statement registry](docs/statement_registry.json), [integration audit](docs/INTEGRATION_AUDIT.md), [first-audit corrections](docs/FIRST_AUDIT_CORRECTIONS.md), [deep-audit clarifications](docs/DEEP_AUDIT_CLARIFICATIONS.md), and [formalization roadmap](FORMALIZATION_STATUS.md).

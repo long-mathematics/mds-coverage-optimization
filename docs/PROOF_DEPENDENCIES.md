@@ -43,3 +43,7 @@ compactness/existence in the abstract collapse proof, proves the threshold-one
 efficiency derivative, proves the localization corollary, and explicitly
 averages the fixed-uniform transfer inequalities.  These are proof
 explications, not new dependency arrows or theorem strengthenings.
+
+## December additions
+
+Paper I uses the one-coordinate pivotal ratio and opposite elasticity derivatives to classify the zero Hessian. Its late-crossing expansion uses the previously proved crossing orientation and uniform log-failure estimates on a growing-budget window. Its first feasible multinomial deadline follows by comparing the first nonzero coefficients of the Poisson mixtures. Paper II uses its pair-collapse argument and the Gamma integral to extend the continuous staircase. The fixed-read mean theorem uses binomial marginals and a separate pair comparison. It requires no independence of the multinomial coordinates.

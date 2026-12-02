@@ -30,12 +30,12 @@
 
 \title{Optimal Allocations for Gamma Completion\\and MDS Recovery}
 \author{Christopher D. Long}
-\date{October 11, 2026}
+\date{December 1, 2026}
 \hypersetup{pdftitle={Optimal Allocations for Gamma Completion and MDS Recovery},pdfauthor={Christopher D. Long}}
 \begin{document}
 \maketitle
 \begin{abstract}
-We optimize the probability that at least \(k\) of \(n\) independent Gamma requirements finish by a prescribed deadline, subject to a fixed total allocation rate. For a common shape greater than one, every maximizing allocation is uniform on its positive support. We completely classify the resulting support phases for \(k\ge2\): two support curves either are strictly ordered at every positive budget or have a unique transverse crossing in favor of the larger support. A continuous interpolation is strictly log-concave in the logarithm of support size. Consequently the optimal supports form a consecutive staircase from the small-budget winner through full support, with no re-entry or skipped transition and exactly two adjacent supports at each phase boundary. The allocation proof combines pivotal probabilities, log-concavity of Bernoulli convolutions, and a mixed Gamma tail-ratio bound; the support proof uses cumulative-hazard geometry, exponential order statistics, and the Pr\'ekopa--Leindler inequality. Shapes below one have a unique full-uniform optimum. At shape one, the same holds for \(k\ge2\), while every allocation ties for \(k=1\). For shapes greater than one and \(k=1\), one active coordinate is optimal. Integer shapes give Poissonized MDS recovery. We also derive exact local stability thresholds and sufficient conditions for other common recovery responses.
+We optimize the probability that at least \(k\) of \(n\) independent Gamma requirements finish by a prescribed deadline, subject to a fixed total allocation rate. For a common shape greater than one, every maximizing allocation is uniform on its positive support. We completely classify the resulting support phases for \(k\ge2\): two support curves either are strictly ordered at every positive budget or have a unique transverse crossing in favor of the larger support. A continuous interpolation is strictly log-concave in the logarithm of support size. Consequently the optimal supports form a consecutive staircase from the small-budget winner through full support, with no re-entry or skipped transition and exactly two adjacent supports at each phase boundary. The allocation proof combines pivotal probabilities, log-concavity of Bernoulli convolutions, and a mixed Gamma tail-ratio bound; the support proof uses cumulative-hazard geometry, exponential order statistics, and the Pr\'ekopa--Leindler inequality. Shapes below one have a unique full-uniform optimum. At shape one, the same holds for \(k\ge2\), while every allocation ties for \(k=1\). For shapes greater than one and \(k=1\), one active coordinate is optimal. Integer shapes give Poissonized MDS recovery. For fixed \(k\ge2\) and shape \(\tau>1\), the late crossing budgets grow as \((\tau-1)q^2\log q/(k-1)\), with an explicit second-order expansion. We classify the degenerate stability threshold and give sufficient conditions for other common recovery responses.
 \end{abstract}
 
 \section{Introduction}
@@ -106,9 +106,11 @@ Section~\ref{sec:perturbation} gives a perturbation bound for finite
 comparisons.
 
 \paragraph{Related work and scope.}
-Nonuniform coupon collection and its links to caching were developed in \cite{FGT1992}. Equal non-null probabilities are stochastically optimal for collecting a prescribed number of distinct types \cite{Anceaume2015}; this supplies the first-copy benchmark. The DNA coverage study \cite{BarLevSabaryGabrysYaakobi2025} states its uniform-allocation theorem for the first-copy case. Computational methods for collecting multiple copies of any prescribed number of types are given in \cite{Abraham2026}. Our companion paper \cite{LongCloud2026} treats the separable expected-defect objective and proves its exact support staircase. That is a different objective, and neither its optimizer nor its phase diagram automatically optimizes deadline success.
+Nonuniform coupon collection and its links to caching were developed in \cite{FGT1992}. Equal non-null probabilities are stochastically optimal for collecting a prescribed number of distinct types \cite{Anceaume2015}; this supplies the first-copy benchmark. For integer shapes and \(k=n\), full uniformity is also the singleton-package specialization of the Poissonized multiple-copy result in~\cite{LongPackages2026}. The DNA coverage study \cite{BarLevSabaryGabrysYaakobi2025} states its uniform-allocation theorem for the first-copy case. Computational methods for collecting multiple copies of any prescribed number of types are given in \cite{Abraham2026}. Our companion paper \cite{LongCloud2026} treats the separable expected-defect objective and proves its exact support staircase. That is a different objective, and neither its optimizer nor its phase diagram automatically optimizes deadline success.
 
-Equal-positive-coordinate extremizers also arise for weighted-exponential sum tails in the MISO outage theorem \cite{Abbe2013}; our objective is instead a Gamma order-statistic tail. Gamma order-statistic comparisons \cite{SunZhang2004}, Mills-ratio inequalities \cite{Baricz2012}, and incomplete-Gamma bounds \cite{Segura2014} provide additional context. We use log-concavity of Bernoulli convolutions \cite{Liggett1997}, and prove the particular mixed tail-ratio estimate required here directly. The theorem concerns a common recovery response and an unweighted budget; heterogeneous requirements, fixed-read multinomial optimization beyond the first-copy case, and optimization of expected completion time require separate arguments.
+Dupraz et al.~\cite{Dupraz2026} optimize the rate split between inner and outer codes for average read cost. Gross et al.~\cite{Gross2026} optimize the choice of linear code for full-span recovery. We hold the recovery rule fixed and optimize the sampling law. Cao, Zhou and Chen~\cite{CaoZhouChen2026} estimate retrieval reliability for specified channel distributions. Cao and Kiah~\cite{CaoKiah2026} optimize a systematic/parity ratio for asymptotic mean random access to a specified information symbol. Here the target is a deadline for recovering any \(k\) types. At the minimum feasible fixed-read budget, the leading polynomial also occurs in Tur\'an graph inducibility; Corollary~\ref{cor:first-fixed-budget} gives the correspondence.
+
+Equal-positive-coordinate extremizers also arise for weighted-exponential sum tails in the MISO outage theorem \cite{Abbe2013}; our objective is instead a Gamma order-statistic tail. Gamma order-statistic comparisons, including majorization results for shapes at most one \cite{SunZhang2004,SunZhang2005}, Mills-ratio inequalities \cite{Baricz2012}, and incomplete-Gamma bounds \cite{Segura2014} provide additional context. We use log-concavity of Bernoulli convolutions \cite{Liggett1997}, and prove the particular mixed tail-ratio estimate required here directly. The theorem concerns a common recovery response and an unweighted budget; heterogeneous requirements, fixed-read multinomial optimization beyond the first-copy case, and optimization of expected completion time require separate arguments.
 \section{MDS success-probability optimization}
 \label{sec:mds-success-modules}
 
@@ -1072,9 +1074,31 @@ second-order Taylor expansion.  A strict facewise local minimum
 cannot be a global maximizer on the simplex.
 \end{proof}
 
-At \(M=qz_*\), the constrained Hessian vanishes and this test makes
-no local classification.  Nor does facewise local maximality by
-itself compare different support sizes. The global comparisons among
+\begin{corollary}[The degenerate barycenter is a saddle]\label{cor:degenerate-saddle}
+In case (ii) of Proposition~\ref{prop:mds-barycenter-stability}, at
+\(M=qz_*\) the barycenter is neither a local minimum nor a local
+maximum on its face.
+\end{corollary}
+\begin{proof}
+Put \(z=z_*\), \(c=q-1\ge2\), \(x=z+h\), and \(y=z-h/c\).
+For the objective \(G(h)\) along \((x,y,\ldots,y)\), the pivotal
+calculation of Lemma~\ref{lem:one-small-critical-equation} gives
+\(G'=-D_xK\) on both sides of zero, with \(D_x>0\) and
+\(K=aP(x)/P(y)+bQ(x)/Q(y)-1\).
+Write \(\langle f(L)\rangle=a f(\log P)+b f(\log Q)\).
+At \(z\), \(\langle L'\rangle=(-a\eta+b\zeta)/z=0\), while
+\(\langle L''\rangle=(-a\eta'+b\zeta')/z>0\).
+Expanding \(\exp(L(x)-L(y))\) at \(h=0\) gives
+\[
+ K=\frac{h^2}{2}\left[(1-c^{-2})\langle L''\rangle
+                +(1+c^{-1})^2\langle(L')^2\rangle\right]+O(h^3).
+\]
+The quadratic coefficient is strictly positive. Hence \(G'(h)<0\)
+on both punctured sides of zero, giving larger and smaller values
+arbitrarily close to the barycenter.
+\end{proof}
+
+Facewise local maximality alone does not compare different support sizes. The global comparisons among
 the \(V_q(M)\) in Section~\ref{sec:mds-global-support} determine
 optimality, while the Hessian also describes suboptimal barycenters.
 
@@ -1615,6 +1639,83 @@ of the transitions follow from the analytic proof above.
 The cases \(k=1\), \(\tau\le1\), and \(k=n\) retain the
 classifications in Theorem~\ref{thm:gamma-active-uniform}.
 
+\subsection{The size of the late support transitions}
+
+\begin{theorem}[Large-support transition budget]\label{thm:late-crossing}
+Fix \(k\ge2\) and \(\tau>1\). Write \(d=k-1\), \(a=\tau-1\).
+For all sufficiently large integers \(q\), the crossing \(\beta_q\)
+exists in every simplex with \(n\ge q+1\), and
+\[
+ \frac{\beta_q}{q(q+1)}
+ =\frac{a}{d}\left(\log q+\log\log q+\log\frac{a}{d}-1\right)
+   -\frac{\log\Gamma(\tau)}{d}+o(1)
+ \qquad(q\to\infty).
+\]
+\end{theorem}
+\begin{proof}
+The leading coefficient is eventually strictly decreasing by
+Proposition~\ref{prop:mds-leading-localization}; its maximizer stays
+bounded as the cap grows. Thus the staircase theorem gives the claimed
+crossing and its orientation. Set \(M=q(q+1)w\), \(z=(q+1)w\),
+\(z'=qw\), and \(u(x)=1-F_\tau(x)\). We work uniformly for
+\(c\log q\le w\le C\log q\), with fixed \(0<c<C\).
+For \(s=q,q+1\) set \(x=M/s\). Failure allows at most \(d\) successes.
+In its binomial sum the term for \(d\) successes dominates: each ratio
+of a preceding term to the next is at most
+\(d\,u(x)/[(s-d+1)(1-u(x))]\). In particular,
+\[
+ \log(1-V_s(M))=\log\binom{s}{d}+(s-d)\log u(x)+O_d(u(x)).
+\]
+The upper-tail integral in \eqref{eq:mds-gamma-P-integral} gives
+\(\log u(x)=-x+a\log x-\log\Gamma(\tau)+O_\tau(1/x)\).
+Even after multiplication by \(s-d\), the error is \(O(1/w)=o(1)\).
+Subtracting the formula for \(q\) from that for \(q+1\) gives
+\[
+ \log\frac{1-V_{q+1}(M)}{1-V_q(M)}
+ =-dw+a\log((q+1)w)-a-\log\Gamma(\tau)+o(1).
+\]
+Indeed the binomial-coefficient ratio tends to one, and
+\((q+1-d)\log(q/(q+1))=-1+o(1)\).
+At \(w=c\log q\) the leading term is \((a-dc)\log q\).
+Taking constants on either side of \(a/d\) brackets the unique zero
+and gives \(w_q=\beta_q/[q(q+1)]\sim(a/d)\log q\).
+Substituting \(\log w_q=\log\log q+\log(a/d)+o(1)\) at that zero
+proves the expansion.
+\end{proof}
+
+\subsection{Fixed reads at the first feasible deadline}
+\begin{corollary}[First feasible fixed-read budget]\label{cor:first-fixed-budget}
+For integer \(t\ge2\) and \(n\ge k\ge1\), let exactly \(kt\) independent
+reads have common sampling law \(p\). The maximum probability of recovering
+at least \(k\) types with \(t\) copies apiece is
+\[
+ \frac{(kt)!}{(t!)^k}\max_{k\le q\le n}\frac{\binom qk}{q^{kt}} .
+\]
+Each uniform law on a support attaining the displayed maximum is optimal.
+\end{corollary}
+\begin{proof}
+Success at \(kt\) reads requires exactly \(t\) copies of each of \(k\)
+types. Its probability is \((kt)!/(t!)^k\) times
+\(E(p)=\sum_{|I|=k}\prod_{i\in I}p_i^t\).
+For fixed \(p\), conditioning the Poissonized experiment on its total
+count shows that \(M^{-kt}\mathcal S_{n,k,t}(Mp)\to E(p)/(t!)^k\)
+as \(M\downarrow0\): counts less than \(kt\) contribute zero and the
+Poisson mass above \(kt\) is \(O(M^{kt+1})\).
+Theorem~\ref{thm:full-mds-active-uniform} bounds this expression by the
+maximum over finitely many uniform-support laws. Passing to the limit in
+that finite maximum gives the asserted bound, attained by substitution.
+\end{proof}
+For \(k,t\ge2\), this particular extremal problem also occurs in graph
+inducibility. Sample \(kt\) independent part labels with law \(p\) and
+join two vertices exactly when their labels differ. The induced graph is
+the complete \(k\)-partite graph with \(t\) vertices in every part exactly
+on the success event above. The finite-part optimization is covered by
+Liu, Ma and Zhu~\cite[Theorem~3.1]{LiuMaZhu2026}; see also
+Yuster~\cite{Yuster2026} for earlier cases. The limit argument explains
+how this known extremum enters the Gamma staircase. For later read
+counts several occupancy patterns can contribute.
+
+
 \begin{remark}[Support comparisons for other common responses]
 \label{rem:mds-common-response-support}
 Let \(F\) be a continuously differentiable distribution function on
@@ -1886,9 +1987,9 @@ Theorems~\ref{thm:mds-pairwise-crossing},
 comparisons: crossings are unique whenever they exist, support
 re-entry is impossible, and the optimizing support visits every
 integer from \(q_0\) through \(n\). Quantitative questions remain,
-including estimates for the transition budgets \(\beta_q\), their
+including finite error bounds for the transition budgets \(\beta_q\), their
 dependence on \(k,\tau\), and asymptotic descriptions when the
-parameters grow. The fixed-parameter endpoint expansions in
+parameters grow together. Theorem~\ref{thm:late-crossing} handles growing support at fixed \(k,\tau\). The fixed-parameter endpoint expansions in
 Section~\ref{sec:mds-support} do not assert uniformity in such regimes.
 
 Further directions are to identify common responses satisfying
@@ -1899,7 +2000,7 @@ thresholds \(t\ge2\), exact fixed-read optimization concerns coupled
 multinomial counts; a Poissonization sandwich transfers probability
 bounds, not coefficientwise optimizer classifications. Likewise,
 optimizing at each deadline does not justify interchanging optimization
-with integration to minimize expected completion time.
+with integration to minimize expected completion time. When one law wins at every deadline (for example, full uniformity when \(q_0=n\)), integrating its survival function gives a mean-time minimizer. When \(q_0<n\) and \(k\ge2,\tau>1\), the disjoint unique support sizes on different open phases exclude a single law attaining all deadline optima. The minimizing fixed law for the mean in that regime remains to be determined.
 
 The repository includes exact finite checks, symbolic identity checks,
 and explicitly labeled numerical diagnostics. They supplement the
@@ -1918,16 +2019,16 @@ auditing and formalization.
 
 \bibitem{Abbe2013} E. Abbe, S.-L. Huang, and E. Telatar,
 Proof of the outage probability conjecture for MISO channels,
-\emph{IEEE Trans. Inf. Theory} 59 (2013), 2596--2602;
+\href{https://doi.org/10.1109/TIT.2013.2240762}{\emph{IEEE Trans. Inf. Theory} 59 (2013), 2596--2602}.
 \href{https://arxiv.org/abs/1103.5478}{arXiv:1103.5478}.
 
 \bibitem{Abraham2026} H. Abraham, I. Feldman, and E. Yaakobi,
 Analyzing Collection Strategies: A Computational Perspective on the Coupon Collector Problem,
-\href{https://arxiv.org/abs/2601.12351}{arXiv:2601.12351} (2026).
+\href{https://doi.org/10.1109/ISIT62367.2026.11653646}{\emph{2026 IEEE International Symposium on Information Theory}, 1--6}. Extended version: \href{https://arxiv.org/abs/2601.12351}{arXiv:2601.12351}.
 
 \bibitem{Anceaume2015} E. Anceaume, Y. Busnel, E. Schulte-Geers, and B. Sericola,
 Optimization results for a generalized coupon collector problem,
-\emph{J. Appl. Probab.} 53 (2016), 622--629;
+\href{https://doi.org/10.1017/jpr.2016.27}{\emph{J. Appl. Probab.} 53 (2016), 622--629}.
 \href{https://arxiv.org/abs/1504.03878}{arXiv:1504.03878}.
 
 \bibitem{BarLevSabaryGabrysYaakobi2025}
@@ -1942,14 +2043,30 @@ Mills' ratio: reciprocal convexity and functional inequalities,
 \emph{Acta Universitatis Sapientiae Mathematica} 4 (2012), 26--35;
 \href{https://arxiv.org/abs/1010.3267}{arXiv:1010.3267}.
 
+\bibitem{CaoZhouChen2026} R. Cao, P. Zhou, and X. Chen,
+Modeling DNA storage retrieval reliability via sequencing coverage depth,
+\href{https://doi.org/10.1093/bib/bbag303}{\emph{Briefings in Bioinformatics} 27 (2026), bbag303}.
+
+\bibitem{CaoKiah2026} J. Cao and H. M. Kiah,
+Analytic combinatorial method for coded coupon collection,
+\href{https://arxiv.org/abs/2611.41171}{arXiv:2611.41171} (2026).
+
+\bibitem{Dupraz2026} E. Dupraz, B. Zhang, O. Boulle, and D. Lavenier,
+Optimizing the coverage depth in coding schemes for DNA data storage,
+\href{https://arxiv.org/abs/2611.38816}{arXiv:2611.38816} (2026).
+
+\bibitem{Gross2026} R. Gross, Y. Grunbaum, M. Bertuzzo, E. Yaakobi, and A. Ravagnani,
+Optimal codes for the coverage depth problem and the performance of random codes,
+\href{https://arxiv.org/abs/2610.07370}{arXiv:2610.07370} (2026).
+
 \bibitem{FGT1992} P. Flajolet, D. Gardy, and L. Thimonier,
 Birthday paradox, coupon collectors, caching algorithms and self-organizing search,
-\emph{Discrete Applied Mathematics} 39 (1992), 207--229.
+\href{https://doi.org/10.1016/0166-218X(92)90177-C}{\emph{Discrete Applied Mathematics} 39 (1992), 207--229}.
 
 \bibitem{Liggett1997}
 T. M. Liggett,
 ``Ultra logconcave sequences and negative dependence,''
-\emph{Journal of Combinatorial Theory, Series A}, vol. 79, no. 2, pp. 315--325, 1997.
+\href{https://doi.org/10.1006/jcta.1997.2790}{\emph{Journal of Combinatorial Theory, Series A} 79 (1997), 315--325}.
 
 \bibitem{LongCloud2026} C. D. Long,
 Nonuniform Coverage and the Terminal-Cloud Staircase,
@@ -1965,10 +2082,24 @@ Theorem 6 gives preservation under marginalization.
 
 \bibitem{Segura2014} J. Segura,
 Monotonicity properties and bounds for the chi-square and gamma distributions,
-\href{https://arxiv.org/abs/1406.6106}{arXiv:1406.6106} (2014).
+\href{https://doi.org/10.1016/j.amc.2014.08.034}{\emph{Applied Mathematics and Computation} 246 (2014), 399--415}. \href{https://arxiv.org/abs/1406.6106}{arXiv:1406.6106}.
 
 \bibitem{SunZhang2004} L. Sun and X. Zhang,
 Stochastic Comparisons of Order Statistics from Gamma Distributions,
 \emph{Chinese Journal of Applied Probability and Statistics} 20 (2004), 404--408.
+\bibitem{SunZhang2005} L. Sun and X. Zhang,
+Stochastic comparisons of order statistics from gamma distributions,
+\href{https://doi.org/10.1016/j.jmva.2004.01.009}{\emph{Journal of Multivariate Analysis} 93 (2005), 112--121}.
+
+\bibitem{LiuMaZhu2026} X. Liu, J. Ma, and T. Zhu,
+The inducibility of Tur\'an graphs,
+\href{https://arxiv.org/abs/2601.10548v2}{arXiv:2601.10548v2} (2026).
+
+\bibitem{Yuster2026} R. Yuster, Inducibility in \(H\)-free graphs and inducibility of Tur\'an graphs,
+\href{https://doi.org/10.1016/j.jctb.2025.11.006}{\emph{Journal of Combinatorial Theory, Series B} 178 (2026), 1--26}.
+
+\bibitem{LongPackages2026} C. D. Long, Optimal coupon packages and stochastic improvement of uniform group drawings,
+\href{https://hexagonmath.org/2611.00814v2}{hexagon:2611.00814v2} (2026).
+
 \end{thebibliography}
 \end{document}

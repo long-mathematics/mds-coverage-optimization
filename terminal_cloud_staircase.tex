@@ -30,12 +30,12 @@
 
 \title{Nonuniform Coverage and the\\Terminal-Cloud Staircase}
 \author{Christopher D. Long}
-\date{October 11, 2026}
+\date{December 1, 2026}
 \hypersetup{pdftitle={Nonuniform Coverage and the Terminal-Cloud Staircase},pdfauthor={Christopher D. Long}}
 \begin{document}
 \maketitle
 \begin{abstract}
-For independent Poisson read counts with a common recovery threshold, we minimize the expected number of unrecovered types under a fixed total read intensity. At threshold one, full uniformity is uniquely optimal. At higher thresholds, every minimizer is uniform on its positive support. We solve the remaining discrete optimization: the optimal support grows through an exact nondecreasing staircase with unique adjacent crossings and no skipped support sizes. A two-point collapse argument gives the optimizer classification, while the elasticity of a Poisson tail orders the phase boundaries. We also give concentration bounds, fixed-read transfer, and conservative guarantees under calibration uncertainty and random sampling environments. These bounds concern specified allocations; the expected-defect objective must be distinguished from the probability of recovering a prescribed number of types.
+For independent Poisson read counts with a common recovery threshold, we minimize the expected number of unrecovered types under a fixed total read intensity. At threshold one, full uniformity is uniquely optimal. At higher thresholds, every minimizer is uniform on its positive support. We solve the remaining discrete optimization: the optimal support grows through an exact nondecreasing staircase with unique adjacent crossings and no skipped support sizes. A two-point collapse argument gives the optimizer classification, while the elasticity of a Poisson tail orders the phase boundaries. The staircase extends to every real Gamma shape greater than one. For exactly \(m\) multinomial reads, we classify all expected-coverage optimizers, including unequal two-type ties at \(m=2t-1\). We also give concentration bounds and conservative guarantees under calibration uncertainty and random sampling environments. These bounds concern specified allocations; the expected-defect objective must be distinguished from the probability of recovering a prescribed number of types.
 \end{abstract}
 
 \section{Introduction}
@@ -58,6 +58,8 @@ caching, and self-organizing search share a classical probabilistic
 framework \cite{FGT1992}; stochastic first-copy optimization is treated
 in~\cite{Anceaume2015}. Multiple-copy computations for arbitrary
 sampling laws are developed in~\cite{Abraham2026}.
+
+In the wider resource-allocation problem with S-shaped returns, A\u{g}ral\i{} and Geunes~\cite{AgraliGeunes2009} study algorithms and structural restrictions for general return functions. Here the specific Gamma and binomial densities permit a pairwise comparison and explicit equality cases. Dupraz et al.~\cite{Dupraz2026} optimize inner and outer code rates for mean read cost under specified sampling probabilities. Cao, Zhou and Chen~\cite{CaoZhouChen2026} study coverage reliability under empirical nonuniform channels. Cao and Kiah~\cite{CaoKiah2026} study mean random access to a specified information symbol. Group draws introduce a further distinction: Long~\cite{LongPackages2026} studies full collection with several types per draw, including common multiplicities in Poissonized time. Optimizing the expected probability mass of unseen types under an entropy constraint~\cite{LongMissing2026} weights each missing indicator by its own sampling probability. Here each unrecovered type contributes one.
 
 Our companion paper~\cite{LongGamma2026} optimizes the probability of
 recovering at least \(k\) types and extends that optimizer theorem to
@@ -410,6 +412,34 @@ so \(q\) is the unique maximizer of \(A_r(M)\), equivalently the unique minimize
 \]
 with strict inequalities on both sides.  This proves the staircase description.
 \end{proof}
+\begin{corollary}[Common real Gamma requirements]\label{cor:real-cloud}
+Let \(F_\tau\) be the unit-rate Gamma distribution function of shape
+\(\tau>0\). Under \(\sum_i\lambda_i=M>0\), minimize
+\(\sum_i(1-F_\tau(\lambda_i))\). For \(0<\tau\le1\) the unique
+minimizer is full uniformity. For \(\tau>1\) every minimizer is
+active-uniform and the staircase and boundary ties of
+Theorem~\ref{thm:terminal-cloud-staircase} hold with \(F_\tau\) in
+place of \(\phi_t\) and \(\rho_\tau F_\tau'(\rho_\tau)=F_\tau(\rho_\tau)\).
+\end{corollary}
+\begin{proof}
+For \(\tau\le1\) the Gamma density \(g_\tau\) is strictly decreasing,
+so \(1-F_\tau\) is strictly convex on the closed half-line.
+For \(\tau>1\), the logarithm of the density ratio at \(a,S-a\) is
+\((\tau-1)\log(a/(S-a))+S-2a\). The proof of
+Lemma~\ref{lem:two-point-radial-collapse} applies verbatim.
+For the support comparison, substitution in the Gamma integral yields
+\[
+ \frac{F_\tau(x)}{xg_\tau(x)}
+ =\int_0^1 v^{\tau-1}e^{x(1-v)}\,dv .
+\]
+This ratio increases strictly from \(1/\tau\) to infinity. Its
+reciprocal is exactly the elasticity used to order the crossings.
+The rest of the staircase proof uses only this strict decrease from
+\(\tau>1\) to zero. For noninteger shapes the model is a continuous
+completion requirement.
+\end{proof}
+
+
 \section{Consequences and examples}\label{sec:cloud-examples}
 \begin{corollary}[Full-support threshold for the expected terminal cloud]\label{cor:cloud-full-support}
 For \(t=1\), the globally uniform distribution \(p_i=1/n\) is the unique minimizer of \(\Lambda_t(M;p)\) for every \(M>0\).  For \(t\ge2\), with \(\beta_{n-1}\) as in Theorem \ref{thm:terminal-cloud-staircase}, the globally uniform distribution minimizes \(\Lambda_t(M;p)\) if and only if
@@ -690,13 +720,60 @@ gives the stated unconditional randomized-recovery bounds.
 \begin{remark}[Scope of transfer]
 The inequalities hold for each fixed sampling law, not as an exact
 optimizer classification for multinomial counts. First-copy
-optimization is known~\cite{Anceaume2015}; higher-threshold fixed-read
-optimization requires a separate argument. Nor do arbitrary
+optimization is known~\cite{Anceaume2015}; higher-threshold fixed-read success probabilities require a separate argument. The mean recovered count admits the exact classification below. Nor do arbitrary
 upward-closed recovery rules inherit the active-uniform theorem merely
 because their probabilities can be computed under independent recovery.
 If extra reads can reduce a recovery probability, the monotone-prefix
 argument does not apply.
 \end{remark}
+
+\subsection{Exact mean at a fixed read count}
+
+\begin{theorem}[Fixed-read expected coverage]\label{thm:fixed-cloud}
+Let \(m\ge0,t\ge1,n\ge1\) be integers, with counts from \(m\)
+independent draws of law \(p\in\Delta_n\). Write \(H_{m,t}(p)\) for the
+expected number of types with at least \(t\) copies. Then
+\[
+ \max_p H_{m,t}(p)=\max_{1\le q\le n}q\,\Pbb(\Bin(m,1/q)\ge t).
+\]
+If \(m<t\), all laws tie at zero. For \(t=1,m=1\) all laws tie at one,
+and for \(t=1,m\ge2\) the unique optimum is full uniformity.
+For \(t\ge2\) and \(t\le m<2t\), the maximum is one and the optimizers
+are exactly the laws with support size \(q\) satisfying \(q(t-1)<m\).
+In particular, at \(m=2t-1\) every law on at most two types is optimal.
+For \(t\ge2,m\ge2t\), every maximizer is uniform on a support attaining
+the displayed finite maximum.
+\end{theorem}
+\begin{proof}
+Linearity of expectation gives \(H_{m,t}(p)=\sum_i f(p_i)\) for
+\(f(x)=\Pbb(\Bin(m,x)\ge t)\). For \(t=1\) use
+\(f(x)=1-(1-x)^m\), strictly concave for \(m\ge2\).
+For \(t\le m<2t\) at most one type reaches threshold. Some type does
+so with certainty precisely when the support cannot accommodate all
+\(m\) draws in cells of capacity \(t-1\). Every feasible count vector
+on the support has positive probability, proving the stated equivalence.
+
+Now suppose \(t\ge2,m\ge2t\). Differentiating the binomial tail gives
+\(f'(x)=t\binom mt x^a(1-x)^b\), with \(a=t-1\) and \(b=m-t>a\).
+Fix two positive coordinates \(x,y=S-x\), \(0<x<S/2\le1/2\).
+The sign of the derivative of \(f(x)+f(S-x)\) is the sign of
+\(G(x)=\log[f'(x)/f'(y)]\). For \(S<1\) we have
+\[
+ G'(x)=\frac{aS}{xy}-\frac{b(2-S)}{(1-x)(1-y)} .
+\]
+Its sign is that of \(aS(1-S)+[aS-b(2-S)]xy\), since
+\((1-x)(1-y)=1-S+xy\). This expression starts positive and decreases
+strictly as \(x\) increases to \(S/2\). Thus \(G\) first increases
+and can then only decrease. Since \(G(0+)=-\infty\) and \(G(S/2)=0\),
+an interior sign change can only be from negative to positive.
+The two-coordinate sum therefore has no maximum at unequal positive
+coordinates. If \(S=1\), then \(G(x)=(a-b)\log(x/y)>0\) for \(x<y\),
+with the same conclusion. A maximizer exists by compactness. Applying
+this argument to every pair shows that its positive coordinates are equal.
+Evaluation gives the formula, also valid in the earlier cases by
+their explicit optimizers.
+\end{proof}
+
 
 \section{Bias, random environments, and calibration}
 \label{sec:random-environments}
@@ -863,10 +940,9 @@ needs an additional argument.
 \end{remark}
 
 \section{Further questions and verification scope}
-The expected-cloud allocation and staircase problems above are solved
-for the common integer threshold under Poissonization. The companion
+The expected-cloud staircase applies to integer Poisson thresholds and to common real Gamma requirements. The companion
 MDS support phases are settled independently in~\cite{LongGamma2026}.
-Further questions concern exact higher-threshold fixed-read optimization,
+Theorem~\ref{thm:fixed-cloud} gives the exact finite comparison for the fixed-read mean. How its winning support changes with the integer read count remains open here. Further questions concern the fixed-read probability of recovering at least \(k\) types beyond the first feasible budget,
 heterogeneous recovery costs, and risk-sensitive objectives such as a
 terminal-cloud moment-generating function.
 Independent reconstruction given the full counts, and monotonicity
@@ -883,11 +959,11 @@ a third active paper.
 
 \bibitem{Abraham2026} H. Abraham, I. Feldman, and E. Yaakobi,
 Analyzing Collection Strategies: A Computational Perspective on the Coupon Collector Problem,
-\href{https://arxiv.org/abs/2601.12351}{arXiv:2601.12351} (2026).
+\href{https://doi.org/10.1109/ISIT62367.2026.11653646}{\emph{2026 IEEE International Symposium on Information Theory}, 1--6}. Extended version: \href{https://arxiv.org/abs/2601.12351}{arXiv:2601.12351}.
 
 \bibitem{Anceaume2015} E. Anceaume, Y. Busnel, E. Schulte-Geers, and B. Sericola,
 Optimization results for a generalized coupon collector problem,
-\emph{J. Appl. Probab.} 53 (2016), 622--629;
+\href{https://doi.org/10.1017/jpr.2016.27}{\emph{J. Appl. Probab.} 53 (2016), 622--629}.
 \href{https://arxiv.org/abs/1504.03878}{arXiv:1504.03878}.
 
 \bibitem{BarLevSabaryGabrysYaakobi2025}
@@ -900,15 +976,36 @@ D. Bar-Lev, O. Sabary, R. Gabrys, and E. Yaakobi,
 \bibitem{BoucheronLugosiMassart2013}
 S. Boucheron, G. Lugosi, and P. Massart,
 \emph{Concentration Inequalities: A Nonasymptotic Theory of Independence}.
-Oxford University Press, 2013.
+\href{https://doi.org/10.1093/acprof:oso/9780199535255.001.0001}{Oxford University Press, 2013}.
+
+\bibitem{CaoZhouChen2026} R. Cao, P. Zhou, and X. Chen,
+Modeling DNA storage retrieval reliability via sequencing coverage depth,
+\href{https://doi.org/10.1093/bib/bbag303}{\emph{Briefings in Bioinformatics} 27 (2026), bbag303}.
+
+\bibitem{CaoKiah2026} J. Cao and H. M. Kiah,
+Analytic combinatorial method for coded coupon collection,
+\href{https://arxiv.org/abs/2611.41171}{arXiv:2611.41171} (2026).
+
+\bibitem{Dupraz2026} E. Dupraz, B. Zhang, O. Boulle, and D. Lavenier,
+Optimizing the coverage depth in coding schemes for DNA data storage,
+\href{https://arxiv.org/abs/2611.38816}{arXiv:2611.38816} (2026).
 
 \bibitem{FGT1992} P. Flajolet, D. Gardy, and L. Thimonier,
 Birthday paradox, coupon collectors, caching algorithms and self-organizing search,
-\emph{Discrete Applied Mathematics} 39 (1992), 207--229.
+\href{https://doi.org/10.1016/0166-218X(92)90177-C}{\emph{Discrete Applied Mathematics} 39 (1992), 207--229}.
 
 \bibitem{LongGamma2026} C. D. Long,
 Optimal Allocations for Gamma Completion and MDS Recovery,
 companion manuscript (2026),
 \href{https://github.com/long-mathematics/mds-coverage-optimization/blob/main/gamma_mds_active_uniform.tex}{repository source}.
+\bibitem{AgraliGeunes2009} S. A\u{g}ral\i{} and J. Geunes,
+Solving knapsack problems with S-curve return functions,
+\href{https://doi.org/10.1016/j.ejor.2007.10.060}{\emph{European Journal of Operational Research} 193 (2009), 605--615}.
+
+\bibitem{LongPackages2026} C. D. Long, Optimal coupon packages and stochastic improvement of uniform group drawings,
+\href{https://hexagonmath.org/2611.00814v2}{hexagon:2611.00814v2} (2026).
+
+\bibitem{LongMissing2026} C. D. Long, Extremizers of the expected missing mass under an entropy constraint,
+\href{https://hexagonmath.org/2611.00732}{hexagon:2611.00732} (2026).
 \end{thebibliography}
 \end{document}
