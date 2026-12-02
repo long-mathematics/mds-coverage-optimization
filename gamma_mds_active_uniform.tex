@@ -35,7 +35,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We optimize the probability that at least \(k\) of \(n\) independent Gamma requirements finish by a prescribed deadline, subject to a fixed total allocation rate. For a common shape greater than one, every maximizing allocation is uniform on its positive support. We completely classify the resulting support phases for \(k\ge2\): two support curves either are strictly ordered at every positive budget or have a unique transverse crossing in favor of the larger support. A continuous interpolation is strictly log-concave in the logarithm of support size. Consequently the optimal supports form a consecutive staircase from the small-budget winner through full support, with no re-entry or skipped transition and exactly two adjacent supports at each phase boundary. The allocation proof combines pivotal probabilities, log-concavity of Bernoulli convolutions, and a mixed Gamma tail-ratio bound; the support proof uses cumulative-hazard geometry, exponential order statistics, and the Pr\'ekopa--Leindler inequality. Shapes below one have a unique full-uniform optimum. At shape one, the same holds for \(k\ge2\), while every allocation ties for \(k=1\). For shapes greater than one and \(k=1\), one active coordinate is optimal. Integer shapes give Poissonized MDS recovery. For fixed \(k\ge2\) and shape \(\tau>1\), the late crossing budgets grow as \((\tau-1)q^2\log q/(k-1)\), with an explicit second-order expansion. We resolve every deterministic deadline for two double recoveries among up to six types. For proportional targets we obtain the optimized fixed-read decoding probability in its normal transition window. At late deterministic deadlines we prove uniqueness and obtain the first allocation correction for unequal quotas. For sufficiently large common shape the mean completion time is minimized by allocating equally to exactly \(k\) types.
+We optimize the probability that at least \(k\) of \(n\) independent Gamma requirements finish by a prescribed deadline, subject to a fixed total allocation rate. For a common shape greater than one, every maximizing allocation is uniform on its positive support. We completely classify the resulting support phases for \(k\ge2\): two support curves either are strictly ordered at every positive budget or have a unique transverse crossing in favor of the larger support. A continuous interpolation is strictly log-concave in the logarithm of support size. Consequently the optimal supports form a consecutive staircase from the small-budget winner through full support, with no re-entry or skipped transition and exactly two adjacent supports at each phase boundary. The allocation proof combines pivotal probabilities, log-concavity of Bernoulli convolutions, and a mixed Gamma tail-ratio bound; the support proof uses cumulative-hazard geometry, exponential order statistics, and the Pr\'ekopa--Leindler inequality. Shapes below one have a unique full-uniform optimum. At shape one, the same holds for \(k\ge2\), while every allocation ties for \(k=1\). For shapes greater than one and \(k=1\), one active coordinate is optimal. Integer shapes give Poissonized MDS recovery. For fixed \(k\ge2\) and shape \(\tau>1\), the late crossing budgets grow as \((\tau-1)q^2\log q/(k-1)\), with an explicit second-order expansion. We resolve every deterministic deadline for two double recoveries among up to six types, and all feasible multi-copy partial recoveries through ten reads for arbitrary catalogue size. For proportional targets we obtain the optimized fixed-read decoding probability in its normal transition window. At late deterministic deadlines we prove uniqueness and obtain the first allocation correction for unequal quotas. For sufficiently large common shape the mean completion time is minimized by allocating equally to exactly \(k\) types.
 \end{abstract}
 
 \section{Introduction}
@@ -2036,6 +2036,80 @@ the polynomials \(H_n,H_{n-1},\ldots\) cumulatively. The repository
 includes the complete integer arithmetic for both checks.
 Summation by parts as in Theorem~\ref{thm:fixed-three} proves the
 inequality at all later budgets and preserves strictness.
+\end{proof}
+
+\subsection{Short read budgets for arbitrary catalogue sizes}
+\begin{theorem}[Exact short budgets with any number of types]\label{thm:short-any-size}
+Let \(n\ge k\ge2\), \(t\ge2\), and \(kt\le m\le10\).
+The unique maximizing law up to permutation is uniform on
+\(\min(n,q_*)\) types. In each entry below the successive values of
+\(q_*\) correspond to \(k=2,\ldots,\lfloor m/t\rfloor\).
+\[
+\begin{array}{c|cccc}
+ m & t=2 & t=3 & t=4 & t=5 \\ \hline
+ 4 & 2 &&&\\
+ 5 & 2 &&&\\
+ 6 & 3,3 & 2 &&\\
+ 7 & 3,4 & 2 &&\\
+ 8 & 4,4,4 & 2 & 2 &\\
+ 9 & 4,5,5 & 2,3 & 2 &\\
+ 10 & 4,5,5,5 & 2,3 & 2 & 2
+\end{array}
+\]
+\end{theorem}
+\begin{proof}
+Order the sampling probabilities decreasingly, set \(p_{n+1}=0\),
+and let \(u_r\) be uniform on the first \(r\) types.
+Then \(p=\sum_{r=1}^n r(p_r-p_{r+1})u_r\).
+Independently sample this mixture on each of the \(m\) reads.
+Given the mixture choices, permutation invariance in read order lets
+us sort their support sizes \(r_1\le\cdots\le r_m\).
+This produces independent uniform draws on nested sets.
+
+Keep a state \((h_1,\ldots,h_t)\), counting types seen exactly
+\(1,\ldots,t-1\) times and at least \(t\) times. On a draw of
+support size \(r\), a new type appears with probability
+\(1-\sum_j h_j/r\). A type in bucket \(j\) is drawn with probability
+\(h_j/r\); move it to bucket \(\min(j+1,t)\).
+Previous labels all belong to the current support. Each step is affine
+in \(1/r\), so the final success probability is separately affine in
+each of the \(m\) reciprocals.
+
+For entries \(r_i<m\) enumerate the ordered integers as given.
+Every subsequent reciprocal belongs to \([0,1/m]\). By successive
+linear interpolation, the success probability is bounded by its
+largest value when those remaining reciprocals are independently set to
+\(0\) or \(1/m\). This bound is valid even if endpoint choices are
+out of order. At zero the transition always adds a new type.
+At \(1/m\) its weights are nonnegative since fewer than \(m\)
+types have previously appeared. The resulting finite checks use
+no catalogue-size cutoff.
+
+For clarity, the exact certificate starts with mass one in state zero.
+For a finite support \(r\) propagate integer weights with multipliers
+\(r-\sum h_j,h_1,\ldots,h_t\) and multiply the common denominator
+by \(r\). At a zero reciprocal add one new type with multiplier one.
+At each leaf sum the weights with \(h_t\ge k\). With only small
+supports, compare against the uniform candidate at the cap \(r_m\);
+once a tail endpoint has been used, compare against the candidate at
+cap \(m\). All comparisons, after clearing denominators, give the
+asserted upper bounds. For \(m=4,\ldots,10\), the numbers of leaves
+per feasible quota are respectively
+\(99,382,1486,5812,22819,89846,354522\).
+The accompanying exact recurrence reproduces the inequalities and
+checks that among the pure uniform supports up to each cap, the listed
+feasible winner is unique.
+
+For any finite pure support \(r>m\), interpolation of the all-\(r\)
+tuple puts positive weight on the all-\(m\) corner. That corner is
+strictly inferior, since each unrestricted winning size is below
+\(m\), so every pure \(r>m\) is strictly inferior as well.
+For smaller catalogues, their allowed supports are a subset of the
+checked small supports and the candidate values are nondecreasing
+with the cap. Finally, if a law's mixture has positive weight on any
+nonwinning size \(r\), the all-\(r\) tuple has positive probability
+and is strictly inferior. All other tuples satisfy the bound.
+This proves uniqueness.
 \end{proof}
 
 \subsection{Certified comparisons for individual read budgets}

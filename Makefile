@@ -12,6 +12,7 @@ test:
 	$(PYTHON) scripts/check_fixed_read_and_transitions.py > build/checks/fixed_read_and_transitions.json
 	$(PYTHON) scripts/check_fixed_phase_certificates.py
 	$(PYTHON) scripts/check_file_recovery.py
+	$(PYTHON) scripts/check_short_read_budgets.py
 	$(PYTHON) scripts/check_three_type_certificates.py
 	$(PYTHON) scripts/check_followup_limits.py
 	$(PYTHON) scripts/test_audit_regressions.py

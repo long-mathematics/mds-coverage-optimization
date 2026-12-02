@@ -36,6 +36,7 @@ Status after integration of the global Gamma/MDS support results, October 11, 20
 | Risk-sensitive cloud | II, `prop:cloud-risk-asymmetry` | An explicit two-type instance forces every minimizer to be positive and unequal |
 | Two double recoveries, up to six types | I, `thm:fixed-six` | Complete classification for every integer budget via homogeneous polynomial certificates and induction |
 | Fixed-read decoding in proportional blocks | I, `thm:fixed-recovery-window`, `cor:fixed-reliability` | Optimum over arbitrary sampling laws in the critical window, asymptotically attaining support, confidence quantiles and finite probability bounds |
+| Short fixed-read budgets in arbitrary dimension | I, `thm:short-any-size` | All feasible multi-copy, multi-type cases through ten reads, including equality for every finite catalogue size |
 | Finite-budget optimization certificates | I, `prop:fixed-grid-certificate` | Explicit quadratic grid error for arbitrary events. Sorted polynomial coefficients can certify exact global maxima for individual recovery instances |
 | General intermediate cases | Both | [Current questions and established special cases](docs/OPEN_QUESTIONS.md) |
 
