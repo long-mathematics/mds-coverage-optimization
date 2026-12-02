@@ -28,7 +28,16 @@ Status after integration of the global Gamma/MDS support results, October 11, 20
 | First feasible fixed-read MDS deadline | I, `cor:first-fixed-budget` | Exact value and attaining supports at m = kt; overlaps Liu–Ma–Zhu, Theorem 3.1 |
 | Mean defect for real Gamma requirements | II, `cor:real-cloud` | Unique full uniformity through shape one and exact adjacent phases for every shape above one |
 | Fixed-read expected coverage | II, `thm:fixed-cloud` | Finite exact comparison and complete equality classification for all m, t, n |
-| General higher-threshold fixed-read MDS success | Both | The optimizing sampling law for intermediate k and later deadlines remains open here |
+| Late multinomial deadlines | I, `thm:fixed-late` | Eventual uniqueness for unequal quotas, first allocation correction, leading failure constant, and exact eventual uniformity for equal quotas |
+| Three-type fixed-read classification | I, `thm:fixed-three` | Complete phase diagram at every budget for two double recoveries among three types |
+| Mean completion time | I, `thm:mean-high-shape`, `prop:mean-three`, `prop:mean-three-cubic` | Exactly k positive rates at sufficiently high common shape. The three-type example has distinct exact optima at shapes two and three |
+| Proportional recovery target | I, `thm:proportional-quantile` | Optimal Gamma confidence budget through the square-root term with bounded remainder, including the transition to full support |
+| Fixed-read expected-count phases | II, `thm:fixed-support-phases`, `prop:fixed-crossing-spacing` | Ordered real crossings, monotone integer winners, second-order crossing location and eventual absence of skipped integer support sizes |
+| Risk-sensitive cloud | II, `prop:cloud-risk-asymmetry` | An explicit two-type instance forces every minimizer to be positive and unequal |
+| Two double recoveries, up to six types | I, `thm:fixed-six` | Complete classification for every integer budget via homogeneous polynomial certificates and induction |
+| Fixed-read decoding in proportional blocks | I, `thm:fixed-recovery-window`, `cor:fixed-reliability` | Optimum over arbitrary sampling laws in the critical window, asymptotically attaining support, confidence quantiles and finite probability bounds |
+| Finite-budget optimization certificates | I, `prop:fixed-grid-certificate` | Explicit quadratic grid error for arbitrary events. Sorted polynomial coefficients can certify exact global maxima for individual recovery instances |
+| General intermediate cases | Both | [Current questions and established special cases](docs/OPEN_QUESTIONS.md) |
 
 Here q0 is the largest maximizer of the small-budget coefficient over the available supports. It may exceed k; supports below it are permanently dominated. If q0 = n, there are no transition budgets and full support is optimal for every positive budget. The shape <= 1 and k = 1 classifications are unchanged. The general-response support remark concerns active-uniform candidates; it does not establish an optimizer classification for arbitrary response curves.
 

@@ -46,6 +46,8 @@ The search found no source establishing either full manuscript's combination of 
 
 ## Outstanding problems
 
+This list describes the deposited v1 manuscripts. The [follow-up results and remaining questions](OPEN_QUESTIONS.md) give the current research status.
+
 1. For a deterministic read budget later than the first feasible deadline, determine which sampling law maximizes the probability that at least k types each receive t copies, particularly for 1 < k < n and t > 1. A first task is to decide if an equal-on-support optimizer always exists. The equality cases may be richer under fixed reads.
 2. When the deadline-optimal support changes, minimize the mean time to recover k types over a single fixed sampling law. In the regimes where one law dominates at every deadline, integrating the survival probability already gives a mean-time optimum.
 3. Determine how the support maximizing the fixed-read expected count changes as the integer read budget increases. Paper II now gives a finite comparison at each budget and its exceptional ties. A phase law across budgets would go further.
