@@ -3,7 +3,8 @@
   "status": "Analytic proofs supplied; no proof-assistant coverage claimed.",
   "source_sha256": {
     "gamma_mds_active_uniform.tex": "05f6817cd0bd191c502335e536460a12593a9aa569d67130b641f2b3fad000e2",
-    "terminal_cloud_staircase.tex": "1f853f82eb5f9302984ff96c2cbbe34b8574658a34e69f90d978d2f9f3b83eb1"
+    "terminal_cloud_staircase.tex": "1f853f82eb5f9302984ff96c2cbbe34b8574658a34e69f90d978d2f9f3b83eb1",
+    "notes/mds_open_question_resolutions.tex": "c8ecad6062a6726a428cc29ec671d8aa1eb32252173fc53f1c5d42d2fea15ee4"
   },
   "manuscripts": {
     "gamma_mds_active_uniform.tex": [
@@ -456,6 +457,120 @@
         "title": "Conservative calibration guarantee",
         "statement_sha256": "69078f789a9ed245ade2418d3c0e108761038ef6af38fc86838d87e8eb47394e",
         "context_sha256": "a715f4a64375321c27b7475e9d746130059bb5ac9c1e0b6aeb418369eb9e3ba0"
+      }
+    ],
+    "notes/mds_open_question_resolutions.tex": [
+      {
+        "label": "lem:fixed-coprime-no-tie",
+        "kind": "lemma",
+        "title": "No ties between coprime support sizes",
+        "statement_sha256": "d160820d34a75d43056f9e98fb3c86722d4ac7f40e3c73290b8245b3d7d4685e",
+        "context_sha256": "595498eb4f9bdc443a29765946e65ab48518ca86e8cf3feb9bd76f16a695d129"
+      },
+      {
+        "label": "lem:fixed-initial-beta",
+        "kind": "lemma",
+        "title": "A beta-sum representation and geometric concavity",
+        "statement_sha256": "6e6c3ef562264b623fdb6e2b14eb1316e97418fdb876015fe0fac4dcb9ef67b9",
+        "context_sha256": "e37e86d99c6d6857f4b17d7b1a6fd690203f5fe2562f3eed91e0b7b5e82beeb0"
+      },
+      {
+        "label": "thm:fixed-initial-support-window",
+        "kind": "theorem",
+        "title": "The initial fixed-read support window",
+        "statement_sha256": "11dad19585963e2c9a9dfae0c043035e40578c403bf57490c9fd8e440ac44089",
+        "context_sha256": "6e569c515044495f027d12b88f5c53be83e3c336681f8353283191d0904842e1"
+      },
+      {
+        "label": "thm:fixed-four-feasible-global",
+        "kind": "theorem",
+        "title": "Four feasible budgets in arbitrary dimension",
+        "statement_sha256": "e9518e52beeb28c274608b378ecb3e2c34b088218559b30fd038fd5da9c631de",
+        "context_sha256": "eb8de188a57dace4b985408e0d9ff7b908678d2d0ba2a7af5ec6f19999d6e80d"
+      },
+      {
+        "label": "lem:fixed-pair-polynomial-elasticity",
+        "kind": "lemma",
+        "title": "Elasticity of the symmetric pair polynomials",
+        "statement_sha256": "f3d3ccd3584e62c08dfc3e6190cae23a72e480c7d7b6866f61f8029c4380b886",
+        "context_sha256": "97f4ce48178d5f8e93d8fa80e24b2d2bc645cd4e7d01d65aced49ddab368ee91"
+      },
+      {
+        "label": "thm:fixed-growing-excess-global",
+        "kind": "theorem",
+        "title": "Arbitrary fixed surplus at sufficiently large quotas",
+        "statement_sha256": "56182b0fd21d6e1532a3508994d47df5257da87b26a387d2a51e13d66284abd2",
+        "context_sha256": "b748551601466322723c1670b1f1acdbe702b4814eb45a90889499a5a14b18fb"
+      },
+      {
+        "label": "thm:fixed-second-feasible-global",
+        "kind": "corollary",
+        "title": "The second feasible fixed-read budget",
+        "statement_sha256": "cc9224e26e13ccd6cf645ad10ff7795a218bc995005c3e5d7641ffae0ce3ae79",
+        "context_sha256": "d3876e07a062f97ecad658357022b3cc7fa7e94a964a7bc00dd10c84da57eaa9"
+      },
+      {
+        "label": "thm:fixed-double-two-surplus-support",
+        "kind": "theorem",
+        "title": "Unique support at two reads past double-recovery feasibility",
+        "statement_sha256": "e7144381776f0f8910951e5a3f30d30d25b5053d31fa742fbca52f1e4640216e",
+        "context_sha256": "0e7969e4e9c7fc2392b417dc3ea13939497ff048c3d9b35762ec077040f344cd"
+      },
+      {
+        "label": "thm:fixed-cloud",
+        "kind": "proposition",
+        "title": "Background: fixed-read expected-count allocation",
+        "statement_sha256": "73e828304b1d4064f91dbeef5ef350c6a75b935a41bf227afd058d93cd7fb819",
+        "context_sha256": "626f22e6ceeb823e1cf284c335a6ebb33b6a1147e3585df754b1da2464b8de62"
+      },
+      {
+        "label": "thm:fixed-support-phases",
+        "kind": "proposition",
+        "title": "Background: ordered real-budget crossings",
+        "statement_sha256": "fa1d333c4ab4627831f7cbbb6958c9ccef02c2a6ab356868be02000c10a77ef8",
+        "context_sha256": "25870207fa71e519142eeec9f9ce673f6f70dd44f3b942005f576f0a7119e638"
+      },
+      {
+        "label": "lem:fixed-count-two-crossing-bracket",
+        "kind": "lemma",
+        "title": "A uniform crossing bracket at threshold two",
+        "statement_sha256": "6366804ea59808344bbd300de429c468aab88455fb3724181adb3d3793708c5f",
+        "context_sha256": "e3e4939322210f0d05d1e472f335eb16c22f259fd60981313e71b367ddde193a"
+      },
+      {
+        "label": "thm:fixed-count-two-no-skips",
+        "kind": "theorem",
+        "title": "Every integer support occurs for two-copy expected coverage",
+        "statement_sha256": "71d7033f023727d65fd8e6ceb494720c200b38da59fa0adf5af2776cca8600fc",
+        "context_sha256": "a852011c4611f186384ef2284c71888d357eb5df3a1620378d59c3a0d4a18508"
+      },
+      {
+        "label": "thm:risk-two-level",
+        "kind": "theorem",
+        "title": "At most one light coordinate",
+        "statement_sha256": "e7cde88e407bccdabbf9a020c0c0ce25b9d4288b09a28d5ea579da061a6b21ef",
+        "context_sha256": "3f1df30820fc0e1da5a71327df72b8bdaac95be7c896bd25e63cdf1fad26f050"
+      },
+      {
+        "label": "thm:risk-two-type-phases",
+        "kind": "theorem",
+        "title": "Complete two-type exponential-risk phases",
+        "statement_sha256": "c2540f53b86db3b6e07fa92deb3901eac2d2e3378e2fd626a24f9068fabcfbb7",
+        "context_sha256": "a5b72715eae97bc9c66c4b3531cb86cc4fd7e1381e3ba76d9c96c43e7224e279"
+      },
+      {
+        "label": "prop:shape-two-sharp",
+        "kind": "proposition",
+        "title": "The exact shape-two constant",
+        "statement_sha256": "67abbd8c5927b1e132c03e03b32068ea959626189532f3cb8ae254d10ced76e2",
+        "context_sha256": "bc3286eaac64380a2215c52931da3b67cfb5bea27ed1efbb1087295ca41c03d7"
+      },
+      {
+        "label": "prop:shape-one-boundary",
+        "kind": "proposition",
+        "title": "The shape-one boundary obstruction",
+        "statement_sha256": "ccf81a9f203af1add82a1a0b68ba90ff7d5984f8472469b636bf43ac32af2b05",
+        "context_sha256": "31c2319614b91f60133a22e6573c52af3724c608d6ecff2521d2df031249d06f"
       }
     ]
   }

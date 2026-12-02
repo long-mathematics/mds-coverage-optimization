@@ -1,5 +1,13 @@
 # PDF visual review
 
+## Open-question research supplement, December 2, 2026
+
+The new supplementary note contains **20 pages**. Every page of the repository-built PDF was rendered with MuPDF at 1.4x scale and inspected in two contact sheets. Pages 9, 12, and 14 were also inspected individually at the full rendered resolution: the background propositions, the explicit Gamma density and optimizer reduction, and the risk transition cases and formulas are legible.
+
+The continued scope table on pages 1--2, the fixed-read allocation and support arguments, the expected-count certificate, the risk phase diagram, the Gamma bounds, and the code appendix show no clipping, overlapping equations, broken glyphs, unexpected blank pages, or isolated headings. The supplement's build is warning-free and its tracked PDF text matches a fresh build.
+
+The two canonical manuscript sources and PDFs remain byte-identical to baseline `b2e84517393b`. Their fresh builds also have matching text, at **40 pages** for Paper I and **17 pages** for Paper II. The [PDF manifest](pdf_manifest.json) records all three source/PDF pairs. This is a layout and integration review, distinct from the mathematical audits recorded in [OPEN_QUESTION_RESOLUTIONS.md](OPEN_QUESTION_RESOLUTIONS.md).
+
 ## Focused Paper II toolkit strengthening, October 11, 2026
 
 The clean-runner PDFs contain **28 pages** in Paper I and **14 pages** in Paper II. Paper I's source and PDF are byte-identical to the preceding version. Paper II was rendered at 160 dpi and compared page by page with its baseline PDF: pages 1--9 are pixel-identical, while normal downstream reflow affects pages 10--14.

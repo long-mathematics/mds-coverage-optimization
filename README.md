@@ -13,6 +13,18 @@ Both manuscripts are public on Hexagon. See [Paper I](https://hexagonmath.org/26
 
 Both manuscripts are standalone, with principal results stated near the beginning. Their cross-references are bibliographical: neither paper's optimizer or staircase theorem depends on the companion theorem. The [PDF manifest](docs/pdf_manifest.json) records the current page counts and source/PDF hashes. Stable filenames are retained when a title or result changes.
 
+### Research supplement: open-question resolutions
+
+The December 2, 2026 research note, **Resolutions and Reductions for MDS Coverage Open Questions** ([PDF](notes/mds_open_question_resolutions.pdf) · [LaTeX](notes/mds_open_question_resolutions.tex)), supplies further proofs alongside the two active papers. It is a supplementary note; the paper sources and public v1 editions retain their stated scope.
+
+- **Fixed-read allocation:** for every $n\ge k\ge2$ and $t\ge2$, every optimizer is active-uniform at $m=kt+s$ for $0\le s\le S_t$, where $S_t=\max\{3,\lfloor(\sqrt{24t+1}-5)/2\rfloor\}$.
+- **Fixed-read support phases:** the uniform-support winner is unique and nondecreasing for $kt\le m<(k+1)t$. Combined with the allocation theorem this gives global uniqueness on the overlapping range. Quota two at $m=2k+2$ also has a unique global optimizer up to permutation.
+- **Integer expected coverage:** every support occurs at an integer budget when $t=2$, with an analytic infinite-range proof and an exact finite certificate.
+- **Exponential deficit risk:** every optimizer has at most one light positive coordinate for common Gamma shape above one; the two-type, quota-two problem has a complete phase diagram for every positive budget and risk parameter.
+- **Sharp Gamma constants:** the shape-two minimum and shape-one limiting minimum are determined exactly. The universal sharp constant remains open, with $3/5\le C_*\le0.6321461760496851\ldots$.
+
+The [updated open-question ledger](docs/OPEN_QUESTIONS.md) records the remaining general fixed-read and staircase questions, thresholds $t\ge3$ for integer expected coverage, and the unresolved universal Gamma bound. The note also gives an exact counterexample to global log-concavity of the natural fixed-read support interpolation; this does not refute the discrete staircase conjecture.
+
 ### Paper I: deadline success
 
 Let $F_\tau$ be the unit-rate Gamma distribution function with common shape $\tau>0$, let $1\le k\le n$, and let $M>0$. For independent $B_i$ with success probabilities $F_\tau(\lambda_i)$ and total intensity $\sum_i\lambda_i=M$,
@@ -67,7 +79,7 @@ Paper II extends its staircase to all positive real Gamma shapes above one. With
 
 ## Status and scope
 
-These are research manuscripts with analytic proofs, **not proof-assistant-certified results**. Numerical diagnostics are not proofs. See [theorem status](THEOREM_STATUS.md), the [context-sensitive statement registry](docs/statement_registry.json), [integration audit](docs/INTEGRATION_AUDIT.md), [first-audit corrections](docs/FIRST_AUDIT_CORRECTIONS.md), [deep-audit clarifications](docs/DEEP_AUDIT_CLARIFICATIONS.md), and [formalization roadmap](FORMALIZATION_STATUS.md).
+The papers and research supplement supply analytic proofs, **not proof-assistant-certified results**. The supplement's expected-count theorem also uses an exact finite certificate; its other finite diagnostics support the separate analytic arguments. Numerical diagnostics are not proofs. See [theorem status](THEOREM_STATUS.md), the [context-sensitive statement registry](docs/statement_registry.json), [integration audit](docs/INTEGRATION_AUDIT.md), [first-audit corrections](docs/FIRST_AUDIT_CORRECTIONS.md), [deep-audit clarifications](docs/DEEP_AUDIT_CLARIFICATIONS.md), and [formalization roadmap](FORMALIZATION_STATUS.md).
 
 This is not a general DNA-storage or transfer-calculus collection. Motif-channel posterior inference, capacity, orbit methods, and decoding are excluded from the active papers. The completed-rate-mass theorem is also excluded; its natural connection is to [nonuniform-random-permutations](https://github.com/long-mathematics/nonuniform-random-permutations). Cross-referencing that project does not import its proofs or its formalization status.
 
@@ -86,7 +98,7 @@ make pdf
 make check
 ```
 
-`make test` runs exact rational certificates, symbolic identities, deterministic finite numerical diagnostics including the MDS support transitions, and localized-audit regression tests. Results are written to `build/checks/`; recorded outputs and their scope are in [scripts/results](scripts/results/README.md). `make pdf` builds both PDFs and updates the source/PDF hash manifest. `make check` checks provenance, the statement and source-context registry, internal references, local README links, and warning-free rebuilds, and compares rebuilt PDF text against the tracked PDFs. Registry schema 2 fingerprints each statement, its complete source prefix, and the whole manuscript. Different TeX versions need not produce byte-identical PDFs; hashes identify the stored source/PDF pair, while rebuild checks compare extracted text.
+`make test` runs exact rational certificates, symbolic identities, deterministic finite numerical diagnostics including the MDS support transitions and research-supplement checks, and localized-audit regression tests. Results are written to `build/checks/`; recorded outputs and their scope are in [scripts/results](scripts/results/README.md). `make pdf` builds the two paper PDFs and the research-note PDF, then updates the source/PDF hash manifest. `make check` checks provenance, the statement and source-context registry, internal references, local README links, and warning-free rebuilds, and compares rebuilt PDF text against the tracked PDFs. Registry schema 2 fingerprints each statement, its complete source prefix, and the whole source. Different TeX versions need not produce byte-identical PDFs; hashes identify the stored source/PDF pair, while rebuild checks compare extracted text.
 
 `make archive` optionally compiles the frozen master. `make clean` removes build products, not the tracked PDFs or archive. No Lean project or placeholder theorem is included; see [formalization audit policy](FORMALIZATION_AUDIT.md).
 

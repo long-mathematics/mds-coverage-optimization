@@ -3,7 +3,8 @@
 from pathlib import Path
 import argparse, hashlib, json, os, re, shutil, subprocess
 ROOT=Path(__file__).resolve().parents[1]
-STEMS=('gamma_mds_active_uniform','terminal_cloud_staircase')
+STEMS=('gamma_mds_active_uniform','terminal_cloud_staircase',
+       'notes/mds_open_question_resolutions')
 EPOCH='1791676800'
 
 def run(args,**kw):return subprocess.run(args,check=True,text=True,**kw)
@@ -19,10 +20,11 @@ def main():
  records=[]
  for stem in STEMS:
   target=ROOT/'build'/('ci' if args.check else 'pdf')/stem;target.mkdir(parents=True,exist_ok=True)
-  source=ROOT/f'{stem}.tex';built=target/f'{stem}.pdf';dest=ROOT/f'{stem}.pdf'
+  basename=Path(stem).name
+  source=ROOT/f'{stem}.tex';built=target/f'{basename}.pdf';dest=ROOT/f'{stem}.pdf'
   run(['latexmk','-pdf','-interaction=nonstopmode','-halt-on-error','-file-line-error',
        '-outdir='+str(target),str(source)],cwd=ROOT,env=env,stdout=subprocess.DEVNULL)
-  log=(target/f'{stem}.log').read_text(errors='replace')
+  log=(target/f'{basename}.log').read_text(errors='replace')
   problems=re.findall(r'^.*(?:LaTeX Warning|Package \w+ Warning|Overfull \\[hv]box|Underfull \\[hv]box|undefined references|undefined citations).*$' ,log,re.M)
   if problems:raise RuntimeError('\n'.join(problems))
   if args.check:
@@ -36,7 +38,9 @@ def main():
   else:shutil.copyfile(built,dest)
   info=run(['pdfinfo',str(built)],capture_output=True).stdout
   pages=int(re.search(r'^Pages:\s+(\d+)',info,re.M).group(1))
-  records.append({'source':source.name,'pdf':dest.name,'source_sha256':sha(source),'pdf_sha256':sha(dest),'pages':pages})
+  records.append({'source':source.relative_to(ROOT).as_posix(),
+                  'pdf':dest.relative_to(ROOT).as_posix(),
+                  'source_sha256':sha(source),'pdf_sha256':sha(dest),'pages':pages})
   print(f'{stem}: {pages} pages; warning-free build'+('; tracked text matches' if args.check else ''))
  if not args.check:
   (ROOT/'docs/pdf_manifest.json').write_text(json.dumps({'source_date_epoch':EPOCH,'manuscripts':records},indent=2)+'\n')
