@@ -23,7 +23,12 @@ def main():
   if problems:raise RuntimeError('\n'.join(problems))
   if args.check:
    if not dest.is_file():raise RuntimeError(f'Missing tracked PDF: {dest.name}')
-   if pdf_text(built)!=pdf_text(dest):raise RuntimeError(f'Rebuilt PDF text differs: {stem}')
+   rebuilt_text, tracked_text = pdf_text(built), pdf_text(dest)
+   if rebuilt_text != tracked_text:
+    offset = next((i for i, (a, b) in enumerate(zip(rebuilt_text, tracked_text)) if a != b), min(len(rebuilt_text), len(tracked_text)))
+    start, end = max(0, offset - 70), offset + 100
+    raise RuntimeError(f'Rebuilt PDF text differs: {stem} at character {offset}\n'
+                       f'  rebuilt: {rebuilt_text[start:end]!r}\n  tracked: {tracked_text[start:end]!r}')
   else:shutil.copyfile(built,dest)
   info=run(['pdfinfo',str(built)],capture_output=True).stdout
   pages=int(re.search(r'^Pages:\s+(\d+)',info,re.M).group(1))
