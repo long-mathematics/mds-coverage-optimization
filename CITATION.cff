@@ -19,11 +19,11 @@ references:
       - family-names: Long
         given-names: Christopher D.
     year: 2026
-    url: "https://github.com/long-mathematics/mds-coverage-optimization/blob/main/gamma_mds_active_uniform.pdf"
+    url: "https://hexagonmath.org/2612.00173v1"
   - type: unpublished
     title: "Nonuniform Coverage and the Terminal-Cloud Staircase"
     authors:
       - family-names: Long
         given-names: Christopher D.
     year: 2026
-    url: "https://github.com/long-mathematics/mds-coverage-optimization/blob/main/terminal_cloud_staircase.pdf"
+    url: "https://hexagonmath.org/2612.00174v1"
