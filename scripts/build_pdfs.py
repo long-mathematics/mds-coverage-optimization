@@ -7,7 +7,11 @@ STEMS=('gamma_mds_active_uniform','terminal_cloud_staircase')
 EPOCH='1791676800'
 
 def run(args,**kw):return subprocess.run(args,check=True,text=True,**kw)
-def pdf_text(path):return ''.join(run(['pdftotext',str(path),'-'],capture_output=True).stdout.split())
+def pdf_text(path):
+ # Preserve the typesetter's glyph order. Spatial reading-order inference can
+ # move a superscript across a sum even for visually identical equations.
+ extracted = run(['pdftotext', '-raw', str(path), '-'], capture_output=True).stdout
+ return ''.join(extracted.split())
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def main():
  p=argparse.ArgumentParser();p.add_argument('--check',action='store_true');args=p.parse_args()

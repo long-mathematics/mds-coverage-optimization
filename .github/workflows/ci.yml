@@ -28,26 +28,3 @@ jobs:
         run: make test PYTHON=.venv/bin/python
       - name: Source, provenance and PDF rebuild audit
         run: make check PYTHON=.venv/bin/python
-      - name: Report all differing PDF pages on rebuild failure
-        if: failure()
-        run: |
-          cp gamma_mds_active_uniform.pdf /tmp/gamma-tracked.pdf
-          cp terminal_cloud_staircase.pdf /tmp/cloud-tracked.pdf
-          make pdf PYTHON=.venv/bin/python
-          python - <<'PYTHON'
-          import difflib, subprocess
-          for name, tracked in [('gamma_mds_active_uniform', 'gamma'), ('terminal_cloud_staircase', 'cloud')]:
-              def pages(path):
-                  return subprocess.check_output(['pdftotext', '-layout', path, '-'], text=True).split('\f')
-              a = pages('/tmp/' + tracked + '-tracked.pdf')
-              b = pages(name + '.pdf')
-              print(name, 'page counts', len(a)-1, len(b)-1)
-              for index, (old, new) in enumerate(zip(a, b), 1):
-                  left, right = ''.join(old.split()), ''.join(new.split())
-                  if left != right:
-                      print('Page', index)
-                      matcher = difflib.SequenceMatcher(None, left, right, autojunk=False)
-                      for tag, i, j, k, l in matcher.get_opcodes():
-                          if tag != 'equal':
-                              print(tag, repr(left[max(0,i-12):j+12])[:120], repr(right[max(0,k-12):l+12])[:120])
-          PYTHON

@@ -55,3 +55,5 @@ The search found no source establishing either full manuscript's combination of 
 ## Verification
 
 The standard test and rebuild targets check the tracked PDFs, statements, references, frozen archive, symbolic identities and finite calculations. The new regression script checks fixed-read means and tie classifications exactly on the 91 three-type laws with denominator 12, and brackets representative high-support Gamma transitions at 50-decimal precision. The numerical tests supplement the proofs.
+
+The original PDF comparison used Poppler's inferred reading order. Ubuntu 24.04 and 26.04 placed a superscript on different sides of the extracted sum in Paper I, and ordered a summation index differently in Paper II. Rebuilding with both TeX stacks gave identical full content-stream text for each pair. The validator now compares that order with `pdftotext -raw`, retaining every non-whitespace glyph and page number. The source and tracked-PDF hashes remain separate checks. All 30 and 16 pages were visually inspected.
