@@ -4,16 +4,16 @@
     {
       "source": "gamma_mds_active_uniform.tex",
       "pdf": "gamma_mds_active_uniform.pdf",
-      "source_sha256": "7914154fe2a409a070f54437371b8db79aed5c6a935d2104462edbc6bc234155",
-      "pdf_sha256": "5cc14c15b7a5873731dd52ae69b0d7efbf59d8f70838dcdcb486638bdb196148",
-      "pages": 28
+      "source_sha256": "ac5e724eb532291e6fd1971fe688c26dc04a0d5dc9ff605ad1ac656da68f8f55",
+      "pdf_sha256": "a0e277be1a891cdb3b29638b4c1693d5ba51aec6ece9bba85829eca563244d81",
+      "pages": 30
     },
     {
       "source": "terminal_cloud_staircase.tex",
       "pdf": "terminal_cloud_staircase.pdf",
-      "source_sha256": "fc42be627d1f1307a59a21df32712638d8b1eb5f7566ae1a384cd3f3be037c8c",
-      "pdf_sha256": "e21b2098b1171f14c9a6b6754149eac4b468cbf9b52f5bcaf076bc3aba6dc6de",
-      "pages": 14
+      "source_sha256": "2cd3768ec5af737bb66e8086aaa6b6e0504f9167fdac8e6e36140047260ec7ee",
+      "pdf_sha256": "adb430ba6caaf7b9d703045d59e7bba8f98401937a936efc9986951632b6a65a",
+      "pages": 16
     }
   ]
 }

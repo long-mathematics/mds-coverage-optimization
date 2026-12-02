@@ -71,3 +71,7 @@ integer thresholds, and the one-read perturbative expansion permits boundary
 sampling laws.  The simple sufficient Bernstein margin is retained; the
 exact quadratic inversion is deliberately not added.  No Paper I source or
 principal Paper II optimizer/staircase result is changed.
+
+## December 1, 2026 submission audit
+
+The [audit and open-problem record](DECEMBER_AUDIT.md) covers five added results, recent literature, the finite verification, and the submission assessment for each active paper.

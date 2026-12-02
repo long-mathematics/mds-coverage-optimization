@@ -10,7 +10,7 @@ Status after integration of the global Gamma/MDS support results, October 11, 20
 | Common-response sufficient criterion | I, `prop:common-recovery-active-uniform` | Analytic proof supplied with all additional slope hypotheses retained |
 | Small-budget support and tie-breaking | I, `prop:mds-small-depth` | Proved for fixed finite n, k, and shape greater than one |
 | Eventual full support | I, `prop:mds-large-depth` | Proved for k >= 2; not asserted for k = 1 |
-| Active-barycenter stability | I, `prop:mds-barycenter-stability` | Facewise result; degenerate threshold left unclassified |
+| Active-barycenter stability | I, `prop:mds-barycenter-stability` | Facewise result; at the degenerate threshold the new corollary proves a saddle |
 | Gamma cumulative-hazard geometry | I, `lem:mds-cumulative-hazard-geometry` | Strict geometric concavity for every real shape > 1; inverse elasticity is positive and strictly increasing |
 | Scaled Gamma quantile-ratio order | I, `prop:mds-gamma-quantile-order` | Strict increase for each pair k <= q < r, k >= 2, shape > 1; analytic transfer from exponential order statistics |
 | Global MDS pairwise crossings | I, `thm:mds-pairwise-crossing` | Complete dominance-or-unique-crossing classification, including leading-coefficient equality and strict transversality |
@@ -23,7 +23,12 @@ Status after integration of the global Gamma/MDS support results, October 11, 20
 | Fixed-read sandwich | II, `thm:depoissonization` | Includes zero reads as a separate case; probability transfer for a fixed law, not optimizer transfer |
 | Calibration/environment guarantees | II, `thm:plugin`, `thm:random-environment` | Explicit 0 < delta, eta < 1; measurable finite calibration depth, feasibility, and a conditional fixed-law sequencing model with fresh randomness |
 | Annealed one-read bias penalty | II, `thm:annealed-jensen` | Random-probability-vector and positive-budget assumptions stated locally, preserving strict equality classification |
-| Exact higher-threshold fixed-read optimizer | Neither paper | Open here; no claim inherited from Poissonization |
+| Late transition budgets | I, `thm:late-crossing` | Expansion through the constant term after scaling by q(q+1), for fixed shape and recovery threshold |
+| Degenerate stability threshold | I, `cor:degenerate-saddle` | Classifies the previously unresolved facewise saddle |
+| First feasible fixed-read MDS deadline | I, `cor:first-fixed-budget` | Exact value and attaining supports at m = kt; overlaps Liu–Ma–Zhu, Theorem 3.1 |
+| Mean defect for real Gamma requirements | II, `cor:real-cloud` | Unique full uniformity through shape one and exact adjacent phases for every shape above one |
+| Fixed-read expected coverage | II, `thm:fixed-cloud` | Finite exact comparison and complete equality classification for all m, t, n |
+| General higher-threshold fixed-read MDS success | Both | The optimizing sampling law for intermediate k and later deadlines remains open here |
 
 Here q0 is the largest maximizer of the small-budget coefficient over the available supports. It may exceed k; supports below it are permanently dominated. If q0 = n, there are no transition budgets and full support is optimal for every positive budget. The shape <= 1 and k = 1 classifications are unchanged. The general-response support remark concerns active-uniform candidates; it does not establish an optimizer classification for arbitrary response curves.
 

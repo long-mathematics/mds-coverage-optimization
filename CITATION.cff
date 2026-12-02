@@ -10,7 +10,7 @@ url: "https://github.com/long-mathematics/mds-coverage-optimization"
 license:
   - MIT
   - CC-BY-4.0
-date-released: 2026-10-11
+date-released: 2026-12-01
 abstract: "Analytic manuscripts and reproducibility checks for optimal Gamma/MDS allocations, their complete support staircase, and the separate expected terminal-cloud staircase. No proof-assistant certification is claimed."
 references:
   - type: unpublished
