@@ -1,0 +1,1354 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,longtable,tabularx,enumitem,listings}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\Bin}{Bin}
+\DeclareMathOperator{\Var}{Var}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,frame=single,rulecolor=\color{black!20}}
+\title{Resolutions and Reductions for\\MDS Coverage Open Questions}
+\author{Christopher D. Long}
+\date{December 2, 2026}
+\hypersetup{pdftitle={Resolutions and Reductions for MDS Coverage Open Questions},pdfauthor={Christopher D. Long}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We establish global active-uniformity for fixed-read file recovery at the first
+four feasible budgets, with a further range growing with the copy quota. We
+prove a unique monotone support winner among uniform-support laws throughout
+the initial feasibility window. For fixed-read expected coverage at threshold
+two, every support occurs at an integer budget. For the exponential terminal
+deficit moment, all optimizers have at most one light positive coordinate,
+and the two-type, threshold-two problem has a complete phase diagram.
+Finally we determine sharp Gamma elasticity constants at shape two and in
+the shape-one boundary limit. The general all-budget fixed-read conjecture
+and the universal sharp Gamma constant remain open.
+\end{abstract}
+
+\section{Scope and updated status}
+This note compares against the repository at commit
+\href{https://github.com/long-mathematics/mds-coverage-optimization/tree/b2e84517393ba9a1ab4b0fa91007ecc67a33d02b}{\texttt{b2e84517393b}}
+and its open-question ledger~\cite{Ledger}. Statements described as additions
+are additions relative to that source; no general literature-priority claim
+is made. The existing Poissonized Gamma/MDS staircase and expected-count
+allocation results are background~\cite{PaperI,PaperII}.
+
+Let \(p\in\Delta_n=\{p_i\ge0:\sum_i p_i=1\}\), and let
+\((N_1,\ldots,N_n)\) be the counts from \(m\) independent draws of law \(p\).
+The file-recovery objective is
+\[
+ R_m(p)=\Pr\!\left\{\sum_{i=1}^n\mathbf1_{\{N_i\ge t\}}\ge k\right\}.
+\]
+A law is \emph{active-uniform} if its positive coordinates are all equal.
+Write \(V_q(m)\) for \(R_m\) at the law uniform on \(q\) active types.
+The expected-count objective is a different function,
+\(H_{m,t}(p)=\mathbb E\sum_i\mathbf1_{\{N_i\ge t\}}\).
+The two optimizations will be kept separate.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.22\textwidth}>{\raggedright\arraybackslash}p{.47\textwidth}>{\raggedright\arraybackslash}p{.25\textwidth}@{}}
+\toprule
+Question & Established in this note & Remaining scope\\
+\midrule
+\endhead
+Fixed-read allocation & Every optimizer is active-uniform for
+\(m=kt+s\), \(0\le s\le S_t\), where
+\(S_t=\max\{3,\lfloor(\sqrt{24t+1}-5)/2\rfloor\}\).
+& General intermediate budgets.\\[5pt]
+Fixed-read support staircase & Uniform-support winners are unique and
+nondecreasing for \(kt\le m<(k+1)t\); all support ratios are strictly
+ordered in the budget there. & All-budget ordering and possible skipped supports.\\[5pt]
+Integer expected-count staircase & Every support occurs at an integer
+budget when \(t=2\). & Thresholds \(t\ge3\).\\[5pt]
+Exponential deficits & At most one light coordinate for arbitrary
+dimension and shape \(>1\); complete phases for \(n=t=2\).
+& Explicit phases for larger dimension or quota.\\[5pt]
+Sharp Gamma inequality & Exact shape-two minimum and exact
+shape-one limiting minimum; \(3/5\le C_*\le0.6321461760\ldots\).
+& Equality in the proposed universal constant.\\[5pt]
+Mean, heterogeneous finite budgets, high reliability & No additional
+general resolution is claimed here. & Their ledger questions remain.\\
+\bottomrule
+\end{longtable}
+
+The initial-budget equality problem at \(m=kt\) is already covered by the
+finite-part theorem of Liu, Ma and Zhu~\cite[Theorem 3.1]{LMZ}; the argument
+below supplies a direct proof within the recovery model. Their Lemma 3.2
+also uses the coprime-denominator observation for the balanced first-budget
+objective. Here that observation applies to every feasible integer budget.
+
+\section{Fixed-read file recovery}
+
+% Research addition, December 2, 2026. Analytic proofs; no formalization.
+% Intended as an insert into Paper I, after the first feasible deadline.
+\subsection{Support ordering before an additional recovery becomes feasible}
+For integer \(q\ge k\), let \(V_q(m)\) be the probability of at least
+\(k\) quota-\(t\) recoveries in \(m\) independent uniform draws from
+\(q\) types. This subsection compares these uniform-support laws;
+it does not assume that they optimize over all sampling laws.
+
+\begin{lemma}[No ties between coprime support sizes]\label{lem:fixed-coprime-no-tie}
+Let \(k\ge2\), \(t\ge1\), and \(m\ge kt\) be integers. If
+\(q,r\ge k\) are coprime, then \(V_q(m)\ne V_r(m)\).
+In particular, adjacent support sizes never tie at an integer budget.
+\end{lemma}
+\begin{proof}
+For an integer \(A_q\), word counting gives \(V_q(m)=A_q/q^m\).
+There are successful words, whereas a constant word fails because
+\(k\ge2\); hence \(0<V_q(m)<1\). If \(V_q(m)=V_r(m)\), its
+reduced denominator divides both \(q^m\) and \(r^m\). Coprimality
+would make the common value an integer, a contradiction.
+\end{proof}
+
+\begin{lemma}[A beta-sum representation and geometric concavity]
+\label{lem:fixed-initial-beta}
+Let \(Y=Y_1+\cdots+Y_k\), where the \(Y_i\) are independent
+\(\mathrm{Beta}(t,1)\) variables. Put
+\(H_s(q)=\mathbb E(1-Y/q)^s\) for \(q\ge k\) and integers \(s\ge0\).
+For \(0\le s<t\),
+\[
+ V_q(kt+s)=\frac{(kt+s)!}{(t!)^k s!}
+          \frac{\binom qk}{q^{kt}}H_s(q).
+\]
+For every \(s>0\), \(x\mapsto H_s(e^x)\) is log-concave on
+\([\log k,\infty)\). The function
+\(x\mapsto F_Y(e^x)\), where \(F_Y\) is the distribution function
+of \(Y\), is log-concave on \(\mathbb R\).
+\end{lemma}
+\begin{proof}
+Before \((k+1)t\) reads, at most \(k\) types can be recovered.
+Thus success is the disjoint union over the \(k\)-sets of types
+whose counts all reach \(t\). Write
+\(B_t(z)=e^z-\sum_{j=0}^{t-1}z^j/j!\). Their generating function gives
+\[
+ V_q(kt+s)=\frac{(kt+s)!}{q^{kt+s}}\binom qk
+             [z^{kt+s}]B_t(z)^k e^{(q-k)z}.
+\]
+If \(U\sim\mathrm{Beta}(1,t)\), then
+\(t!z^{-t}B_t(z)=\mathbb E e^{zU}\), by its beta moments.
+Extracting the coefficient and taking \(Y_i=1-U_i\) gives the formula.
+
+For \(s>0\), put \(y_i=e^{u_i}\) in the beta integral. On
+\(q=e^x\ge k\),
+\[
+ H_s(e^x)=t^k\int_{u_i\le0}
+ \exp\!\left(t\sum_i u_i\right)
+ \left(1-\sum_i e^{u_i-x}\right)_+^s\,du.
+\]
+The function \(v\mapsto\log(1-\sum_i e^{v_i})\) is concave on
+\(\sum_i e^{v_i}<1\): its Hessian is
+\[
+ -\frac{\operatorname{diag}(e^{v_i})}{1-\sum_i e^{v_i}}
+ -\frac{(e^{v_i})_i(e^{v_i})_i^{\mathsf T}}
+        {(1-\sum_i e^{v_i})^2}.
+\]
+The integrand, extended by zero outside its convex support, is therefore
+jointly log-concave in \((x,u)\). The Pr\'ekopa marginal theorem~\cite[Theorem 6]{Prekopa} gives
+log-concavity of the integral. For \(s=0\), simply \(H_0=1\).
+
+For the distribution function, use \(y_i=e^{x+z_i}\) to obtain
+\[
+ F_Y(e^x)=t^k\int
+ \exp\!\left(ktx+t\sum_i z_i\right)
+ \mathbf1_{\{z_i+x\le0\ (1\le i\le k),\ \sum_i e^{z_i}\le1\}}\,dz.
+\]
+The indicated set is convex in \((x,z)\), and the other factor is
+log-affine. Another application of the same marginal theorem proves
+the asserted geometric log-concavity of \(F_Y\).
+\end{proof}
+
+\begin{theorem}[The initial fixed-read support window]
+\label{thm:fixed-initial-support-window}
+Fix integers \(n\ge k\ge2\) and \(t\ge2\). At every integer budget
+\(kt\le m<(k+1)t\), the sequence
+\(V_k(m),\ldots,V_n(m)\) is strictly unimodal and has a unique
+maximizing support size. These maximizing support sizes are
+nondecreasing with \(m\) throughout this window.
+More precisely, for any integers \(k\le q<r\),
+\[
+ \frac{V_r(kt+s+1)}{V_q(kt+s+1)}
+ >\frac{V_r(kt+s)}{V_q(kt+s)},
+ \qquad 0\le s\le t-2.
+\]
+There is a strictly log-concave interpolation of \(V_q(m)\) as a
+function of \(\log q\) on \([\log k,\infty)\).
+\end{theorem}
+\begin{proof}
+Use the preceding beta formula to define the real-support interpolation.
+The factor
+\[
+ c(q)=\frac{\binom qk}{q^{kt}}
+     =\frac{q^{k-kt}}{k!}\prod_{j=1}^{k-1}(1-j/q)
+\]
+is strictly log-concave in \(\log q\), since for \(q=e^x\),
+\[
+ \frac{d^2}{dx^2}\log c(e^x)
+   =-\sum_{j=1}^{k-1}\frac{j e^{-x}}{(1-j e^{-x})^2}<0.
+\]
+The beta lemma shows that multiplication by \(H_s\) preserves this
+strict concavity. Consequently the integer sequence is unimodal and
+can have at most two maximizers, necessarily adjacent. The no-tie lemma
+excludes that possibility and gives strict unimodality.
+
+It remains to order different budgets. For \(s\ge1\), integration by
+parts gives
+\[
+ H_s(q)=s\int_0^1(1-v)^{s-1}F_Y(qv)\,dv.
+\]
+Let \(\mu_{s,q}\) be the probability measure with density proportional
+to \((1-v)^{s-1}F_Y(qv)\) on \((0,1)\). Then
+\[
+ \frac{H_{s+1}(q)}{H_s(q)}
+   =\frac{s+1}{s}\mathbb E_{\mu_{s,q}}(1-v).
+\]
+For \(r>q\), geometric log-concavity of \(F_Y\) implies that
+\(v\mapsto F_Y(rv)/F_Y(qv)\) is nonincreasing. Thus replacing \(q\)
+by \(r\) in the probability density proportional to
+\((1-v)^{s-1}F_Y(qv)\) increases the expectation of the strictly
+decreasing function \(1-v\). The increase is strict: the density
+ratio is constant \((r/q)^{kt}>1\) for sufficiently small \(v>0\),
+because \(F_Y(y)\) is proportional to \(y^{kt}\) for \(0<y\le1\),
+whereas the ratio tends to \(1\) as \(v\uparrow1\), since \(r>q\ge k\).
+The reference density is positive throughout \((0,1)\), so the usual
+covariance formula makes the strict comparison explicit. Hence
+\[
+ \frac{H_{s+1}(r)}{H_s(r)}>
+ \frac{H_{s+1}(q)}{H_s(q)}.
+\]
+For \(s=0\), the same conclusion follows directly from
+\(H_1(q)=1-\mathbb EY/q\). Multiplying the beta formulas proves the
+support-ratio inequality whenever both budgets lie in the window.
+If a larger support wins at one budget, this strict ratio ordering
+prevents a smaller support from winning at the next. Uniqueness then
+gives the asserted monotonicity.
+\end{proof}
+
+These results settle support uniqueness, unimodality and pairwise
+single crossing in the first \(t\) feasible budgets. They do not show
+that every intervening support is visited, nor do they alone identify the
+global optimum among nonuniform sampling laws. The allocation theorems below
+settle that comparison on a specified prefix of this window. From \((k+1)t\) reads
+onward, more than \(k\) recoveries become possible and the single
+positive beta representation is replaced by an inclusion--exclusion
+sum; the concavity argument does not automatically extend to it.
+
+% New research result: arbitrary sampling laws through three reads past feasibility.
+% This proof does NOT require m < (k+1)t.
+\subsection{Global allocation through three reads past feasibility}
+
+\begin{theorem}[Four feasible budgets in arbitrary dimension]
+\label{thm:fixed-four-feasible-global}
+Fix integers \(n\ge k\ge2\) and \(t\ge2\). For each
+\(m\in\{kt,kt+1,kt+2,kt+3\}\), every sampling law maximizing
+the probability of at least \(k\) quota-\(t\) recoveries is uniform
+on its positive support. In particular,
+\[
+ \max_{p\in\Delta_n}R_m(p)=\max_{k\le q\le n}V_q(m),
+\]
+and all maximizing laws are precisely the permutations of the uniform
+laws on the supports attaining the finite maximum.
+When also \(m<(k+1)t\), the maximizing support size is unique by
+Theorem~\ref{thm:fixed-initial-support-window}. No support-uniqueness
+claim outside that window is needed here.
+\end{theorem}
+\begin{proof}
+Write \(m=kt+s\), where \(0\le s\le3\). The recovery probability
+is a polynomial in \(p\), so a maximizer exists. Its value is positive,
+and hence it has at least \(k\) positive coordinates.
+
+Fix two positive coordinates \(x,y\), hold \(z=x+y\) and all other
+coordinates fixed, and set \(u=xy\). Suppose \(x>y>0\), so
+\(0<u<z^2/4\). Define
+\[
+ D_j(u)=\frac{x^j-y^j}{x-y}\qquad(j\ge1).
+\]
+These functions are positive and nonincreasing. Indeed,
+\[
+ D_j(u)=2^{1-j}
+  \sum_{\substack{1\le a\le j\\a\text{ odd}}}
+  \binom ja z^{j-a}(z^2-4u)^{(a-1)/2}.
+\]
+
+Condition on the complete count vector \(c\) of the other types, and
+let \(\ell=m-\sum_i c_i\) be the number of reads assigned to the
+pair. The contribution of this count vector to the recovery polynomial
+is a nonnegative coefficient
+\[
+ w_c=\frac{m!}{\ell!\prod_i c_i!}\prod_i p_i^{c_i}
+\]
+times an appropriate homogeneous binomial polynomial in \(x,y\).
+The coefficient \(w_c\) is independent of \(u\). If the other types
+already contain at least \(k\) recoveries, or contain at most
+\(k-3\), the contribution is respectively constant in \(u\) or zero.
+
+If exactly \(k-1\) other types are recovered, at least one member of
+the pair must receive \(t\) copies. For \(\ell<t\), this is
+impossible. For \(\ell\ge2t-1\), it is certain and the homogeneous
+polynomial is \(z^\ell\), constant in \(u\). For
+\(t\le\ell\le2t-2\), direct differentiation of the two disjoint
+binomial tails gives
+\[
+ \frac{d}{du}
+ \left[\sum_{j=t}^{\ell}\binom\ell j x^jy^{\ell-j}
+       +\sum_{j=0}^{\ell-t}\binom\ell j x^jy^{\ell-j}\right]
+ =-\ell\binom{\ell-1}{t-1}
+       u^{\ell-t}D_{2t-\ell-1}(u).
+\]
+
+If exactly \(k-2\) other types are recovered, both members of the
+pair must receive \(t\) copies. Its contribution is zero when
+\(\ell<2t\), and for \(\ell\ge2t\),
+\[
+ \frac{d}{du}
+ \sum_{j=t}^{\ell-t}\binom\ell j x^jy^{\ell-j}
+ =\ell\binom{\ell-1}{t-1}
+       u^{t-1}D_{\ell-2t+1}(u).
+\]
+Since the other \(k-2\) recovered types use at least \((k-2)t\)
+reads, this last case has \(\ell\le2t+s\).
+
+Consequently the entire pair slice \(g(u)=R_m(p)\) satisfies
+\[
+ \frac{g'(u)}{u^{t-1}}=P(u)-N(u),
+ \qquad
+ P(u)=\sum_{a=1}^{s+1}\alpha_aD_a(u),\qquad
+ N(u)=\sum_{j=1}^{t-1}\beta_j\frac{D_j(u)}{u^j},
+\]
+with coefficients \(\alpha_a,\beta_j\ge0\). The coefficient
+\(\alpha_{s+1}\) is positive: give exactly \(t\) reads to each
+of any \(k-2\) other positive coordinates and zero reads to all
+remaining other types, leaving \(2t+s\) reads for the pair.
+Thus \(P(u)>0\) throughout the pair interval.
+
+Because \(s+1\le4\), the only polynomials occurring in \(P\) are
+\[
+ D_1=1,\qquad D_2=z,\qquad D_3=z^2-u,\qquad
+ D_4=z^3-2zu.
+\]
+It follows that \(P=A-Bu\), where \(B\ge0\) and
+\(A\ge z^2B/2\). Since \(u<z^2/4\),
+\[
+ -\frac{uP'(u)}{P(u)}=\frac{Bu}{A-Bu}<1.
+\]
+If \(N\) is not identically zero, positivity and monotonicity of
+\(D_j\) give
+\[
+ -u\frac{d}{du}\log\frac{D_j(u)}{u^j}
+ =j-\frac{uD_j'(u)}{D_j(u)}\ge j\ge1.
+\]
+The logarithmic derivative of a positive sum is a weighted average of
+the logarithmic derivatives of its summands; hence
+\(-uN'(u)/N(u)\ge1\). Therefore \(N/P\) is strictly decreasing.
+The sign of \(g'\) is the sign of \(1-N/P\), so any stationary
+point inside the pair interval is a strict local minimum. If
+\(N\equiv0\), then \(g'=u^{t-1}P>0\). In either case an unequal
+positive pair cannot occur in a maximizing law.
+
+Every maximizer is thus uniform on its positive support. Evaluation at
+these laws gives the finite comparison and its full allocation equality
+classification. The additional uniqueness assertion follows from the
+initial-window theorem exactly in the stated range.
+\end{proof}
+
+The same comparison extends to every fixed read surplus when the copy
+quota is sufficiently large.
+
+\begin{lemma}[Elasticity of the symmetric pair polynomials]
+\label{lem:fixed-pair-polynomial-elasticity}
+For \(z>0\), \(0<u<z^2/4\), and \(j\ge3\), the preceding
+polynomials satisfy
+\[
+ 0\le-\frac{uD_j'(u)}{D_j(u)}
+   <\frac{(j-1)(j-2)}6.
+\]
+For \(j=1,2\), their logarithmic elasticity is zero.
+\end{lemma}
+\begin{proof}
+Put \(\delta=1-4u/z^2\in(0,1)\). Then
+\[
+ D_j(u)=2^{1-j}z^{j-1}P_j(\delta),\qquad
+ P_j(v)=\sum_{a\ge0}\binom j{2a+1}v^a,
+\]
+where out-of-range binomial coefficients are zero. For every index
+with a nonzero denominator,
+\[
+ \frac{(a+1)\binom j{2a+3}}{\binom j{2a+1}}
+ =\frac{(j-2a-1)(j-2a-2)}{2(2a+3)}
+ \le\frac{(j-1)(j-2)}6.
+\]
+Thus \(P_j'(v)\le (j-1)(j-2)P_j(v)/6\) coefficientwise for
+\(v\ge0\). Since \(0<\delta<1\) and \(j\ge3\),
+\[
+ -\frac{uD_j'}{D_j}
+ =(1-\delta)\frac{P_j'(\delta)}{P_j(\delta)}
+ <\frac{(j-1)(j-2)}6.
+\]
+Nonnegativity follows from the nonnegative coefficients of \(P_j\).
+\end{proof}
+
+\begin{theorem}[Arbitrary fixed surplus at sufficiently large quotas]
+\label{thm:fixed-growing-excess-global}
+Let \(n\ge k\ge2\) and \(s\ge4\) be integers. If the integer
+quota satisfies
+\[
+ t\ge\left\lceil\frac{(s+2)(s+3)}6\right\rceil,
+\]
+then at \(m=kt+s\) every maximizing sampling law is uniform on its
+positive support. There is a unique winning support size, and all
+maximizing laws are its uniform permutations.
+\end{theorem}
+\begin{proof}
+The conditional derivative decomposition in the proof of
+Theorem~\ref{thm:fixed-four-feasible-global} is valid for arbitrary
+\(s\ge0\):
+\[
+ g'(u)/u^{t-1}=P(u)-N(u),\qquad
+ P(u)=\sum_{a=1}^{s+1}\alpha_aD_a(u)>0.
+\]
+In the negative terms, the other \(k-1\) recovered types consume
+at least \((k-1)t\) reads, so \(\ell\le t+s\). Consequently
+\[
+ N(u)=\sum_{j\ge J}\beta_jD_j(u)/u^j,
+ \qquad J=\max\{1,t-s-1\},
+\]
+with nonnegative coefficients, and the sum is restricted as before to
+\(j\le t-1\). If \(N\equiv0\), the slice strictly increases.
+Otherwise Lemma~\ref{lem:fixed-pair-polynomial-elasticity} and weighted
+averaging of logarithmic derivatives give
+\[
+ -\frac{uP'}P<\frac{s(s-1)}6,
+ \qquad -\frac{uN'}N\ge J.
+\]
+The assumed quota bound is exactly
+\(t-s-1\ge s(s-1)/6\). Hence \(N/P\) strictly decreases, and an
+unequal positive stationary pair is again a strict local minimum.
+Every global maximizer is therefore uniform on its positive support.
+
+For \(s\ge4\), the same assumption implies \(t>s\). Thus this
+budget belongs to the initial support window, and
+Theorem~\ref{thm:fixed-initial-support-window} supplies uniqueness of
+the winning support.
+\end{proof}
+
+Together the two allocation theorems cover every integer budget
+\[
+ kt\le m\le kt+S_t,\qquad
+ S_t=\max\left\{3,
+  \left\lfloor\frac{\sqrt{24t+1}-5}{2}\right\rfloor\right\}.
+\]
+The equality description by maximizing uniform supports applies
+throughout. When \(t\ge4\), all of these budgets lie in the initial
+window, so the support winner is unique and moves monotonically with
+the read budget. For \(t=2,3\), support uniqueness beyond the initial
+window is not asserted by these arguments.
+
+
+\subsection{An explicit value one read after feasibility}
+\begin{corollary}[The second feasible fixed-read budget]
+\label{thm:fixed-second-feasible-global}
+For integers \(n\ge k\ge2\), \(t\ge2\),
+\[
+ \max_{p\in\Delta_n}R_{kt+1}(p)
+ =\frac{(kt+1)!}{(t!)^k}
+  \max_{k\le q\le n}\frac{\binom qk}{q^{kt}}
+     \left(1-\frac{kt}{(t+1)q}\right).
+\]
+The maximizing support size is unique and every maximizing law is uniform
+on that support, up to permutation.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:fixed-four-feasible-global} gives active-uniformity, and
+Theorem~\ref{thm:fixed-initial-support-window} gives support uniqueness.
+In the beta representation, \(\mathbb EY=kt/(t+1)\), so
+\(H_1(q)=1-kt/((t+1)q)\), giving the formula.
+For a direct arbitrary-law identity, set \(a=t/(t+1)\),
+\[
+ E_k(p)=\sum_{|I|=k}\prod_{i\in I}p_i^t,\qquad
+ F_k(p)=\sum_{|I|=k}\left(\sum_{i\in I}p_i\right)\prod_{i\in I}p_i^t.
+\]
+Disjoint recovered \(k\)-sets and the single remaining read give
+\(R_{kt+1}(p)=(kt+1)![E_k(p)-aF_k(p)]/(t!)^k\).
+\end{proof}
+
+\begin{example}[A global case beyond the earlier ten-read certificates]
+\label{ex:fixed-eleven-reads}
+Take \(k=5,t=2,m=11\). Exact evaluation gives
+\[
+ V_5=\frac{16632}{390625}
+ < V_6=\frac{1925}{34992}
+ > V_7=\frac{1960200}{40353607}.
+\]
+Strict support unimodality and global active-uniformity imply that, for
+every \(n\ge6\), every globally optimal law uses exactly six equal
+probabilities. The optimal file-recovery probability is
+\(1925/34992\simeq0.0550125743\).
+\end{example}
+
+\subsection{Two reads past feasibility for double recovery}
+
+The beta-window argument does not cover the budget $m=2k+2$ when
+$t=2$, because $k+1$ recoveries are then possible. Nevertheless the
+uniform-support comparison is completely determined in this case.
+
+\begin{theorem}[Unique support at two reads past double-recovery feasibility]
+\label{thm:fixed-double-two-surplus-support}
+For every integer $k\ge2$, the sequence
+$V_k(2k+2),V_{k+1}(2k+2),\ldots$ is strictly unimodal and has a unique
+maximum. Consequently its restriction to every finite catalogue
+$n\ge k$ has a unique maximizing support size. Combined with
+Theorem~\ref{thm:fixed-four-feasible-global}, every globally optimizing
+sampling law at this budget is a permutation of that uniform-support law.
+\end{theorem}
+\begin{proof}
+At most $k+1$ types can be recovered. If $N$ is the recovered count,
+then
+\[
+ \mathbf1_{\{N\ge k\}}=\binom Nk-k\mathbf1_{\{N=k+1\}}.
+\]
+The beta-sum formula for the first expectation, followed by subtraction
+of the event consisting of exactly two copies of each of $k+1$ types,
+therefore gives the real-support interpolation
+\[
+ V_q(2k+2)=\frac{(2k+2)!}{2^{k+1}}
+       \frac{\binom qk}{q^{2k}}H(q),\qquad
+ H(q)=1-\frac Aq+\frac B{q^2},\quad q\ge k,
+\]
+where
+\[
+ A=\frac{4k}3+\frac{k}{k+1},\qquad
+ B=\frac{4k^2}9+\frac{k}{18}+\frac{k^2}{k+1}.
+\]
+Indeed, a sum of $k$ independent $\mathrm{Beta}(2,1)$ variables has
+mean $2k/3$ and second moment $4k^2/9+k/18$, while
+$\binom q{k+1}/\binom qk=(q-k)/(k+1)$.
+The interpolation is positive, since
+\[
+ A^2-4B=-\frac{k(14k^2+7k+2)}{9(k+1)^2}<0.
+\]
+
+Define $S(q)=Aq^2-4Bq+AB$. Its relevance is the identity
+\[
+ \frac{d^2}{dx^2}\log H(e^x)
+ =-\frac{qS(q)}{(q^2-Aq+B)^2},\qquad q=e^x.
+\]
+At the right-hand starting point,
+\begin{align*}
+ S'(k+1)&=\frac{4k(2k^2+3k+10)}{9(k+1)}>0,\\
+ S(k+1)&=
+ \frac{k(8k^4-10k^3+31k^2+109k+114)}{54(k+1)^2}>0.
+\end{align*}
+The second inequality follows from
+$8k^4-10k^3=k^3(8k-10)>0$. Since $A>0$, it follows that
+$S(q)>0$ for all real $q\ge k+1$.
+Thus $H$ is geometrically log-concave on this interval. The already
+proved strict geometric log-concavity of $\binom qk/q^{2k}$ shows that
+the whole interpolation is strictly geometrically log-concave there.
+
+For $k\ge8$ this statement extends to $q\ge k$. In fact,
+\[
+ S'(k)=\frac{2k(4k^2-6k-1)}{9(k+1)}>0,
+ \qquad
+ S(k)=\frac{k^2(8k^3-58k^2-17k-5)}{54(k+1)^2}>0.
+\]
+Writing $k=8+v$ expands the last cubic as
+$8v^3+134v^2+591v+243$, with all coefficients positive.
+For the remaining values $2\le k\le7$, the following exact ratios
+all exceed one:
+\[
+ \begin{array}{c|c}
+ k&V_{k+1}(2k+2)/V_k(2k+2)\\ \hline
+ 2&256/243\\
+ 3&269001/229376\\
+ 4&38273024/29296875\\
+ 5&2880859375/1995383808\\
+ 6&13948821209088/8816899947037\\
+ 7&242125637007093/140737488355328
+ \end{array}
+\]
+Consequently adjoining the initial value at $q=k$ preserves the strict
+unimodality of the integer tail starting at $k+1$.
+Strict geometric log-concavity permits at most two maximizing integer
+supports, necessarily adjacent. Lemma~\ref{lem:fixed-coprime-no-tie}
+excludes adjacent ties. Finally the probabilities tend to zero as
+$q\to\infty$, so a maximum is attained. This proves the claimed
+uniqueness, including after truncation to a finite catalogue.
+\end{proof}
+
+\begin{remark}[Failure of global concavity for the natural interpolation]
+\label{rem:fixed-natural-interpolation-not-concave}
+The preceding extension of discrete support unimodality does not give
+geometric log-concavity of the natural interpolation on all $q\ge k$.
+For $k=t=2$ and $m=6$, the same interpolation is
+\[
+ \widetilde V(q)=\frac{5(q-1)(9q^2-30q+29)}{q^5},\qquad q\ge2.
+\]
+It agrees with the exact recovery probability at every integer $q$,
+but
+\[
+ \left.\frac{d}{dx}\log\widetilde V(e^x)\right|_{x=\log2}
+   =-\frac35,\qquad
+ \left.\frac{d^2}{dx^2}\log\widetilde V(e^x)\right|_{x=\log2}
+   =\frac{226}{25}>0.
+\]
+Indeed $\widetilde V(2)=25/32<200/243=\widetilde V(3)$ despite
+the negative initial derivative of this interpolation. This rules out
+a direct universal concavity proof using the natural
+inclusion--exclusion interpolation. It does not refute any discrete
+staircase conjecture or rule out a different interpolation.
+\end{remark}
+
+
+\section{The integer staircase for expected recovered count}
+We recall precisely the two background results used in the new
+threshold-two argument. For a real budget \(m\ge t\), define
+\[
+ f_m(x)=\frac{(m)_t}{(t-1)!}\int_0^x u^{t-1}(1-u)^{m-t}\,du,
+ \qquad A_s(m)=s f_m(1/s),\quad s\ge1,
+\]
+where \((m)_t=m(m-1)\cdots(m-t+1)\). For integer \(m\),
+\(A_q(m)=q\Pr\{\Bin(m,1/q)\ge t\}\).
+
+\begin{proposition}[Background: fixed-read expected-count allocation]
+\label{thm:fixed-cloud}
+For integer \(t\ge2\), \(m\ge2t\), every maximizer of
+\(H_{m,t}\) is active-uniform, and its support maximizes \(A_q(m)\)
+over \(1\le q\le n\). For \(t\le m<2t\), the maximum is one
+and the optimizing laws are exactly those whose support size \(q\)
+satisfies \(q(t-1)<m\).
+\end{proposition}
+This is the fixed-read expected-coverage theorem of~\cite{PaperII}.
+Its proof uses the absence of unequal positive maxima on every
+two-coordinate slice of the sum of binomial tails.
+
+\begin{proposition}[Background: ordered real-budget crossings]
+\label{thm:fixed-support-phases}
+For every integer \(t\ge2\) and \(q\ge1\), the equation
+\(A_q(b_q)=A_{q+1}(b_q)\) has a unique solution \(b_q>t\).
+The crossing favors the larger support as \(m\) increases,
+\(b_1=2t-1\), and \(b_q<b_{q+1}\).
+Support \(q\) wins strictly between its adjacent crossings, with the
+first and last intervals extended to the relevant catalogue endpoints.
+At a crossing exactly the two adjacent supports win.
+\end{proposition}
+This is the ordered fixed-read support theorem of~\cite{PaperII}.
+The beta-integral likelihood ratio proves pairwise crossing order; the
+strictly decreasing function
+\[
+ B(s,m)=\int_0^1u^{t-1}
+       \left(1+\frac{1-u}{s-1}\right)^{m-t}\,du
+\]
+gives unimodality in real support and hence ordered adjacent crossings.
+The new result supplies a quantitative bound strong enough to prevent
+integer skips at threshold two, including all small supports.
+
+\subsection{No skipped integer support at threshold two}
+
+The following result resolves the integer-budget question completely for
+copy quota two. It concerns the expected recovered count, not the probability
+of recovering a prescribed number of types.
+
+\begin{lemma}[A uniform crossing bracket at threshold two]
+\label{lem:fixed-count-two-crossing-bracket}
+Let \(t=2\), let \(b_q\) be the crossings of
+Proposition~\ref{thm:fixed-support-phases}, and define \(\rho>0\) and \(h\) by
+\[
+ e^\rho=1+\rho+\rho^2,
+ \qquad h=1+\frac1{2(\rho-1)}.
+\]
+Then \(7/4<\rho<2\), and for every integer \(q\ge256\),
+\[
+ \rho q+h-\frac14<b_q<\rho q+h+\frac14.
+\]
+Consequently \(b_q-b_{q-1}>\rho-1/2>5/4\) for every \(q\ge257\).
+\end{lemma}
+\begin{proof}
+Set
+\[
+ J_j=\int_0^1u(1-u)^j e^{\rho(1-u)}\,du.
+\]
+The defining equation and direct integration give
+\[
+ J_0=1,\quad J_1=1-\frac1\rho,\quad
+ J_2=1-\frac3\rho+\frac3{\rho^2},\quad
+ 2-\frac\rho2+\frac{\rho J_2}{2J_1}=h.
+\]
+The function \(\int_0^1u e^{r(1-u)}\,du\) is strictly increasing.
+At \(r=2\), its value exceeds one because \(e^2>7\). At \(r=7/4\),
+the rational exponential bound
+\[
+ e^{7/4}\le
+ \sum_{j=0}^{8}\frac{(7/4)^j}{j!}
+ +\frac{(7/4)^9}{9!}\frac1{1-7/40}
+ <\frac{93}{16}
+\]
+makes its value less than one. Thus \(7/4<\rho<2\),
+\(J_1>3/7\), and \(3/2<h<5/3\).
+
+Fix \(q\ge256\). Take \(H=h-1/4\) or \(H=h+1/4\), set
+\(m=\rho q+H\), and write \(s=q+d\), \(0\le d\le1\).
+In particular \(1<H<2\). The derivative formula used above is
+\[
+ \partial_s A_s(m)=K(s,m)(B(s,m)-1),
+\]
+where at threshold two
+\[
+ K(s,m)=\frac{m(m-1)}{s^2}(1-1/s)^{m-2},\qquad
+ B(s,m)=\int_0^1u\left(1+\frac{1-u}{s-1}\right)^{m-2}\,du.
+\]
+Put \(e=d-1\), \(c=H-2\), \(y=1-u\), and
+\(a(d,y)=(c-\rho e)y-\rho y^2/2\). Then \(|a(d,y)|\le2\).
+The elementary logarithmic remainder gives, uniformly on the indicated
+intervals,
+\[
+ (m-2)\log\left(1+\frac{y}{s-1}\right)
+ =\rho y+\frac{a(d,y)}q+R,
+ \qquad |R|\le\frac6{q^2}.
+\]
+Indeed, the linear term, quadratic term, and cubic remainder contribute,
+after multiplication by \(q^2\), at most
+\[
+ \frac{2q}{q-1}
+ +\frac{(5q+2)q}{2(q-1)^2}
+ +\frac{2q^3}{3(q-1)^3}<6.
+\]
+Each term decreases for \(q\ge256\). Exponentiating with
+\(|e^x-1-x|\le x^2e^{|x|}/2\), then integrating, yields
+\[
+ B(s,m)-1=\frac{L(d)}q+E(d),
+ \qquad |E(d)|\le\frac9{q^2},\quad |L(d)|\le2,
+\]
+where
+\[
+ L(d)=J_1\bigl(H-2+\rho(1-d)\bigr)-\frac\rho2J_2,
+ \qquad \int_0^1L(d)\,dd=J_1(H-h).
+\]
+For the stated exponential-error constant it suffices to use
+\(e^x\le(1-x)^{-1}\) for \(0\le x<1\), at
+\(x=2/q+6/q^2\); the resulting bound is less than \(9/q^2\).
+
+Set \(C=\rho^2e^{-\rho}\). We also have
+\[
+ \left|K(s,m)/C-1\right|\le7/q.
+\]
+To see this, write its logarithm as
+\begin{align*}
+ \log(K/C)={}&\log\left(1+\frac H{\rho q}\right)
+ +\log\left(1+\frac{H-1}{\rho q}\right)
+ -2\log\left(1+\frac dq\right)\\
+ &+(m-2)\log(1-1/s)+\rho.
+\end{align*}
+The first two terms lie in \([0,3/q]\), the third in \([-2/q,0]\),
+and the last two together in \([-1/(q-1),3/q]\). The last assertion uses
+\(-z-z^2/[2(1-z)]\le\log(1-z)\le-z\).
+Hence \(|\log(K/C)|\le6/q\), and \(e^{6/q}-1<7/q\).
+
+Integrating the derivative from \(q\) to \(q+1\) now gives
+\[
+ \left|\frac{A_{q+1}(m)-A_q(m)}C
+       -\frac{J_1(H-h)}q\right|
+ \le\frac{23}{q^2}+\frac{63}{q^3}<\frac{24}{q^2}.
+\]
+At the two choices of \(H\), the main terms have opposite signs and
+absolute value exceeding \(3/(28q)\). This exceeds \(24/q^2\) for
+\(q\ge256\). The unique oriented crossing therefore lies strictly
+between the asserted bounds. Subtracting consecutive bounds proves the
+spacing claim.
+\end{proof}
+
+\begin{theorem}[Every integer support occurs for two-copy expected coverage]
+\label{thm:fixed-count-two-no-skips}
+For every integer \(q\ge1\), there is an integer budget \(m_q\) at
+which the uniform law on exactly \(q\) types uniquely maximizes the
+expected number of types with at least two copies, up to permutation,
+over every finite catalogue of size \(n\ge q\).
+Thus no support size is skipped at integer read budgets when \(t=2\).
+\end{theorem}
+\begin{proof}
+For \(q\ge257\), Lemma~\ref{lem:fixed-count-two-crossing-bracket}
+shows that the open interval \((b_{q-1},b_q)\) has length greater than
+one, hence contains an integer. For example, one may take
+\[
+ m_q=\left\lfloor\rho(q-1/2)+h+1/2\right\rfloor.
+\]
+The crossing bracket places this integer strictly between the two crossings
+because \(\rho/2-1/4>1/2\).
+
+For \(2\le q\le256\), use the explicit integer
+\[
+ m_q=\left\lfloor
+       \frac{1793282q+1233652}{1000000}
+      \right\rfloor.
+\]
+The exact formula
+\[
+ A_q(m)=q-(q+m-1)\left(1-\frac1q\right)^{m-1}
+\]
+makes both inequalities
+\(A_q(m_q)>A_{q-1}(m_q)\) and
+\(A_q(m_q)>A_{q+1}(m_q)\) rational comparisons.
+The accompanying exact certificate checks these two strict inequalities
+for every integer \(2\le q\le256\), using only integer powers and
+rational arithmetic. Proposition~\ref{thm:fixed-support-phases} then gives
+strict superiority to every other support. For \(q=1\), choose
+\(m_1=2\), when \(A_s(2)=1/s\).
+
+Finally, all witnesses for \(q\ge2\) have \(m_q\ge4\), so
+Proposition~\ref{thm:fixed-cloud} gives uniqueness of the optimizing law
+up to permutation. The exceptional unequal ties at three reads do not
+enter these witnesses. Restricting to any finite catalogue containing
+the winning support preserves strict optimality.
+\end{proof}
+
+\section{Exponential risk: optimizer structure and an exact two-type phase diagram}
+
+Let $F_\tau$ be the distribution function of a unit-rate Gamma variable
+of shape $\tau>0$, with density $g_\tau(u)=u^{\tau-1}e^{-u}/\Gamma(\tau)$
+for $u>0$, and put $Q_\tau=1-F_\tau$. Let $M>0$ and $c=e^\theta-1>0$. For independent defect indicators with
+probabilities $Q_\tau(\lambda_i)$, the exponential deficit moment is
+\[
+ \mathcal R_c(\lambda)=\prod_{i=1}^n(1+cQ_\tau(\lambda_i)),
+ \qquad \lambda_i\ge0,\quad \sum_i\lambda_i=M.
+\]
+For integer $\tau=t$, these are precisely the defects of independent
+Poisson counts with common copy quota $t$.
+
+\begin{theorem}[At most one light coordinate]\label{thm:risk-two-level}
+For every $\tau>1$, every global minimizer of $\mathcal R_c$ is, up to
+permutation, either uniform on its positive support, or has the form
+\[
+ (\underbrace{0,\ldots,0}_{n-q},x,
+       \underbrace{y,\ldots,y}_{q-1}),
+ \qquad 2\le q\le n,\quad 0<x<y,\quad x+(q-1)y=M.
+\]
+There is a unique $z=z(c,\tau)>\tau-1$ at which
+\[
+ a(u)=\frac{cg_\tau(u)}{1+cQ_\tau(u)}
+\]
+attains its maximum. In the unequal case, $x<z<y$ and $a(x)=a(y)$.
+Writing $h(u)=\log(1+cQ_\tau(u))$, for $n\ge2$ the exact minimum is
+\[
+ \min_{2\le q\le n}\ \min_{0\le x\le M/q}
+ \exp\left((n-q)h(0)+h(x)+(q-1)h\left(\frac{M-x}{q-1}\right)\right).
+\]
+The endpoints include all uniform-support candidates, including the
+one-type law. For $0<\tau\le1$, full uniformity is the unique minimizer.
+\end{theorem}
+
+\begin{proof}
+For $\tau>1$, put $r=\tau-1$. Then $h'=-a$ and
+\[
+ a'=a\left(\frac r u-1+a\right).
+\]
+At any critical point of $a$,
+$a''=-ra/u^2<0$. Moreover, $a$ tends to zero at both endpoints and is
+positive in between; near zero its derivative is positive. Thus $a$ has
+exactly one critical point, a strict maximum. For completeness, any zero
+of $a'$ is crossed strictly from positive to negative, so two such zeros
+would force an intervening zero with the opposite crossing. The maximum
+lies beyond $r$, since $a'>0$ for $0<u\le r$.
+
+A global minimizer exists by continuity on the compact simplex. On its
+positive face, the Lagrange multiplier condition says that $a$ has the
+same value at every positive coordinate. Its strict increase and decrease
+on opposite sides of $z$ give at most two coordinate values. If two
+coordinates were both equal to the smaller value $x<z$, transferring a
+small amount between them would give second derivative
+$2h''(x)=-2a'(x)<0$, contrary to local minimality. Hence at most one
+coordinate has the smaller value. This proves the structural claim and
+the exact reduction: the reduced family is a subset of all laws and
+contains every global minimizer.
+
+For $0<\tau<1$, write $P=Q_\tau/g_\tau$. Its integral representation
+\[
+ P(u)=\int_0^\infty e^{-v}(1+v/u)^{\tau-1}\,dv
+\]
+shows $P'>0$. The hazard $g_\tau/Q_\tau=1/P$ therefore decreases strictly.
+Since
+\[
+ a(u)=\frac{g_\tau(u)}{Q_\tau(u)}
+       \frac{cQ_\tau(u)}{1+cQ_\tau(u)},
+\]
+$a$ is strictly decreasing, so $h$ is strictly convex on the positive
+axis and, by continuity, on the closed nonnegative axis. At $\tau=1$ the
+hazard is constant and the second factor decreases strictly, with the
+same conclusion. Strict Jensen gives unique full uniformity.
+\end{proof}
+
+We next solve the two-type, quota-two problem for every budget and every
+positive risk parameter. Put $s=M/2$ and
+\[
+ Q(u)=(1+u)e^{-u},\qquad
+ R_c(x)=(1+cQ(x))(1+cQ(2s-x)),\quad 0\le x\le2s.
+\]
+Define
+\begin{align*}
+ C_s(d)&=e^s\left(s\frac{\sinh d}{d}-\cosh d\right),
+       && C_s(0)=e^s(s-1),\\
+ T(d)&=\frac{d^2\sinh d}{d\cosh d-\sinh d},\qquad d>0,\\
+ B_s(d)&=\frac{e^{2s}+1+2s-(1+s-d)e^{s+d}-(1+s+d)e^{s-d}}
+                   {s^2-d^2}, &&0\le d<s,\\
+ B(s)&=B_s(0)=\frac{(e^s-1)(e^s-1-2s)}{s^2}.
+\end{align*}
+Let $s_0$ be the unique positive solution of $e^{s_0}=1+2s_0$.
+The inequalities $e<3$ and $e^3>7$ give $1<s_0<3$.
+Let $s_*$ be the unique positive zero of
+\[
+ K(s)=e^s+(1+2s)e^{-s}-s^3+s^2-2s-2.
+\]
+The proof below establishes uniqueness and $s_*>3$; their approximate
+values are
+\[
+ s_0=1.256431208626169677\ldots,\qquad
+ s_*=4.201031511964877362\ldots.
+\]
+
+\begin{theorem}[Complete two-type exponential-risk phases]\label{thm:risk-two-type-phases}
+All minimizers of $R_c$ are as follows; pairs are unordered, with all
+their permutations understood.
+\begin{enumerate}
+ \item If $0<s\le s_0$, the only minimizer is $(0,2s)$.
+ \item If $s_0<s\le s_*$, the unique unordered minimizer is $(s,s)$
+       for $0<c<B(s)$, and $(0,2s)$ for $c>B(s)$. At $c=B(s)$
+       exactly these two unordered allocations tie.
+ \item Suppose $s>s_*$. There is a unique $d_s\in(0,s)$ with
+       $T(d_s)=s$. Put $c_0=C_s(0)$ and $c_{\max}=C_s(d_s)$.
+       There is a unique $d_b\in(0,d_s)$ with $C_s(d_b)=B_s(d_b)$.
+       Put $c_b=C_s(d_b)$; then $c_0<c_b<c_{\max}$.
+       The unique unordered minimizer is
+       \[
+       \begin{cases}
+         (s,s),&0<c\le c_0,\\
+         (s-d,s+d),&c_0<c<c_b,\quad C_s(d)=c,
+                                      \quad 0<d<d_s,\\
+         (0,2s),&c>c_b.
+       \end{cases}
+       \]
+       At $c=c_b$, exactly $(0,2s)$ and $(s-d_b,s+d_b)$ tie.
+\end{enumerate}
+Thus an interval with an unequal positive global minimizer exists exactly
+when $M>2s_*=8.402063023929754724\ldots$. In that case the initial
+symmetry breaking is continuous and
+\[
+ d=\left(\frac{6(c-c_0)}{e^s(s-3)}\right)^{1/2}
+       +O_s((c-c_0)^{3/2}),\qquad c\downarrow c_0.
+\]
+Risk thresholds in the original parameter are obtained by $\theta=\log(1+c)$.
+\end{theorem}
+
+\begin{proof}
+By symmetry restrict to $0\le x\le s$ and put $d=s-x$.
+Here
+\[
+ a(u)=\frac{cu}{e^u+c(1+u)}.
+\]
+Direct subtraction gives
+\[
+ \frac{d}{dx}\log R_c(x)
+ =a(2s-x)-a(x)
+ =\frac{2cd\,[c-C_s(d)]}
+ {[e^x+c(1+x)][e^{2s-x}+c(1+2s-x)]}.
+\tag{R1}\label{eq:risk-derivative}
+\]
+In particular the boundary $x=0$ is always a strict local minimum.
+
+The elementary function $T$ increases strictly from $3$ to infinity.
+Indeed its derivative has the sign of
+\[
+ d^2+d\sinh d\cosh d-2\sinh^2d
+  =\sum_{j=3}^\infty
+       \frac{2^{2j-1}(j-2)}{(2j)!}d^{2j}>0.
+\]
+Also $T(d)>d$, since $\sinh d>d e^{-d}$ for $d>0$. Finally
+\[
+ C_s'(d)=e^s\frac{d\cosh d-\sinh d}{d^2}[s-T(d)],
+ \qquad C_s(s)=-1.
+\tag{R2}\label{eq:risk-C-shape}
+\]
+Consequently, for $s\le3$, $C_s$ decreases strictly on $(0,s)$.
+For $s>3$ it increases up to its unique maximum at $d_s\in(0,s)$
+and then decreases strictly to $-1$.
+
+Equations \eqref{eq:risk-derivative}--\eqref{eq:risk-C-shape} completely
+classify the possible local minima. When $s\le3$, only the boundary and
+the midpoint can minimize. When $s>3$ and $c\le c_0$, again only those
+two can minimize. If $s>3$ and $c_0<c<c_{\max}$, the midpoint is a
+strict local maximum; there is precisely one unequal unordered local
+minimum, specified by the increasing-branch solution $0<d<d_s$ of
+$C_s(d)=c$. The other stationary point is a local maximum. If
+$c\ge c_{\max}$, the function is strictly increasing on the half
+interval, apart from one possible horizontal point when equality holds;
+the boundary alone minimizes. At $c=c_0$ and $s>3$, the midpoint is a
+strict, quartically degenerate local minimum.
+
+Comparison to the boundary is particularly simple. For every $0\le d<s$,
+\[
+ R_c(s-d)-R_c(0)
+  =c e^{-2s}(s^2-d^2)[c-B_s(d)].
+\tag{R3}\label{eq:risk-boundary-comparison}
+\]
+For each fixed interior allocation, the sign on the right becomes
+strictly more favorable to the boundary as $c$ increases. Therefore once
+the boundary is globally optimal, it is uniquely optimal at every
+larger $c$ (up to its two permutations).
+At the midpoint the crossing occurs at $c=B(s)$. The factorization of
+$B(s)$ shows that it is positive exactly when $s>s_0$.
+
+Moreover,
+\[
+ B(s)-c_0=\frac{e^s}{s^2}K(s).
+\]
+To establish the assertions about $K$, note that its first four Taylor
+coefficients vanish and
+\[
+ K^{(4)}(s)=e^{-s}(e^{2s}+2s-7).
+\]
+The expression in parentheses increases strictly, from a negative value
+to infinity. Thus $K^{(4)}$ changes sign exactly once, from negative to
+positive. Repeated integration, using $K^{(j)}(0)=0$ for $0\le j\le3$
+and $K^{(j)}(s)\to+\infty$, shows that $K$ has exactly one positive
+zero and is negative before it. The elementary inequalities
+$7<e^3<21$ give $K(3)=e^3+7e^{-3}-26<0$, so $s_*>3$.
+
+If $s\le s_0$, the only possible interior global minimizer is the
+midpoint, and \eqref{eq:risk-boundary-comparison} excludes it.
+If $s_0<s\le s_*$, then $0<B(s)\le c_0$. The local-minimum
+classification and \eqref{eq:risk-boundary-comparison} identify the
+global minimizers for $c\le c_0$; the monotonic boundary comparison
+excludes any return of an interior optimizer for larger $c$.
+
+If $s>s_*$, then $B(s)>c_0$, so the midpoint beats the boundary at
+$c=c_0$ and is uniquely global up to that point. For
+$c_0<c<c_{\max}$ let $d=d(c)\in(0,d_s)$ be the unique unequal local
+minimum. Set
+\[
+ G(c)=\frac{R_c(s-d(c))-R_c(0)}{c}.
+\]
+Writing the right side as $U(d)+cV(d)$, with
+$V(d)=e^{-2s}(s^2-d^2)$, stationarity gives $U'(d)+cV'(d)=0$.
+Hence the ordinary envelope calculation gives
+\[
+ G'(c)=V(d(c))>0.
+\]
+Its limit at $c_0$ is negative. At $c_{\max}$ the strict increase of
+$R_c$ on the half interval shows the limit is positive. There is
+therefore exactly one boundary crossing $c_b$ in between. Formula
+\eqref{eq:risk-boundary-comparison} identifies it with the stated
+unique solution for $d_b$. This proves every phase and equality case.
+Finally
+\[
+ C_s(d)=c_0+\frac{e^s(s-3)}6d^2+O_s(d^4)
+\]
+gives the symmetry-breaking expansion.
+\end{proof}
+
+\begin{example}[The repository's counterexample, now optimized]
+\label{ex:risk-M13}
+At $M=13$, the two risk thresholds are approximately
+\[
+ c_0=3658.278981743990124,\qquad
+ c_b=12025.532577548526373,
+\]
+or $\theta_0=8.205021407464957022$ and
+$\theta_b=9.394870536129377634$. At $\theta=\log10000$, so $c=9999$,
+the unique unordered optimum is
+\[
+ (2.841537283833460641,\ 10.158462716166539359).
+\]
+The approximate minimum exponential moment is $11933.20639567792$,
+versus $12938.30349818785$ at equal rates and $13164.14472365650$ at the
+boundary. These decimals illustrate the exact root characterization;
+they are not the proof of global optimality.
+\end{example}
+
+\section{Sharp Gamma constants in two exact regimes}
+\providecommand{\Eone}{\operatorname{E}_1}
+For $a=\tau-1>0$ put
+\[
+ P_a(z)=\int_0^\infty e^{-u}(1+u/z)^a\,du,
+ \qquad Q_a(z)=z\int_0^1 e^{zv}(1-v)^a\,dv,
+\]
+and define $\eta_a=-zP_a'/P_a$, $\zeta_a=zQ_a'/Q_a$.
+The known inequality~\cite{PaperI} is $3a/5<\eta_a\zeta_a<a$.
+Let
+\[
+ C_* = \inf_{a>0,\ z>0}\frac{\eta_a(z)\zeta_a(z)}a.
+\]
+
+\begin{proposition}[The exact shape-two constant]\label{prop:shape-two-sharp}
+For $a=1$, the function $\eta_1(z)\zeta_1(z)$ decreases strictly to
+a unique minimum and then increases strictly. Its minimum is
+\[
+ C_2=\frac{z_2-1+z_2^2/(e^{z_2}-z_2-1)}{z_2+1},
+\]
+where $z_2$ is the unique positive zero of
+\[
+ H(z)=2e^z+2(z+1)e^{-z}-z^3-2z-4.
+\]
+Numerically $z_2\simeq2.3826641667350347$ and
+$C_2\simeq0.6339916229515583$.
+In particular $2/\pi$ is not a valid universal lower constant.
+\end{proposition}
+\begin{proof}
+Here $P_1=1+1/z$, $Q_1=(e^z-z-1)/z$, and hence
+\[
+ W_1(z)=\eta_1(z)\zeta_1(z)
+ =\frac{z-1+z^2/(e^z-z-1)}{z+1}.
+\]
+Its derivative has the sign of $H(z)$: its numerator after multiplication
+by the positive denominator $(z+1)^2(e^z-z-1)^2$ is $e^zH(z)$.
+Moreover,
+\[
+ H(0)=H'(0)=H''(0)=H'''(0)=0,
+ \quad H^{(4)}(z)=2e^{-z}(e^{2z}+z-3).
+\]
+The bracket in the last expression strictly increases from $-2$ to
+infinity, so $H^{(4)}$ has exactly one zero, with negative sign before
+and positive sign after it. Since every derivative $H^{(j)}$ for
+$0\le j\le3$ vanishes at zero and tends to infinity at infinity,
+successive integration shows that each has exactly one positive zero,
+again from negative to positive. This proves the asserted minimum.
+
+For an entirely rational check excluding $2/\pi$, use
+\[
+ W_1(5/2)=\frac37+\frac{25}{14e^{5/2}-49}<\frac7{11}<\frac2\pi.
+\]
+The first inequality follows from
+$e^{5/2}>387/32$: the Taylor sum through degree seven is
+$1565159/129024>387/32$. The second uses $\pi<22/7$.
+\end{proof}
+
+\begin{proposition}[The shape-one boundary obstruction]\label{prop:shape-one-boundary}
+Let
+\[
+ u(z)=1-ze^z\Eone(z),\quad v(z)=\frac{z}{1-e^{-z}},\quad
+ C_0(z)=u(z)v(z),\qquad
+ \Eone(z)=\int_z^\infty \frac{e^{-s}}s\,ds.
+\]
+For every fixed $z>0$,
+\[
+ \lim_{a\downarrow0}\frac{\eta_a(z)\zeta_a(z)}a=C_0(z).
+\]
+The function $C_0$ decreases strictly to a unique minimum at $z_0>0$
+and then increases strictly. With $L(z)=2z+2-v(z)$, the minimizer is
+the unique positive solution of $u(z)=1/L(z)$.
+Consequently,
+\[
+ \frac35\le C_*\le C_0(z_0),\qquad
+ z_0\simeq1.3849414652110941,\quad
+ C_0(z_0)\simeq0.6321461760496851.
+\]
+This upper bound on the universal sharp constant is approached by
+$a\downarrow0$ at the fixed point $z=z_0$.
+\end{proposition}
+\begin{proof}
+Differentiation of the integral for $P_a$ gives
+\[
+ \frac{\eta_a(z)}a=
+ \frac{\int_0^\infty e^{-u}(1+u/z)^a\,u/(z+u)\,du}
+      {\int_0^\infty e^{-u}(1+u/z)^a\,du}.
+\]
+Dominated convergence at fixed $z$ yields $\eta_a/a\to u(z)$,
+while $Q_a\to e^z-1$ and its derivative converges, yielding
+$\zeta_a\to v(z)$. An exponential times a fixed polynomial dominates
+the first integrals for $0\le a\le1$; the second are over a compact
+interval and have an elementary integrable dominator. These justify
+all limits.
+
+We have $zu'=(z+1)u-1$ and $zv'=-v^2+(z+1)v$. Thus
+\[
+ C_0'(z)=\frac{v(z)L(z)}z\left(u(z)-\frac1{L(z)}\right).
+\]
+The factor $L$ is positive, since $v(z)<z+1$, equivalent to
+$e^z>z+1$. Put $d=u-1/L$. Direct differentiation gives
+\[
+ \left(\frac{e^{-z}d(z)}z\right)'
+ =\frac{e^{-z}}{z^2L(z)^2}\,
+   \frac{2(z^2+z+1-e^z)}{e^z-1}.
+\]
+The function $e^z-z^2-z-1$ has exactly one positive zero and is
+negative before it, positive after it. Indeed its second derivative is
+$e^z-2$, and its value and first derivative vanish at zero; successive
+integration gives the claim. Consequently the transformed $d$
+strictly increases and then strictly decreases. At zero,
+\[
+ u(z)=1+z(\log z+\gamma)+O(z^2|\log z|),\quad
+ 1/L(z)=1-3z/2+O(z^2),
+\]
+so $e^{-z}d(z)/z\to-\infty$. At infinity,
+\[
+ u(z)=z^{-1}-2z^{-2}+6z^{-3}+O(z^{-4}),\qquad
+ 1/L(z)=z^{-1}-2z^{-2}+4z^{-3}+O(z^{-4}),
+\]
+so the transformed $d$ tends to zero from above. Its strictly
+decreasing branch must be positive, and its increasing branch crosses
+zero exactly once. The derivative formula proves the unique minimum.
+Finally $C_0(z)\to1$ at both endpoints. Taking the fixed-$z_0$ limit
+gives the upper bound on $C_*$. The known strict $3/5$ inequality
+gives only $C_*\ge3/5$, not a strict inequality for this infimum.
+\end{proof}
+
+\paragraph{Unproved strengthening.}
+The remaining precise candidate is
+\[
+ \eta_a(z)\zeta_a(z)>a\,C_0(z_0)\qquad(a,z>0).
+\]
+Numerical minima suggest this and suggest that the minimum of
+$\eta_a\zeta_a/a$ increases with $a$. Neither assertion is proved here.
+
+
+\section{Questions still requiring a proof}
+The new allocation theorem covers a prefix of feasible fixed-read budgets.
+For larger intermediate budgets it remains to prove or refute the
+active-uniform conjecture. The all-budget discrete support staircase
+also remains open: uniqueness, monotonicity, individual transition
+locations, and the possibility of skipped supports require further work.
+The no-coprime-tie lemma is global, but by itself does not exclude ties
+between nonadjacent supports having a common factor.
+
+For expected recovered count, the no-skip question is now resolved at
+\(t=2\); thresholds \(t\ge3\) still require a uniform argument for
+their initial integer phases. The exponential-risk reduction determines
+the possible coordinate patterns in any dimension, but the phase ordering
+for larger dimension or quota is not classified here. For the Gamma
+inequality, the shape-one limit gives an upper bound on the best universal
+lower constant; proving that this upper bound is attained as an infimum
+over all shapes remains the central issue.
+
+The intermediate-shape mean recovery-time problem, heterogeneous finite
+budgets and costs, and sharp vanishing-failure or exponential-reliability
+corrections retain the status recorded in~\cite{Ledger}. The results here
+do not transfer automatically to those objectives.
+
+\section{Verification and reproducibility}
+The infinite-parameter conclusions are analytic proofs. Separate assistant
+passes independently checked the fixed-read beta and conditioning arguments,
+the expected-count error estimates, and the risk phase classification.
+Exact finite arithmetic is part of the small-support certificate in
+Theorem~\ref{thm:fixed-count-two-no-skips}. Other finite computations
+check identities and instances, and do not substitute for the continuum
+arguments. No proof-assistant formalization is claimed.
+
+The repository scripts directory contains the following reproducible checks:
+\begin{itemize}
+\item \texttt{check\_initial\_window.py}: 9,240 beta/word-count comparisons,
+7,084 strict adjacent-ratio comparisons, and an optional independent
+comparison with the repository's general occupancy evaluator.
+\item \texttt{check\_pair\_conditioning.py}: 165 exact symbolic conditional
+derivative identities and 4,160 coefficientwise inequalities through
+\(D_{128}\).
+\item \texttt{check\_second\_feasible.py}: 420 arbitrary-law probability
+identities against an independent occupancy dynamic program, with seed
+20261202, and 19 symbolic pair-slice identities.
+\item \texttt{check\_two\_surplus\_support.py}: exact support-curvature
+identities, positive-coefficient certificates, six rational support comparisons,
+and the curvature obstruction \(226/25\).
+\item \texttt{check\_expected\_count\_threshold\_two.py}: the 255 finite
+two-sided rational support comparisons, the one-support endpoint, and
+rational bounds for the analytic remainder constants.
+\item \texttt{check\_risk\_results.py} and
+\texttt{check\_gamma\_results.py}: symbolic identities, rational bounds,
+and high-precision illustrations of the exactly characterized constants.
+\end{itemize}
+All checks were run successfully. The numerical decimal displays are
+illustrations of exact root characterizations; the proofs use the exact
+equations and sign arguments.
+
+\appendix
+\section{The finite certificate for every threshold-two support}
+For completeness, the exact finite portion of the no-skip proof is
+reproduced below. Its assertions involve only Python arbitrary-precision
+integers and rational arithmetic. The infinite range is covered by
+Lemma~\ref{lem:fixed-count-two-crossing-bracket}.
+
+\begin{lstlisting}[language=Python]
+"""Exact finite part of the all-support, threshold-two integer staircase proof.
+
+This certificate checks only the finite range 1 <= q <= 256. The analytic
+crossing bracket in mds_open_question_resolutions.pdf proves the infinite tail.
+No floating-point computation is used.
+"""
+
+from fractions import Fraction
+from math import factorial
+
+
+def expected_count(q: int, m: int) -> Fraction:
+    """q P(Bin(m, 1/q) >= 2), for q >= 1 and m >= 2."""
+    return Fraction(q) - Fraction((q + m - 1) * (q - 1) ** (m - 1), q ** (m - 1))
+
+
+def main() -> None:
+    x = Fraction(7, 4)
+    exp_upper = sum(x**j / factorial(j) for j in range(9))
+    exp_upper += x**9 / factorial(9) / (1 - x / 10)
+    assert exp_upper < Fraction(93, 16)
+
+    # q=1 is uniquely optimal at m=2, because A_q(2)=1/q.
+    assert expected_count(1, 2) == 1
+    assert expected_count(2, 2) == Fraction(1, 2)
+
+    for q in range(2, 257):
+        m = (1793282 * q + 1233652) // 1000000
+        aq = expected_count(q, m)
+        assert aq > expected_count(q - 1, m), (q, m, "left")
+        assert aq > expected_count(q + 1, m), (q, m, "right")
+
+    # Rational bounds used in the analytic expansion, maximized at q=256.
+    q = 256
+    exponent_remainder = (
+        Fraction(2 * q, q - 1)
+        + Fraction((5 * q + 2) * q, 2 * (q - 1) ** 2)
+        + Fraction(2 * q**3, 3 * (q - 1) ** 3)
+    )
+    assert exponent_remainder < 6
+    # e^x <= 1/(1-x), 0 <= x < 1, bounds both exponential remainders.
+    small_x = Fraction(2, q) + Fraction(6, q*q)
+    assert 6 + (2 + Fraction(6, q))**2 / (2 * (1-small_x)) < 9
+    assert 6 / (1 - Fraction(6, q)) < 7
+    assert 23 + Fraction(63, q) < 24
+    assert Fraction(24, q*q) < Fraction(3, 28*q)
+    print("PASS: rho bracket, 255 exact adjacent comparisons on both sides,")
+    print("      q=1 endpoint, and rational analytic-error constants.")
+    print("Scope: finite certificate plus analytic proof; no proof assistant.")
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{Ledger} C. D. Long,
+\href{https://github.com/long-mathematics/mds-coverage-optimization/blob/b2e84517393ba9a1ab4b0fa91007ecc67a33d02b/docs/OPEN_QUESTIONS.md}{Open questions after the first Hexagon editions},
+repository baseline \texttt{b2e84517393b}, inspected December 2, 2026.
+\bibitem{PaperI} C. D. Long,
+\href{https://github.com/long-mathematics/mds-coverage-optimization/blob/b2e84517393ba9a1ab4b0fa91007ecc67a33d02b/gamma_mds_active_uniform.tex}{Optimal Allocations for Gamma Completion and MDS Recovery},
+revised repository manuscript, baseline \texttt{b2e84517393b}.
+\bibitem{PaperII} C. D. Long,
+\href{https://github.com/long-mathematics/mds-coverage-optimization/blob/b2e84517393ba9a1ab4b0fa91007ecc67a33d02b/terminal_cloud_staircase.tex}{Nonuniform Coverage and the Terminal-Cloud Staircase},
+revised repository manuscript, baseline \texttt{b2e84517393b}.
+\bibitem{Prekopa} A. Pr\'ekopa,
+\href{https://acta.bibl.u-szeged.hu/14411/1/math_034_335-343.pdf}{On logarithmic concave measures and functions},
+\emph{Acta Scientiarum Mathematicarum (Szeged)} 34 (1973), 335--343.
+Theorem 6 gives preservation of log-concavity under marginalization.
+\bibitem{LMZ} X. Liu, J. Ma and T. Zhu,
+\href{https://arxiv.org/html/2601.10548v2}{The inducibility of Tur\'an graphs},
+arXiv:2601.10548v2 (2026), Theorem 3.1 and Lemma 3.2.
+\end{thebibliography}
+\end{document}

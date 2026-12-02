@@ -15,6 +15,13 @@ test:
 	$(PYTHON) scripts/check_short_read_budgets.py
 	$(PYTHON) scripts/check_three_type_certificates.py
 	$(PYTHON) scripts/check_followup_limits.py
+	$(PYTHON) scripts/check_initial_window.py --repository . > build/checks/initial_window.json
+	$(PYTHON) scripts/check_pair_conditioning.py > build/checks/pair_conditioning.json
+	$(PYTHON) scripts/check_second_feasible.py > build/checks/second_feasible.json
+	$(PYTHON) scripts/check_two_surplus_support.py > build/checks/two_surplus_support.txt
+	$(PYTHON) scripts/check_expected_count_threshold_two.py > build/checks/expected_count_threshold_two.txt
+	$(PYTHON) scripts/check_risk_results.py > build/checks/risk_results.json
+	$(PYTHON) scripts/check_gamma_results.py > build/checks/gamma_results.json
 	$(PYTHON) scripts/test_audit_regressions.py
 	$(PYTHON) scripts/validate_repository.py --sources-only
 

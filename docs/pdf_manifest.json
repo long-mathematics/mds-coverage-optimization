@@ -14,6 +14,13 @@
       "source_sha256": "1f853f82eb5f9302984ff96c2cbbe34b8574658a34e69f90d978d2f9f3b83eb1",
       "pdf_sha256": "6ab365047e22e8d7300af98a329cd7db2735d6332e21e8f615d632de4b6c1dbe",
       "pages": 17
+    },
+    {
+      "source": "notes/mds_open_question_resolutions.tex",
+      "pdf": "notes/mds_open_question_resolutions.pdf",
+      "source_sha256": "c8ecad6062a6726a428cc29ec671d8aa1eb32252173fc53f1c5d42d2fea15ee4",
+      "pdf_sha256": "7be57f14cfaef62eedead6c000c17c638f43677852e399875c78717bc623aa93",
+      "pages": 20
     }
   ]
 }

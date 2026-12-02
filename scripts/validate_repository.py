@@ -3,7 +3,8 @@
 from pathlib import Path
 import argparse, hashlib, json, re
 ROOT=Path(__file__).resolve().parents[1]
-STEMS=('gamma_mds_active_uniform','terminal_cloud_staircase')
+STEMS=('gamma_mds_active_uniform','terminal_cloud_staircase',
+       'notes/mds_open_question_resolutions')
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def statements(text):
  out=[]
@@ -46,7 +47,7 @@ def main():
  if sha(archive)!=expected['sha256']:raise ValueError('The frozen v30 archive changed')
  for name in ['README.md','AGENTS.md','CITATION.cff','LICENSE','LICENSES/CC-BY-4.0.txt','LICENSES/MIT.txt','THEOREM_STATUS.md','FORMALIZATION_STATUS.md','FORMALIZATION_AUDIT.md']:
   if not (ROOT/name).is_file():raise ValueError('Missing '+name)
- for md in [*ROOT.glob('*.md'),*ROOT.glob('docs/*.md'),ROOT/'archive/v30/README.md',ROOT/'scripts/results/README.md']:
+ for md in [*ROOT.glob('*.md'),*ROOT.glob('docs/*.md'),*ROOT.glob('notes/*.md'),ROOT/'archive/v30/README.md',ROOT/'scripts/results/README.md']:
   for link in re.findall(r'\]\(([^)]+)\)',md.read_text()):
    if '://' not in link and not link.startswith(('#','mailto:')):
     path=(md.parent/link.split('#')[0])
@@ -63,6 +64,6 @@ def main():
   manifest=json.loads((ROOT/'docs/pdf_manifest.json').read_text())
   for row in manifest['manuscripts']:
    if sha(ROOT/row['source'])!=row['source_sha256'] or sha(ROOT/row['pdf'])!=row['pdf_sha256']:raise ValueError('PDF/source manifest is stale')
- print(f'PASS: {len(STEMS)} standalone manuscripts; {count} labeled statements; references, citations, archive, links'+('' if args.sources_only else ', PDF manifest'))
+ print(f'PASS: {len(STEMS)} standalone sources (two papers and a research supplement); {count} labeled statements; references, citations, archive, links'+('' if args.sources_only else ', PDF manifest'))
  return 0
 if __name__=='__main__':raise SystemExit(main())

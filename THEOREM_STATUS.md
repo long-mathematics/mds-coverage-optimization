@@ -2,6 +2,8 @@
 
 Status after integration of the global Gamma/MDS support results, October 11, 2026. Paper I is now titled **Optimal Allocations for Gamma Completion and MDS Recovery**; its stable source and PDF basenames are unchanged.
 
+The [December 2 research supplement](#december-2-2026-research-supplement) records the subsequent fixed-read, risk-sensitive, and sharp-constant results. The tables for Papers I and II identify results in those two canonical manuscript sources; supplementary statements are identified separately.
+
 | Claim | Location / stable label | Status |
 |---|---|---|
 | All positive common Gamma shapes; complete equality classification | I, `thm:gamma-active-uniform` | Analytic proof supplied; no Lean certification |
@@ -70,3 +72,27 @@ failing lattice point.  The one-read perturbative theorem
 on the closed simplex, including zero sampling coordinates.  No optimizer,
 staircase, or fixed-read classification changes.  See
 [docs/PAPER_II_TOOLKIT_STRENGTHENINGS.md](docs/PAPER_II_TOOLKIT_STRENGTHENINGS.md).
+
+## December 2, 2026 research supplement
+
+The supplementary [proof note](notes/mds_open_question_resolutions.pdf) ([source](notes/mds_open_question_resolutions.tex)) records the following results relative to baseline `b2e84517393b`. It accompanies the two active papers; their source statements and the public v1 editions are not replaced by this note. The detailed scope, provenance, and verification record is [OPEN_QUESTION_RESOLUTIONS.md](docs/OPEN_QUESTION_RESOLUTIONS.md).
+
+| Claim | Stable label in the supplement | Status and limits |
+|---|---|---|
+| No ties between coprime uniform supports at feasible integer budgets | `lem:fixed-coprime-no-tie` | Analytic word-count denominator argument for $q,r\ge k\ge2$, $t\ge1$, $m\ge kt$; in particular, adjacent feasible supports cannot tie |
+| Initial fixed-read support window | `lem:fixed-initial-beta`, `thm:fixed-initial-support-window` | For $k,t\ge2$ and $kt\le m<(k+1)t$, uniform-support candidates are strictly unimodal with a unique, nondecreasing winner and strict pairwise budget-ratio ordering; arbitrary-law optimality needs the separate allocation theorem |
+| First four feasible budgets in arbitrary dimension | `thm:fixed-four-feasible-global` | Every global optimizer is active-uniform at $m=kt+s$, $0\le s\le3$, for every $n\ge k\ge2$, $t\ge2$; all equality cases are permutations of uniform laws on maximizing supports |
+| Growing range of feasible budgets | `lem:fixed-pair-polynomial-elasticity`, `thm:fixed-growing-excess-global` | The same global conclusion, with a unique winning support, for $s\ge4$ and $t\ge\lceil(s+2)(s+3)/6\rceil$ |
+| Explicit second-feasible value | `thm:fixed-second-feasible-global` | A corollary at $m=kt+1$, including a unique winning support and all maximizing laws |
+| Double-recovery support two reads past feasibility | `thm:fixed-double-two-surplus-support` | Strict support unimodality and unique global optimizer up to permutation at $t=2$, $m=2k+2$; no additional inter-budget ordering claim |
+| Obstruction to a natural interpolation proof | `rem:fixed-natural-interpolation-not-concave` | Exact curvature $226/25>0$ at $k=t=2$, $m=6$, $q=2$; disproves geometric concavity of that interpolation, not the discrete staircase |
+| Every integer support occurs for two-copy expected coverage | `lem:fixed-count-two-crossing-bracket`, `thm:fixed-count-two-no-skips` | Analytic crossing bounds for the infinite tail plus an exact rational finite certificate; every support is uniquely optimal at some integer budget; restricted to the expected-count objective and $t=2$ |
+| General exponential-deficit optimizer structure | `thm:risk-two-level` | For common shape $\tau>1$, every minimizer is active-uniform or has one light positive coordinate and equal heavier coordinates; exact one-variable reduction on each support. For $0<\tau\le1$, full uniformity is uniquely optimal |
+| Complete two-type exponential-risk phases | `thm:risk-two-type-phases` | Complete optimizer and boundary-tie classification for $n=t=2$, $M>0$, $\theta>0$; the unequal-positive phase exists exactly for $M>8.4020630239\ldots$ |
+| Sharp Gamma constants in two regimes | `prop:shape-two-sharp`, `prop:shape-one-boundary` | Exact unique minimum at shape two and exact unique minimum of the shape-one boundary limit; only $3/5\le C_*\le0.6321461760\ldots$ is proved universally |
+
+The two allocation theorems cover $0\le s\le S_t$, where $S_t=\max\{3,\lfloor(\sqrt{24t+1}-5)/2\rfloor\}$. The initial-window support theorem gives unique monotone **global** winners where also $s<t$. This includes the entire new range when $t\ge4$ and all initial-window budgets for $t=2,3,4$. The separate double-recovery result supplies uniqueness at $t=2,s=2$. The arguments do not assert support uniqueness at $t=2,s=3$ or $t=3,s=3$ in general.
+
+The first-budget equality conclusion at $m=kt$ is already contained in the cited Liu–Ma–Zhu finite-part theorem; the supplement gives a direct recovery-model proof. Its `thm:fixed-cloud` and `thm:fixed-support-phases` are explicitly marked background restatements from Paper II. General intermediate fixed-read allocation and the all-budget MDS staircase, expected-count skips for $t\ge3$, larger risk phase diagrams, the universal sharp Gamma constant, intermediate-shape mean recovery, heterogeneous finite budgets, and high-reliability refinements remain open.
+
+Separate assistant passes audited the new arguments. Exact finite arithmetic is part of the expected-count no-skip proof; the other symbolic and numerical checks support the analytic arguments and do not establish them by parameter sampling. No external referee review or Lean certification is claimed.
