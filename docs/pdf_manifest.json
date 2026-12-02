@@ -4,16 +4,16 @@
     {
       "source": "gamma_mds_active_uniform.tex",
       "pdf": "gamma_mds_active_uniform.pdf",
-      "source_sha256": "f4b99e4c56f9e9d7fc610fb1881382f1b8d3ed9463150b8d088a4be0e81f524e",
-      "pdf_sha256": "66498bc2060758db11e8bf2b1f2ad985eac8991e204ab3489cd6c6373267a96d",
-      "pages": 41
+      "source_sha256": "05f6817cd0bd191c502335e536460a12593a9aa569d67130b641f2b3fad000e2",
+      "pdf_sha256": "04cb87dcbfef5e4d0d029702aa2fd1bdbc54ea478c58cdf1adafc0a8bc91356c",
+      "pages": 40
     },
     {
       "source": "terminal_cloud_staircase.tex",
       "pdf": "terminal_cloud_staircase.pdf",
-      "source_sha256": "3921c8b8fb0e3027a2b198c97a8ba945e0964021e1197812a643693b1124e5c1",
-      "pdf_sha256": "68a2b08216521c39788818decc64ebdf65cc05d6ab2b6fe963cd47c8933c717f",
-      "pages": 18
+      "source_sha256": "1f853f82eb5f9302984ff96c2cbbe34b8574658a34e69f90d978d2f9f3b83eb1",
+      "pdf_sha256": "6ab365047e22e8d7300af98a329cd7db2735d6332e21e8f615d632de4b6c1dbe",
+      "pages": 17
     }
   ]
 }
