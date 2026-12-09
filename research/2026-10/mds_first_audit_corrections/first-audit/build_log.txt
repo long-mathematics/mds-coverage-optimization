@@ -1,0 +1,5 @@
+python3 scripts/validate_repository.py
+PASS: 2 standalone manuscripts; 35 labeled statements; references, citations, archive, links, PDF manifest
+python3 scripts/build_pdfs.py --check
+gamma_mds_active_uniform: 21 pages; warning-free build; tracked text matches
+terminal_cloud_staircase: 13 pages; warning-free build; tracked text matches

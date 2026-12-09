@@ -1,0 +1,6 @@
+mkdir -p build/checks
+python3 scripts/exact_certificates.py > build/checks/exact_certificates.json
+python3 scripts/verify_identities.py > build/checks/symbolic_identities.json
+python3 scripts/verify_numerics.py > build/checks/numerical_diagnostics.json
+python3 scripts/validate_repository.py --sources-only
+PASS: 2 standalone manuscripts; 35 labeled statements; references, citations, archive, links

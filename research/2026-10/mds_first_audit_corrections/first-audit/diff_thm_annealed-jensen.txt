@@ -1,0 +1,59 @@
+--- v30
++++ terminal_cloud_staircase
+@@ -1,45 +1,18 @@
+-\begin{theorem}[Annealed Jensen bias penalty]\label{thm:annealed-jensen}
+-Let
++\begin{proposition}[Annealed one-read bias penalty]\label{thm:annealed-jensen}
++If \(\E P_i=1/n\) for every \(i\), then
+ \[
+-  P=(P_1,\ldots,P_n)
++ \E\Lambda_1(M;P)\ge ne^{-M/n},
+ \]
+-be a random probability vector on \([n]\), with
++with equality exactly when \(P_i=1/n\) for every \(i\) almost surely.
++Write \(P_i=(1+\varepsilon_i)/n\), \(\alpha=M/n\), and suppose
++\(|\varepsilon_i|\le L\) almost surely. Then
+ \[
+-  \E P_i=\frac1n,
+-  \qquad i=1,\ldots,n.
++ \E\Lambda_1(M;P)
++ =ne^{-\alpha}\left[1+\frac{\alpha^2}{2n}\sum_i\E\varepsilon_i^2
++                         +R_{\rm ann}\right],
+ \]
+-For hard threshold \(t=1\), define the conditional terminal missing-cloud mean
+ \[
+-  \Lambda_1(M;P)=\sum_{i=1}^n e^{-MP_i}.
++ |R_{\rm ann}|\le\frac{\alpha^3e^{\alpha L}}{6n}
++                         \sum_i\E|\varepsilon_i|^3.
+ \]
+-Then, for every \(M>0\),
+-\[
+-  \E[\Lambda_1(M;P)]\ge n e^{-M/n}.
+-\]
+-Equality holds if and only if
+-\[
+-  P_i=\frac1n\qquad\text{for every }i
+-\]
+-almost surely.
+-
+-Moreover, write
+-\[
+-  P_i=\frac{1+\varepsilon_i}{n},
+-  \qquad \sum_{i=1}^n\varepsilon_i=0\quad\text{a.s.},
+-\]
+-and set \(\alpha=M/n\).  If \(|\varepsilon_i|\le L\) almost surely for all \(i\), then
+-\[
+-  \E[\Lambda_1(M;P)]
+-  =n e^{-\alpha}\left(
+-  1+\frac{\alpha^2}{2}\cdot\frac1n\sum_{i=1}^n\E[\varepsilon_i^2]
+-  +R_{\mathrm{ann}}
+-  \right),
+-\]
+-where
+-\[
+-  |R_{\mathrm{ann}}|
+-  \le
+-  \frac{\alpha^3}{6}e^{\alpha L}
+-  \cdot \frac1n\sum_{i=1}^n\E[|\varepsilon_i|^3].
+-\]
+-\end{theorem}+\end{proposition}

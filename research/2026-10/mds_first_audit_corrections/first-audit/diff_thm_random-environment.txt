@@ -1,0 +1,75 @@
+--- v30
++++ terminal_cloud_staircase
+@@ -1,62 +1,13 @@
+-\begin{theorem}[Random-environment coverage theorem]\label{thm:random-environment}
+-Fix \(t\ge1\).  Conditional on \(\mathcal E\), define
++\begin{proposition}[Conditional environments and a two-stage guarantee]
++\label{thm:random-environment}
++Let \(P=(P_1,\ldots,P_n)\) be a random probability vector. Conditional
++on \(P\), suppose counts are independent Poisson variables of means
++\(MP_i\). Put \(q_M(P)=\Pbb(\mathrm{success}\mid P)\).
++Then the Poisson-binomial identity and concentration bounds above apply
++conditionally, with parameters \(\phi_t(MP_i)\). The unconditional
++success probability is \(\E q_M(P)\). If
+ \[
+-  \theta_i(M,\mathcal E)=\phi_t(MP_i(\mathcal E)).
++ \Pbb(q_M(P)\ge1-\delta)\ge1-\eta,
+ \]
+-For an \([n,k]\) MDS outer code,
+-\[
+-  \Pbb(\mathrm{success}\mid \mathcal E)
+-  =\Pbb\left(\sum_{i=1}^n B_i(M,\mathcal E)\ge k\mid\mathcal E\right),
+-\]
+-where, conditional on \(\mathcal E\), the \(B_i(M,\mathcal E)\) are independent Bernoulli random variables with parameters \(\theta_i(M,\mathcal E)\).  Equivalently,
+-\[
+-  \Pbb(\mathrm{success}\mid \mathcal E)
+-  =\sum_{j=k}^n [u^j]\prod_{i=1}^n
+-  \bigl(1-\theta_i(M,\mathcal E)+\theta_i(M,\mathcal E)u\bigr).
+-\]
+-Consequently,
+-\[
+-  \Pbb(\mathrm{success})
+-  =\E_{\mathcal E}\left[
+-  \sum_{j=k}^n [u^j]\prod_{i=1}^n
+-  \bigl(1-\theta_i(M,\mathcal E)+\theta_i(M,\mathcal E)u\bigr)
+-  \right].
+-\]
+-Let
+-\[
+-  q_M(\mathcal E)=\Pbb(\mathrm{success}\mid\mathcal E).
+-\]
+-If, for \(0<\delta,\eta<1\),
+-\[
+-  \Pbb_{\mathcal E}(q_M(\mathcal E)\ge1-\delta)
+-  \ge1-\eta,
+-\]
+-then
+-\[
+-  \Pbb(\mathrm{success})\ge(1-\delta)(1-\eta),
+-\]
+-so
+-\[
+-  \Pbb(\mathrm{failure})\le \delta+
+-  \eta-\delta\eta\le\delta+
+-  \eta.
+-\]
+-Finally, define
+-\[
+-  \mu(M,\mathcal E)=\sum_i\theta_i(M,\mathcal E),
+-\]
+-\[
+-  v(M,\mathcal E)=\sum_i\theta_i(M,\mathcal E)(1-\theta_i(M,\mathcal E)).
+-\]
+-If, with probability at least \(1-\eta\) over \(\mathcal E\),
+-\[
+-  \mu(M,\mathcal E)-k
+-  \ge
+-  \sqrt{2v(M,\mathcal E)\log(1/\delta)}
+-  +\frac23\log(1/\delta),
+-\]
+-then
+-\[
+-  \Pbb(\mathrm{success})\ge(1-\delta)(1-\eta).
+-\]
+-\end{theorem}+then success probability is at least \((1-\eta)(1-\delta)\).
++\end{proposition}

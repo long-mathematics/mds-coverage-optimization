@@ -1,0 +1,538 @@
+{
+  "rows": [
+    {
+      "paper": "gamma_mds_active_uniform",
+      "label": "thm:gamma-active-uniform",
+      "title": "Gamma active-uniform theorem",
+      "source_line": 82,
+      "source_end_line": 104,
+      "v30_line": 1171,
+      "v30_end_line": 1193,
+      "status": "identical",
+      "printed_number": "2.1",
+      "printed_page": 2
+    },
+    {
+      "paper": "gamma_mds_active_uniform",
+      "label": "thm:full-mds-active-uniform",
+      "title": "Poissonized active-uniform MDS success theorem",
+      "source_line": 106,
+      "source_end_line": 119,
+      "v30_line": 1195,
+      "v30_end_line": 1208,
+      "status": "identical",
+      "printed_number": "2.2",
+      "printed_page": 3
+    },
+    {
+      "paper": "gamma_mds_active_uniform",
+      "label": "lem:gamma-tail-ratio-bound",
+      "title": "Mixed Gamma tail-ratio bound",
+      "source_line": 175,
+      "source_end_line": 181,
+      "v30_line": 1264,
+      "v30_end_line": 1270,
+      "status": "identical",
+      "printed_number": "2.4",
+      "printed_page": 4
+    },
+    {
+      "paper": "gamma_mds_active_uniform",
+      "label": "lem:scaled-tail-auxiliary-monotonicity",
+      "title": "Two slope monotonicities",
+      "source_line": 247,
+      "source_end_line": 256,
+      "v30_line": 1336,
+      "v30_end_line": 1345,
+      "status": "identical",
+      "printed_number": "2.5",
+      "printed_page": 5
+    },
+    {
+      "paper": "gamma_mds_active_uniform",
+      "label": "lem:mds-endpoint-cases",
+      "title": "Endpoint cases",
+      "source_line": 274,
+      "source_end_line": 281,
+      "v30_line": 1363,
+      "v30_end_line": 1370,
+      "status": "identical",
+      "printed_number": "2.6",
+      "printed_page": 5
+    },
+    {
+      "paper": "gamma_mds_active_uniform",
+      "label": "lem:support-shadow-kkt-general",
+      "title": "Support-shadow KKT equations",
+      "source_line": 306,
+      "source_end_line": 318,
+      "v30_line": 1395,
+      "v30_end_line": 1407,
+      "status": "identical",
+      "printed_number": "2.7",
+      "printed_page": 6
+    },
+    {
+      "paper": "gamma_mds_active_uniform",
+      "label": "lem:pair-shadow-reduction",
+      "title": "Pair-shadow reduction",
+      "source_line": 330,
+      "source_end_line": 353,
+      "v30_line": 1419,
+      "v30_end_line": 1442,
+      "status": "identical",
+      "printed_number": "2.8",
+      "printed_page": 6
+    },
+    {
+      "paper": "gamma_mds_active_uniform",
+      "label": "lem:general-marginal-ratio-shape",
+      "title": "Marginal-ratio shape",
+      "source_line": 373,
+      "source_end_line": 385,
+      "v30_line": 1462,
+      "v30_end_line": 1474,
+      "status": "identical",
+      "printed_number": "2.9",
+      "printed_page": 7
+    },
+    {
+      "paper": "gamma_mds_active_uniform",
+      "label": "lem:pair-shadow-monotonicity",
+      "title": "Pair-shadow monotonicity",
+      "source_line": 406,
+      "source_end_line": 417,
+      "v30_line": 1495,
+      "v30_end_line": 1506,
+      "status": "identical",
+      "printed_number": "2.10",
+      "printed_page": 8
+    },
+    {
+      "paper": "gamma_mds_active_uniform",
+      "label": "prop:no-three-active-levels",
+      "title": "No three active levels",
+      "source_line": 432,
+      "source_end_line": 435,
+      "v30_line": 1521,
+      "v30_end_line": 1524,
+      "status": "identical",
+      "printed_number": "2.11",
+      "printed_page": 8
+    },
+    {
+      "paper": "gamma_mds_active_uniform",
+      "label": "prop:two-level-one-small",
+      "title": "Two-level local maxima are one-small",
+      "source_line": 448,
+      "source_end_line": 451,
+      "v30_line": 1537,
+      "v30_end_line": 1540,
+      "status": "identical",
+      "printed_number": "2.12",
+      "printed_page": 8
+    },
+    {
+      "paper": "gamma_mds_active_uniform",
+      "label": "lem:one-small-critical-equation",
+      "title": "One-small critical equation",
+      "source_line": 477,
+      "source_end_line": 494,
+      "v30_line": 1566,
+      "v30_end_line": 1583,
+      "status": "identical",
+      "printed_number": "2.13",
+      "printed_page": 9
+    },
+    {
+      "paper": "gamma_mds_active_uniform",
+      "label": "prop:no-one-small-local-max",
+      "title": "No asymmetric one-small local maximum",
+      "source_line": 516,
+      "source_end_line": 519,
+      "v30_line": 1605,
+      "v30_end_line": 1608,
+      "status": "identical",
+      "printed_number": "2.14",
+      "printed_page": 9
+    },
+    {
+      "paper": "gamma_mds_active_uniform",
+      "label": "thm:facewise-active-uniform-maximum",
+      "title": "Facewise active-uniform maximum",
+      "source_line": 640,
+      "source_end_line": 650,
+      "v30_line": 1729,
+      "v30_end_line": 1739,
+      "status": "identical",
+      "printed_number": "2.15",
+      "printed_page": 11
+    },
+    {
+      "paper": "gamma_mds_active_uniform",
+      "label": "prop:mds-small-depth",
+      "title": "Small-depth expansion and tie-breaking",
+      "source_line": 684,
+      "source_end_line": 706,
+      "v30_line": 1773,
+      "v30_end_line": 1795,
+      "status": "identical",
+      "printed_number": "3.1",
+      "printed_page": 12
+    },
+    {
+      "paper": "gamma_mds_active_uniform",
+      "label": "prop:mds-leading-localization",
+      "title": "Continuous localization of the leading support",
+      "source_line": 741,
+      "source_end_line": 766,
+      "v30_line": 1830,
+      "v30_end_line": 1855,
+      "status": "identical",
+      "printed_number": "3.2",
+      "printed_page": 13
+    },
+    {
+      "paper": "gamma_mds_active_uniform",
+      "label": "prop:mds-large-depth",
+      "title": "Eventual full support",
+      "source_line": 820,
+      "source_end_line": 834,
+      "v30_line": 1909,
+      "v30_end_line": 1923,
+      "status": "identical",
+      "printed_number": "3.4",
+      "printed_page": 14
+    },
+    {
+      "paper": "gamma_mds_active_uniform",
+      "label": "prop:mds-barycenter-stability",
+      "title": "Barycenter stability and its threshold",
+      "source_line": 887,
+      "source_end_line": 919,
+      "v30_line": 1976,
+      "v30_end_line": 2008,
+      "status": "identical",
+      "printed_number": "3.5",
+      "printed_page": 15
+    },
+    {
+      "paper": "gamma_mds_active_uniform",
+      "label": "prop:common-recovery-active-uniform",
+      "title": "A common-response tail-ratio criterion",
+      "source_line": 1047,
+      "source_end_line": 1087,
+      "v30_line": 2757,
+      "v30_end_line": 2797,
+      "status": "identical",
+      "printed_number": "4.1",
+      "printed_page": 17
+    },
+    {
+      "paper": "gamma_mds_active_uniform",
+      "label": "prop:recovery-perturbation",
+      "title": "Perturbation bound",
+      "source_line": 1224,
+      "source_end_line": 1254,
+      "v30_line": 3339,
+      "v30_end_line": 3369,
+      "status": "identical",
+      "printed_number": "5.1",
+      "printed_page": 19
+    },
+    {
+      "paper": "terminal_cloud_staircase",
+      "label": "thm:active-uniform-terminal-cloud",
+      "title": "Active-uniform minimizers for the expected terminal cloud",
+      "source_line": 102,
+      "source_end_line": 118,
+      "v30_line": 771,
+      "v30_end_line": 787,
+      "status": "identical",
+      "printed_number": "2.1",
+      "printed_page": 2
+    },
+    {
+      "paper": "terminal_cloud_staircase",
+      "label": "thm:terminal-cloud-staircase",
+      "title": "Exact support staircase for the expected terminal cloud",
+      "source_line": 120,
+      "source_end_line": 170,
+      "v30_line": 853,
+      "v30_end_line": 903,
+      "status": "identical",
+      "printed_number": "2.2",
+      "printed_page": 2
+    },
+    {
+      "paper": "terminal_cloud_staircase",
+      "label": "thm:abstract-two-point-collapse",
+      "title": "Abstract two-point collapse principle",
+      "source_line": 178,
+      "source_end_line": 200,
+      "v30_line": 1116,
+      "v30_end_line": 1138,
+      "status": "identical",
+      "printed_number": "3.1",
+      "printed_page": 3
+    },
+    {
+      "paper": "terminal_cloud_staircase",
+      "label": "lem:two-point-radial-collapse",
+      "title": "Two-point radial collapse",
+      "source_line": 206,
+      "source_end_line": 223,
+      "v30_line": 707,
+      "v30_end_line": 724,
+      "status": "identical",
+      "printed_number": "3.2",
+      "printed_page": 4
+    },
+    {
+      "paper": "terminal_cloud_staircase",
+      "label": "cor:cloud-full-support",
+      "title": "Full-support threshold for the expected terminal cloud",
+      "source_line": 407,
+      "source_end_line": 413,
+      "v30_line": 1031,
+      "v30_end_line": 1037,
+      "status": "same statement; stable label added",
+      "printed_number": "4.1",
+      "printed_page": 7
+    },
+    {
+      "paper": "terminal_cloud_staircase",
+      "label": "cor:cloud-localization",
+      "title": "Localization of the optimal support",
+      "source_line": 415,
+      "source_end_line": 429,
+      "v30_line": 1039,
+      "v30_end_line": 1053,
+      "status": "same statement; stable label added",
+      "printed_number": "4.2",
+      "printed_page": 7
+    },
+    {
+      "paper": "terminal_cloud_staircase",
+      "label": "thm:poissonized-identity",
+      "title": "Independent recovery and the Poisson-binomial tail",
+      "source_line": 488,
+      "source_end_line": 506,
+      "v30_line": 186,
+      "v30_end_line": 221,
+      "status": "changed",
+      "printed_number": "5.1",
+      "printed_page": 8
+    },
+    {
+      "paper": "terminal_cloud_staircase",
+      "label": "thm:dp",
+      "title": "Exact dynamic program",
+      "source_line": 515,
+      "source_end_line": 526,
+      "v30_line": 392,
+      "v30_end_line": 417,
+      "status": "changed",
+      "printed_number": "5.2",
+      "printed_page": 9
+    },
+    {
+      "paper": "terminal_cloud_staircase",
+      "label": "thm:terminal-cloud",
+      "title": "Terminal cloud and concentration",
+      "source_line": 536,
+      "source_end_line": 567,
+      "v30_line": 515,
+      "v30_end_line": 565,
+      "status": "changed",
+      "printed_number": "5.3",
+      "printed_page": 9
+    },
+    {
+      "paper": "terminal_cloud_staircase",
+      "label": "thm:depoissonization",
+      "title": "De-Poissonization sandwich",
+      "source_line": 597,
+      "source_end_line": 605,
+      "v30_line": 262,
+      "v30_end_line": 283,
+      "status": "changed",
+      "printed_number": "6.1",
+      "printed_page": 10
+    },
+    {
+      "paper": "terminal_cloud_staircase",
+      "label": "cor:monotone-transfer",
+      "title": "Monotone recovery rules",
+      "source_line": 625,
+      "source_end_line": 631,
+      "v30_line": null,
+      "v30_end_line": null,
+      "status": "new/relabeled",
+      "printed_number": "6.2",
+      "printed_page": 10
+    },
+    {
+      "paper": "terminal_cloud_staircase",
+      "label": "thm:uniform-penalty",
+      "title": "Uniform benchmark and perturbative bias penalty",
+      "source_line": 655,
+      "source_end_line": 688,
+      "v30_line": 588,
+      "v30_end_line": 621,
+      "status": "identical",
+      "printed_number": "7.1",
+      "printed_page": 11
+    },
+    {
+      "paper": "terminal_cloud_staircase",
+      "label": "thm:random-environment",
+      "title": "Conditional environments and a two-stage guarantee",
+      "source_line": 725,
+      "source_end_line": 737,
+      "v30_line": 2998,
+      "v30_end_line": 3059,
+      "status": "changed",
+      "printed_number": "7.2",
+      "printed_page": 12
+    },
+    {
+      "paper": "terminal_cloud_staircase",
+      "label": "thm:annealed-jensen",
+      "title": "Annealed one-read bias penalty",
+      "source_line": 745,
+      "source_end_line": 762,
+      "v30_line": 3112,
+      "v30_end_line": 3156,
+      "status": "changed",
+      "printed_number": "7.3",
+      "printed_page": 12
+    },
+    {
+      "paper": "terminal_cloud_staircase",
+      "label": "thm:plugin",
+      "title": "Conservative calibration guarantee",
+      "source_line": 770,
+      "source_end_line": 787,
+      "v30_line": 3194,
+      "v30_end_line": 3265,
+      "status": "changed",
+      "printed_number": "7.4",
+      "printed_page": 12
+    }
+  ],
+  "v30_statements_absent_by_label": [
+    {
+      "kind": "corollary",
+      "title": "Fixed-read hard-threshold coverage sandwich",
+      "line": 345,
+      "end_line": 376,
+      "label": "cor:fixed-read-sandwich"
+    },
+    {
+      "kind": "theorem",
+      "title": "Concentration read-depth bound",
+      "line": 452,
+      "end_line": 483,
+      "label": "thm:concentration"
+    },
+    {
+      "kind": "proposition",
+      "title": "Why the one-read threshold is special",
+      "line": 659,
+      "end_line": 670,
+      "label": "prop:tge2-not-uniform"
+    },
+    {
+      "kind": "corollary",
+      "title": "One-dimensional active-support optimization",
+      "line": 845,
+      "end_line": 851,
+      "label": "cor:q-optimization"
+    },
+    {
+      "kind": "corollary",
+      "title": "Full-support threshold for the expected terminal cloud",
+      "line": 1031,
+      "end_line": 1037,
+      "label": "UNLABELLED: Full-support threshold for the expected terminal cloud"
+    },
+    {
+      "kind": "corollary",
+      "title": "Localization of the optimal support",
+      "line": 1039,
+      "end_line": 1053,
+      "label": "UNLABELLED: Localization of the optimal support"
+    },
+    {
+      "kind": "theorem",
+      "title": "Radial order of completed rate mass",
+      "line": 2161,
+      "end_line": 2191,
+      "label": "thm:completed-rate-mass"
+    },
+    {
+      "kind": "corollary",
+      "title": "A zero-rate endpoint",
+      "line": 2294,
+      "end_line": 2310,
+      "label": "cor:completed-mass-boundary"
+    },
+    {
+      "kind": "theorem",
+      "title": "Recovery-family extension beyond MDS codes",
+      "line": 2447,
+      "end_line": 2538,
+      "label": "thm:recovery-family"
+    },
+    {
+      "kind": "theorem",
+      "title": "General recovery curves and arbitrary recovery families",
+      "line": 2635,
+      "end_line": 2694,
+      "label": "thm:general-recovery-curves"
+    },
+    {
+      "kind": "theorem",
+      "title": "Nonuniform posterior identity for motif-subset channels",
+      "line": 3403,
+      "end_line": 3463,
+      "label": "thm:posterior-identity"
+    },
+    {
+      "kind": "theorem",
+      "title": "Radial orbit reduction for equivariant channels",
+      "line": 3531,
+      "end_line": 3563,
+      "label": "thm:orbit-reduction"
+    },
+    {
+      "kind": "corollary",
+      "title": "Class-structured nonuniform motif channels",
+      "line": 3625,
+      "end_line": 3652,
+      "label": "cor:class-structured"
+    },
+    {
+      "kind": "lemma",
+      "title": "Finite-channel KKT certificate",
+      "line": 3667,
+      "end_line": 3674,
+      "label": "lem:finite-channel-kkt"
+    },
+    {
+      "kind": "theorem",
+      "title": "Orbit-level KKT certificate and tied Blahut--Arimoto equations",
+      "line": 3739,
+      "end_line": 3786,
+      "label": "thm:orbit-kkt"
+    },
+    {
+      "kind": "theorem",
+      "title": "Nonuniform likelihood initialization for motif-subset sum-product decoding",
+      "line": 3845,
+      "end_line": 3915,
+      "label": "thm:qspa-init"
+    }
+  ]
+}
