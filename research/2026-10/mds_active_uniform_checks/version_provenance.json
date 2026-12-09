@@ -1,0 +1,43 @@
+{
+  "audit_date_utc": "2026-10-11",
+  "reference_attachment": "nonuniform_coverage_theorem_notes_v29.tex",
+  "versions": [
+    {
+      "version": 27,
+      "filename": "nonuniform_coverage_theorem_notes_v27.tex",
+      "bytes": 122730,
+      "sha256": "822f1edea4bf8c6157c4e38887edf2db9d6523a455ddc204e526d1a69ac13ba1",
+      "attachment_matches_historical_source": true
+    },
+    {
+      "version": 28,
+      "filename": "nonuniform_coverage_theorem_notes_v28.tex",
+      "bytes": 130253,
+      "sha256": "5b5b4a0be9bdb297d6e372e3bfbee79a2ac338280f37530adf2f010b5f3c4646"
+    },
+    {
+      "version": 29,
+      "filename": "nonuniform_coverage_theorem_notes_v29.tex",
+      "bytes": 130339,
+      "sha256": "53cd9bb78e25f19359d11009dd7a4ab3563e6bfac8354ea4753da5ebc5f7f1a3",
+      "attachment_matches_historical_source": true
+    }
+  ],
+  "latest_located_numbered_version": 29,
+  "located_v29_creation_time_utc": "2026-06-29 18:19",
+  "search_scope": "Exact-name version search, all 71 returned entries inspected; no later numbered source located. Does not certify absence of private or renamed copies.",
+  "mds_section_change_summary": "Two explanatory remarks added; no mathematical proof changes.",
+  "original_manuscript_modified": false,
+  "deliverables": [
+    {
+      "filename": "mds_active_uniform_audit_gamma_extension.pdf",
+      "bytes": 352164,
+      "sha256": "da8ba2387f9424c5133f3150a36be083aa594e875ad9b502dd94a2a4f91db455"
+    },
+    {
+      "filename": "mds_active_uniform_audit_gamma_extension.tex",
+      "bytes": 43133,
+      "sha256": "7915cdc416aa2ec44fe98512f4d115e6c4f126d838de04eb44b035859d5c7e53"
+    }
+  ]
+}

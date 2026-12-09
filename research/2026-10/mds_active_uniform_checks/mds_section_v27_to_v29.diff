@@ -1,0 +1,22 @@
+--- v27_MDS_section
++++ v29_MDS_section
+@@ -2,6 +2,10 @@
+ \label{sec:mds-success-modules}
+ 
+ The active-uniform theorem for the expected terminal cloud is a separable optimization result.  The actual MDS success probability is not separable.  In this section we prove the corresponding active-uniform theorem for the full MDS tail objective.
++
++\begin{remark}[Crossing and structured perturbations]
++The proof below can be viewed as a nonseparable analogue of a crossing-plus-structured-perturbation principle.  In separable simplex objectives, KKT crossing equations control the possible active levels, and balanced pair perturbations rule out repeated values in unstable curvature branches.  For the MDS tail, the support-shadow KKT equations and pair-shadow reductions play the same role: crossings restrict the possible active patterns, while structured second-variation and root-curve arguments exclude the remaining asymmetric local maxima.
++\end{remark}
+ 
+ For a fixed active support, write
+ \[
+@@ -1218,7 +1222,7 @@
+ \[
+   \Pbb\left(\Bin(q,\phi_t(M/q))\ge k\right).
+ \]
+-These support sizes need not agree.  The full success theorem justifies reducing the MDS read-allocation problem to the one-dimensional discrete search over $q=k,\ldots,n$.
++These support sizes need not agree.  The expected-cloud support size has the exact staircase in Theorem \ref{thm:terminal-cloud-staircase}.  The MDS support size is selected instead by a binomial-tail objective; a comparable no-reentrance or adjacent-transition theorem for that objective is a separate support-phase problem.
+ \end{remark}
+ 
+ 

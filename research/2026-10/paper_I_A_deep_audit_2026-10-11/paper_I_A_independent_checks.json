@@ -1,0 +1,60 @@
+{
+  "allocation_random_stress": {
+    "allocations_each": 2000,
+    "failures": 0,
+    "largest_excess_over_claimed_max": 4.440892098500626e-16,
+    "parameter_cases": 640
+  },
+  "commit": "471e88fbf383095f79b5884717b20c676a3fd18b",
+  "marginal_peak_stress": {
+    "alpha_values_each": 9,
+    "failures": 0,
+    "m_values": 9,
+    "maximum_absolute_root_error_at_alpha_zero": "1.131959884853339045938639911360973972585e-72"
+  },
+  "mixed_tail_ratio_stress": {
+    "failures": 0,
+    "maximum_at_m_z": [
+      "8707.071999204175845335405942523102769773",
+      "0.0000003345175925468661127501197801077707510522"
+    ],
+    "maximum_eta_zeta_over_m": "0.9999999999999911772303274002478578775438",
+    "minimum_at_m_z": [
+      "0.0001646407375637122008699366089737773069439",
+      "1.38364390619033754958302263683993320292"
+    ],
+    "minimum_eta_zeta_over_m": "0.6321467569820995542689938663429570421431",
+    "samples": 3000
+  },
+  "one_small_stationary_stress": {
+    "failures": 0,
+    "largest_Kx": -0.0020249490158711645,
+    "roots_checked": 2739,
+    "smallest_Ky": 4.905244788365993e-06
+  },
+  "scope": "Independent finite diagnostics for Paper I-A; not proof of continuum statements.",
+  "shadow_log_concavity_stress": {
+    "checks": 55000,
+    "failures": 0,
+    "minimum_numerator": 0.0
+  },
+  "shape_boundary_stress": {
+    "failures_below_one": 0,
+    "failures_tau_one": 0,
+    "minimum_finite_gain": 9.391210031850505e-11,
+    "minimum_positive_directional_derivative": 0.006199077688508019,
+    "tau_below_one_cases": 825,
+    "tau_equal_one_directional_cases": 84
+  },
+  "symbolic_all_passed": true,
+  "symbolic_checks": {
+    "L2_log_derivative": true,
+    "critical_second_derivative": true,
+    "marginal_N_cancellation": true,
+    "riccati_to_Delta": true,
+    "riccati_to_W": true,
+    "shadow_derivative": true,
+    "stationary_ratio_identity": true,
+    "tau1_activation_ratio": true
+  }
+}

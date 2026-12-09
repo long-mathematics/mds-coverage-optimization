@@ -1,0 +1,27 @@
+{
+  "all_checks_passed": true,
+  "annealed_jensen_checks": 2000,
+  "bernstein_tail_checks": 12000,
+  "bias_remainder_checks": 6000,
+  "calibration_domination_checks": 5000,
+  "depoissonization_checks": 2000,
+  "dynamic_program_checks": 1500,
+  "failures": [],
+  "localization_checks": 760,
+  "phase_checks": 760,
+  "rho_values_selected": {
+    "10": 13.093042498286277,
+    "2": 1.7932821329007618,
+    "20": 25.71135994365001,
+    "3": 3.3836342828531945,
+    "5": 6.322505551033348
+  },
+  "smallest_bernstein_slack": 6.94948953327499e-10,
+  "smallest_bias_slack": -3.003155801132856e-16,
+  "smallest_depoissonization_slack": 0.0006164973039808924,
+  "staircase_crossings": 760,
+  "symbolic_identities": 16,
+  "two_point_grid_cases": 139720,
+  "two_point_minimum_grid_gap": -2.220446049250313e-16,
+  "two_stage_environment_checks": 2460
+}

@@ -107,3 +107,5 @@ make check
 Use feature branches, focused pull requests, review of mathematical statement changes, passing **Build and audit manuscripts** checks, and squash merges. Do not substitute computational tests for proof or silently promote archival material. Instructions for future contributors are in [AGENTS.md](AGENTS.md).
 
 Manuscripts and exposition: **CC BY 4.0**. Code and build tooling: **MIT**. See [LICENSE](LICENSE) and [citation metadata](CITATION.cff).
+
+[October 2026 research sources and verification code](research/2026-10/README.md).

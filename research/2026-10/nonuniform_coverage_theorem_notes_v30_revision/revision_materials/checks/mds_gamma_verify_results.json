@@ -1,0 +1,99 @@
+{
+  "all_checks_passed": true,
+  "allocation_samples": {
+    "M_grid": [
+      0.25,
+      2.0,
+      12.0
+    ],
+    "cases": 96,
+    "failures": [],
+    "k_grid": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "largest_sample_excess_over_candidate_maximum": 4.440892098500626e-16,
+    "n": 5,
+    "sampled_allocations": 10560,
+    "scope": "Finite sampled comparisons only; not global numerical optimization.",
+    "seed": 20261011,
+    "shapes": [
+      0.2,
+      0.5,
+      0.8,
+      1.0,
+      1.2,
+      1.5,
+      2.3,
+      4.7
+    ],
+    "tolerance": 2e-12
+  },
+  "frozen_pair_counterexample": {
+    "J_3_minus_J_center": "0.00000997665785157641184196879791553",
+    "J_3_minus_J_endpoint": "0.0000122352959700747763370490195768",
+    "alpha": "9999/10000",
+    "exact_rational_certificate": {
+      "E_enclosure": "sum(j=0..61,(-1/2)^j/j!) < exp(-1/2) < sum(j=0..60,(-1/2)^j/j!)",
+      "J_3_minus_J_center_strict_lower_bound": "9/1000000",
+      "J_3_minus_J_endpoint_strict_lower_bound": "12/1000000",
+      "arithmetic": "fractions.Fraction; termwise polynomial interval bounds",
+      "verified": true
+    },
+    "expected_counterexample_verified": true,
+    "feasible_shadow_theta": "10000/10001",
+    "pair_sum": 13,
+    "scope": "Disproves frozen-pair endpoint/midpoint collapse, not the active-uniform theorem.",
+    "shadow_identity_residual": "0.0",
+    "threshold": 2
+  },
+  "original_integer_coefficients": {
+    "cases": 3200,
+    "expected_zero_locus": "n=m+1",
+    "failures": [],
+    "m_max": 40,
+    "n_max": 80,
+    "zeros": 40
+  },
+  "real_gamma_grid": {
+    "cases": 56,
+    "failures": [],
+    "largest_identity_relative_residual": "1.9228575e-69",
+    "m_grid": [
+      "0.001",
+      "0.1",
+      "0.5",
+      "1",
+      "2.3",
+      "10",
+      "30"
+    ],
+    "maximum_product_over_m": "0.999979154232403586",
+    "minimum_product_over_m": "0.638603338781648523",
+    "precision_decimal_digits": 70,
+    "z_grid": [
+      "0.01",
+      "0.1",
+      "0.5",
+      "1",
+      "3",
+      "10",
+      "30",
+      "100"
+    ]
+  },
+  "scope": "Consistency checks; analytical proofs are primary.",
+  "symbolic": {
+    "all_exact_zero": true,
+    "identities": 5,
+    "residuals": {
+      "L2_log_derivative": "0",
+      "critical_second_derivative": "0",
+      "difference_riccati": "0",
+      "product_riccati": "0",
+      "three_fifths_square_completion": "0"
+    }
+  }
+}

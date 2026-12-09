@@ -1,0 +1,672 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Pbb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Bin}{Bin}
+\DeclareMathOperator{\argmax}{arg\,max}
+\title{Global Crossings and Support Phases\\in Gamma MDS Recovery}
+\author{Christopher D. Long}
+\date{October 11, 2026}
+\hypersetup{pdftitle={Global Crossings and Support Phases in Gamma MDS Recovery},pdfauthor={Christopher D. Long}}
+\begin{document}
+\maketitle
+\begin{center}
+\small Proof supplement for Paper I, \emph{Active-Uniform Laws for Gamma
+Completion and MDS Recovery}
+\end{center}
+\begin{abstract}
+For a common Gamma shape greater than one, we completely classify the
+global comparisons between the active-uniform MDS support curves.
+Any two distinct supports either are strictly ordered at every positive
+budget or have a unique transverse crossing, always in favor of the
+larger support as the budget increases. A continuous interpolation is
+strictly log-concave as a function of the logarithm of support size.
+Consequently the optimal supports form a consecutive staircase from
+the small-budget winner through full support. No support re-entry or
+skipped transition is possible, and only two adjacent supports tie at
+a phase boundary. The proof uses geometric concavity of the Gamma
+cumulative hazard, an elementary comparison of exponential order
+statistics, and the Pr\'ekopa--Leindler inequality.
+\end{abstract}
+
+\section{Statements and relation to Paper I}
+\label{sec:statements}
+Fix integers \(n\ge k\ge2\) and a real \(\tau>1\). Write
+\[
+ g_\tau(x)=\frac{x^{\tau-1}e^{-x}}{\Gamma(\tau)},\qquad
+ F_\tau(x)=\int_0^x g_\tau(t)\,dt,\qquad
+ V_q(M)=\Pbb\{\Bin(q,F_\tau(M/q))\ge k\}.
+\]
+Here \(M>0\) is the total budget and \(k\le q\le n\) is the
+number of positive allocations. Paper I \cite{LongI} proves that
+every maximizing allocation is uniform on its positive support.
+The remaining problem is therefore exactly the comparison of the
+\(V_q\). Our support-curve results are proved independently of that
+active-uniform theorem.
+
+Define
+\begin{equation}\label{eq:cq-q0}
+ c(q)=\frac{\binom qk}{q^{\tau k}},
+ \qquad q_0=\max\argmax_{k\le q\le n}c(q).
+\end{equation}
+
+\begin{theorem}[Complete pairwise crossing classification]
+\label{thm:pairwise}
+For integers \(k\le q<r\le n\), exactly one of the following holds.
+\begin{enumerate}[label=(\roman*)]
+\item If \(c(r)\ge c(q)\), then \(V_r(M)>V_q(M)\) for every
+\(M>0\). This includes equality of the leading coefficients.
+\item If \(c(r)<c(q)\), there is a unique \(\beta_{q,r}>0\)
+at which \(V_q=V_r\), and
+\[
+ \begin{cases}
+ V_q(M)>V_r(M),&0<M<\beta_{q,r},\\
+ V_q(M)<V_r(M),&M>\beta_{q,r}.
+ \end{cases}
+\]
+Moreover \(V_r'(\beta_{q,r})>V_q'(\beta_{q,r})>0\).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Strict concavity in logarithmic support]
+\label{thm:log-support}
+There is a positive continuous interpolation \(\widetilde V(q,M)\)
+to real \(q\ge k\), agreeing with \(V_q(M)\) at integers, such that
+\[
+ s\longmapsto\log\widetilde V(e^s,M),\qquad s\ge\log k,
+\]
+is strictly concave for every \(M>0\). In particular, if
+\(k\le q<r<t\le n\) are integers, then
+\begin{equation}\label{eq:strict-geometric-interpolation}
+ V_r(M)>V_q(M)^{1-\theta}V_t(M)^\theta,\qquad
+ \theta=\frac{\log r-\log q}{\log t-\log q}.
+\end{equation}
+At any budget, at most two support sizes maximize, and if two do,
+they are adjacent.
+\end{theorem}
+
+\begin{theorem}[Complete support staircase]
+\label{thm:staircase}
+For every \(q_0\le q<n\), the adjacent pair \(q,q+1\) has a unique
+crossing \(\beta_q=\beta_{q,q+1}\). If \(q_0<n\), they satisfy
+\[
+ 0<\beta_{q_0}<\beta_{q_0+1}<\cdots<\beta_{n-1}<\infty.
+\]
+Set \(\beta_{q_0-1}=0\) and \(\beta_n=\infty\). Then
+\[
+ \argmax_{k\le r\le n}V_r(M)=
+ \begin{cases}
+ \{q\},&\beta_{q-1}<M<\beta_q,\quad q_0\le q\le n,\\
+ \{q,q+1\},&M=\beta_q,\quad q_0\le q<n.
+ \end{cases}
+\]
+If \(q_0=n\), the crossing list is empty and full support is uniquely
+optimal for every \(M>0\).
+\end{theorem}
+
+\begin{corollary}[Allocation phases]
+\label{cor:allocation}
+All optimal allocations are the permutations of
+\[
+ (\underbrace{M/q,\ldots,M/q}_{q\text{ entries}},0,\ldots,0)
+\]
+with \(q\) in the maximizing-support set of
+Theorem~\ref{thm:staircase}. No support re-entry is possible.
+Every support \(q_0,q_0+1,\ldots,n\) is uniquely optimal on a
+nonempty open interval, and every transition is adjacent.
+\end{corollary}
+\begin{proof}
+Combine Theorem~\ref{thm:staircase} with the complete equality
+classification in Paper I's active-uniform theorem.
+\end{proof}
+
+\paragraph{The initial support need not be \(k\).}
+Supports below \(q_0\) never become optimal. For example,
+\(k=10,\tau=2,n\ge12\) give \(q_0=12\). Absence of skipped
+transitions means that, after this initial support, the optimizing
+support visits every integer through \(n\).
+
+\section{Geometric concavity of the cumulative hazard}
+\label{sec:hazard}
+Write \(S=1-F_\tau\), \(m=\tau-1>0\), and define
+\[
+ P(x)=\frac{S(x)}{g_\tau(x)},\qquad h(x)=\frac1{P(x)},\qquad
+ A(x)=-\log S(x)=\int_0^x h(t)\,dt.
+\]
+The cumulative hazard \(A\) increases strictly from zero to infinity.
+
+\begin{lemma}[Decreasing hazard elasticity]
+\label{lem:eta}
+The function
+\[
+ \eta(x)=\frac{xh'(x)}{h(x)}=-\frac{xP'(x)}{P(x)}
+\]
+is positive and strictly decreasing on \((0,\infty)\).
+\end{lemma}
+\begin{proof}
+A shift in the upper Gamma integral gives
+\[
+ P(x)=\int_0^\infty e^{-u}(1+u/x)^m\,du.
+\]
+Let \(\nu_x\) have density proportional to this integrand, and
+put \(W_x(u)=u/(x+u)\). Then \(\eta=m\E_{\nu_x}W_x>0\).
+With respect to \(\log x\), the derivative of \(W_x\) is
+\(-W_x(1-W_x)\), and the logarithmic derivative of the
+unnormalized density is \(-mW_x\). Consequently
+\begin{equation}\label{eq:eta-derivative}
+ x\eta'(x)
+ =-m\E_{\nu_x}[W_x(1-W_x)]-m^2\Var_{\nu_x}(W_x)<0.
+\end{equation}
+Differentiation is valid locally on \(x>0\) by exponential
+domination of the integrands and their derivatives.
+\end{proof}
+
+\begin{lemma}[Cumulative-hazard geometry]
+\label{lem:hazard-geometry}
+The function \(t\mapsto\log A(e^t)\) is strictly concave.
+Its inverse \(t\mapsto\log A^{-1}(e^t)\) is strictly convex.
+If \(T=A^{-1}\), then \(e_T(y)=yT'(y)/T(y)\) is positive and
+strictly increasing.
+\end{lemma}
+\begin{proof}
+For \(x>0\),
+\begin{equation}\label{eq:hazard-integrated-elasticity}
+ \frac{A(x)}{xh(x)}
+ =\int_0^1\frac{h(xv)}{h(x)}\,dv.
+\end{equation}
+For each \(0<v<1\), Lemma~\ref{lem:eta} gives
+\[
+ \frac{d}{d\log x}\log\frac{h(xv)}{h(x)}
+ =\eta(xv)-\eta(x)>0.
+\]
+Hence the integral is strictly increasing. Its reciprocal
+\[
+ \alpha(x)=\frac{xh(x)}{A(x)}
+ =\frac{d}{d\log x}\log A(x)
+\]
+is positive and strictly decreasing, proving the strict concavity.
+The increasing inverse is strictly convex. More explicitly,
+\[
+ e_T(y)=\frac1{\alpha(T(y))}
+\]
+is positive and strictly increasing.
+\end{proof}
+
+\section{An elementary exponential comparison and its transfer}
+\label{sec:quantile}
+
+\begin{lemma}[Density-ratio crossing lemma]
+\label{lem:density-crossing}
+Let \(f,g\) be positive continuous probability densities on
+\((0,\infty)\). If \(\log(g/f)\) is strictly concave, then
+\[
+ D(x)=\int_0^x(g(t)-f(t))\,dt
+\]
+has at most one zero in \((0,\infty)\). At such a zero,
+\(D'(x)>0\), and the sign changes from negative to positive.
+\end{lemma}
+\begin{proof}
+The set \(I=\{x:g(x)>f(x)\}\) is a nonempty interval, and it
+cannot be the whole half-line because the densities have equal
+integral. Strict concavity excludes an interval on which \(g/f=1\).
+To the left of \(I\), when nonempty, \(D<0\). To the right of
+\(I\), when nonempty, total mass zero gives
+\[
+ D(x)=-\int_x^\infty(g(t)-f(t))\,dt>0.
+\]
+On \(I\), \(D'=g-f>0\). Thus every zero lies in \(I\), is
+unique, and has positive derivative. This also covers intervals
+\(I\) with zero or infinity as an endpoint.
+\end{proof}
+
+\begin{lemma}[Exponential quantile-ratio monotonicity]
+\label{lem:exponential-star}
+Let \(2\le k\le q<r\). Let \(X_q,X_r\) be the \(k\)-th order
+statistics from \(q,r\) independent unit exponentials, with
+quantiles \(Q_q,Q_r\). For \(0<u<1\),
+\[
+ Q_q(u)>Q_r(u),\qquad
+ \frac{d}{du}\log\frac{Q_q(u)}{Q_r(u)}>0.
+\]
+\end{lemma}
+\begin{proof}
+Adding \(r-q\) independent observations strictly increases the
+probability of at least \(k\) completions at every positive
+deadline. This gives the first inequality.
+
+The density for sample size \(q\) is
+\[
+ f_q(x)=k\binom qk(1-e^{-x})^{k-1}e^{-(q-k+1)x}.
+\]
+For \(0<c<1\), set \(R_c(x)=c f_r(cx)/f_q(x)\). Directly,
+\[
+ (\log R_c)'(x)
+ =(k-1)\left(\frac{c}{e^{cx}-1}-\frac1{e^x-1}\right)
+ +(q-k+1)-c(r-k+1).
+\]
+Therefore
+\[
+ (\log R_c)''(x)
+ =\frac{k-1}{x^2}[\Phi(x)-\Phi(cx)]<0,
+ \qquad
+ \Phi(x)=\frac{x^2e^x}{(e^x-1)^2}
+        =\left(\frac{x}{2\sinh(x/2)}\right)^2.
+\]
+The function \(\Phi\) is strictly decreasing: for \(z>0\),
+\(\sinh z-z\cosh z<0\), since this expression starts at zero
+and has derivative \(-z\sinh z<0\).
+
+Fix \(u\), put \(a=Q_q(u)\), \(b=Q_r(u)\), and \(c=b/a\in(0,1)\).
+At \(x=a\), the distribution functions corresponding to
+\(c f_r(cx)\) and \(f_q(x)\) agree. Lemma~\ref{lem:density-crossing}
+gives
+\[
+ c f_r(b)>f_q(a),\qquad b f_r(b)>a f_q(a).
+\]
+The inverse-function derivative now yields
+\[
+ \frac{d}{du}\log\frac{a}{b}
+ =\frac1{a f_q(a)}-\frac1{b f_r(b)}>0.
+\]
+\end{proof}
+
+\begin{lemma}[Transfer through a geometrically convex function]
+\label{lem:quantile-transfer}
+Suppose \(a(u)>b(u)>0\) have positive derivatives and
+\((\log a-\log b)'>0\). Let \(T\) be increasing and
+differentiable, with positive nondecreasing logarithmic
+elasticity \(e_T\). Then
+\[
+ \frac{d}{du}\log\frac{T(a(u))}{T(b(u))}>0.
+\]
+\end{lemma}
+\begin{proof}
+Write \(A_1=(\log a)'\), \(B_1=(\log b)'\).
+Since \(A_1>B_1>0\),
+\[
+ \begin{split}
+ \frac{d}{du}\log\frac{T(a)}{T(b)}
+ &=e_T(a)A_1-e_T(b)B_1\\
+ &=e_T(a)(A_1-B_1)+(e_T(a)-e_T(b))B_1>0.
+ \end{split}
+\]
+\end{proof}
+
+Let \(Y_{(k:q)}\) be the \(k\)-th order statistic of unit-rate
+Gamma variables of shape \(\tau\). Since \(A(Y)\) is unit
+exponential and \(A\) is increasing,
+\[
+ Y_{(k:q)}\stackrel d=T(X_q),\qquad T=A^{-1}.
+\]
+Write \(Z_q=qY_{(k:q)}\); its distribution function is \(V_q\).
+Let \(K_q(u)\) be the quantile of \(Z_q\).
+
+\begin{proposition}[Strict scaled Gamma quantile order]
+\label{prop:gamma-quantiles}
+For \(k\le q<r\),
+\begin{equation}\label{eq:gamma-quantile-monotonicity}
+ \frac{d}{du}\log\frac{K_q(u)}{K_r(u)}>0
+ \qquad(0<u<1).
+\end{equation}
+\end{proposition}
+\begin{proof}
+One has \(K_q(u)=qT(Q_q(u))\). Apply
+Lemmas~\ref{lem:hazard-geometry}, \ref{lem:exponential-star},
+and \ref{lem:quantile-transfer}. The factor \(q/r\) does not
+affect the logarithmic derivative.
+\end{proof}
+
+\section{Proof of the complete crossing classification}
+\label{sec:crossing-proof}
+At zero, the Gamma and binomial expansions give
+\[
+ F_\tau(x)\sim\frac{x^\tau}{\Gamma(\tau+1)},\qquad
+ V_q(M)\sim\frac{c(q)}{\Gamma(\tau+1)^k}M^{\tau k}.
+\]
+Inverting,
+\begin{equation}\label{eq:quantile-zero}
+ \lim_{u\downarrow0}\frac{K_q(u)}{K_r(u)}
+ =\left(\frac{c(r)}{c(q)}\right)^{1/(\tau k)}.
+\end{equation}
+At infinity, put \(\ell_q=q-k+1\). The upper Gamma tail and
+the probability of \(\ell_q\) failures give
+\[
+ 1-V_q(M)\sim
+ \binom q{k-1}
+ \frac{(M/q)^{(\tau-1)\ell_q}}{\Gamma(\tau)^{\ell_q}}
+ e^{-\ell_q M/q}.
+\]
+Thus
+\[
+ -\log(1-V_q(M))=\frac{\ell_q}{q}M+O(\log M),
+ \qquad
+ K_q(u)\sim\frac{q}{q-k+1}\log\frac1{1-u},
+\]
+and
+\begin{equation}\label{eq:quantile-one}
+ \lim_{u\uparrow1}\frac{K_q(u)}{K_r(u)}
+ =\frac{q(r-k+1)}{r(q-k+1)}>1.
+\end{equation}
+The last inequality follows from \((r-q)(k-1)>0\).
+All parameters in these asymptotics are fixed.
+
+\begin{proof}[Proof of Theorem~\ref{thm:pairwise}]
+If \(c(r)\ge c(q)\), the limit in \eqref{eq:quantile-zero}
+is at least one. Strict increase of the ratio implies
+\(K_q(u)>K_r(u)\) for all \(0<u<1\), including when the
+limit equals one. Equivalently, \(V_r(M)>V_q(M)\) for all
+\(M>0\).
+
+If \(c(r)<c(q)\), the limits in
+\eqref{eq:quantile-zero}--\eqref{eq:quantile-one} lie on
+opposite sides of one. The continuous strictly increasing
+ratio equals one at exactly one \(u_*\). Set
+\(\beta_{q,r}=K_q(u_*)=K_r(u_*)\).
+Below \(u_*\) one has \(K_q<K_r\), and above it \(K_q>K_r\).
+For a budget \(M\), put \(u=V_q(M)\), so \(K_q(u)=M\).
+These quantile inequalities give the asserted signs of
+\(V_r(M)-V_q(M)\).
+
+At the equality budget,
+\[
+ 0<
+ \left.\frac{d}{du}\log\frac{K_q(u)}{K_r(u)}\right|_{u=u_*}
+ =\frac1{\beta_{q,r}V_q'(\beta_{q,r})}
+  -\frac1{\beta_{q,r}V_r'(\beta_{q,r})}.
+\]
+The densities are positive, so
+\(V_r'(\beta_{q,r})>V_q'(\beta_{q,r})>0\).
+\end{proof}
+
+\section{Proof of strict concavity in logarithmic support}
+\label{sec:concavity-proof}
+Let \(E_0,\ldots,E_{k-1}\) be independent unit exponentials.
+The exponential-spacing representation gives
+\[
+ X_q\stackrel d=\sum_{j=0}^{k-1}\frac{E_j}{q-j}
+ \qquad(q\ge k,\ q\text{ integer}).
+\]
+Indeed, the successive waiting times until the \(k\)-th
+exponential clock rings are independent, with rates
+\(q,q-1,\ldots,q-k+1\), by memorylessness. Consequently
+\begin{equation}\label{eq:spacing-value}
+ V_q(M)
+ =\Pbb\left\{
+ \sum_{j=0}^{k-1}\frac{E_j}{1-j/q}\le qA(M/q)
+ \right\}.
+\end{equation}
+Define \(\widetilde V(q,M)\) for real \(q\ge k\) by this
+right-hand side. It is a probability interpolation agreeing
+with every integer support curve.
+It is positive and continuous: continuity follows by dominated
+convergence, since each weighted exponential sum has a continuous
+distribution and its coefficients depend continuously on \(q\).
+
+Put \(s=\log q\) and \(U_j=\log E_j\). Their joint density is
+\begin{equation}\label{eq:logexp-density}
+ \rho(u)=\exp\left(\sum_{j=0}^{k-1}(u_j-e^{u_j})\right),
+ \qquad u\in\R^k,
+\end{equation}
+which is positive and log-concave. Define
+\begin{align}
+ L(u,s)&=\log\left(\sum_{j=0}^{k-1}
+       \exp\{u_j-\log(1-je^{-s})\}\right),
+       \label{eq:joint-L}\\
+ b_M(s)&=s+\log A(Me^{-s}).
+       \label{eq:concave-b}
+\end{align}
+Then
+\[
+ \widetilde V(e^s,M)
+ =\int_{\{u:L(u,s)\le b_M(s)\}}\rho(u)\,du.
+\]
+The function \(L\) is jointly convex: each
+\(-\log(1-je^{-s})\) is convex, since
+\[
+ \frac{d^2}{ds^2}[-\log(1-je^{-s})]
+ =\frac{je^{-s}}{(1-je^{-s})^2}\ge0,
+\]
+and log-sum-exp is convex and increasing in each argument.
+Lemma~\ref{lem:hazard-geometry} makes \(b_M\) strictly concave.
+Pr\'ekopa--Leindler gives log-concavity of the integral
+\cite{Prekopa1973}. The following argument supplies strictness.
+
+\begin{proof}[Proof of Theorem~\ref{thm:log-support}]
+Take \(s_0\ne s_1\), \(0<\theta<1\), and
+\(s_\theta=(1-\theta)s_0+\theta s_1\). Put
+\[
+ K_i=\{u:L(u,s_i)\le b_M(s_i)\},\qquad
+ \delta=b_M(s_\theta)-(1-\theta)b_M(s_0)-\theta b_M(s_1)>0.
+\]
+Joint convexity of \(L\) implies
+\[
+ (1-\theta)K_0+\theta K_1
+ \subseteq
+ K_\theta^-:=\{u:L(u,s_\theta)\le b_M(s_\theta)-\delta\}.
+\]
+If \(\mu\) is the measure with density \(\rho\), the
+Pr\'ekopa--Leindler inequality, equivalently log-concavity
+of the measure generated by a log-concave density, gives
+\[
+ \mu(K_\theta^-)
+ \ge\mu(K_0)^{1-\theta}\mu(K_1)^\theta.
+\]
+No equality classification for this inequality is needed.
+
+The shell
+\[
+ \{u:b_M(s_\theta)-\delta<L(u,s_\theta)<b_M(s_\theta)\}
+\]
+is nonempty and open because
+\(L(u+t(1,\ldots,1),s)=L(u,s)+t\).
+Its measure is positive, since \(\rho>0\) everywhere. Hence
+\[
+ \widetilde V(e^{s_\theta},M)>
+ \widetilde V(e^{s_0},M)^{1-\theta}
+ \widetilde V(e^{s_1},M)^\theta.
+\]
+Restricting to integer supports proves
+\eqref{eq:strict-geometric-interpolation}. Two nonadjacent
+maximizers would force every intermediate integer support
+to have strictly larger value, which is impossible.
+\end{proof}
+
+\begin{remark}[Optional closed form of the interpolation]
+\label{rem:beta-interpolation}
+For real \(q\ge k\), the interpolation equals
+\[
+ \widetilde V(q,M)=I_{F_\tau(M/q)}(k,q-k+1).
+\]
+Indeed, for \(Z=\sum_{j=0}^{k-1}E_j/(q-j)\),
+\[
+ \E e^{-tZ}
+ =\prod_{j=0}^{k-1}\frac{q-j}{q-j+t}
+ =\frac{\Gamma(q+1)\Gamma(q-k+1+t)}
+        {\Gamma(q-k+1)\Gamma(q+1+t)}.
+\]
+These are the \(t\)-th moments of a
+\(\mathrm{Beta}(q-k+1,k)\) variable. Taking nonnegative
+integer \(t\) and using uniqueness of moments on \([0,1]\)
+identifies \(e^{-Z}\) with this beta law. This identity is
+not required for the proof.
+\end{remark}
+
+\section{Ordered transitions and absence of re-entry}
+\label{sec:staircase-proof}
+
+\begin{lemma}[An adjacent tie is a global tie]
+\label{lem:adjacent-tie}
+If \(V_q(M)=V_{q+1}(M)\), then
+\[
+ V_r(M)<V_q(M)
+ \quad\text{for every }r\in\{k,\ldots,n\}\setminus\{q,q+1\}.
+\]
+\end{lemma}
+\begin{proof}
+Let \(f(s)=\log\widetilde V(e^s,M)\). Its secant slope
+between \(\log q\) and \(\log(q+1)\) is zero.
+Strict concavity makes every secant continuing to the right
+have negative slope, and every secant ending at \(\log q\)
+from the left have positive slope. Thus every value outside
+the adjacent pair is strictly smaller.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:staircase}]
+For real \(x\ge k\), use
+\(\binom{x}{k}=k!^{-1}\prod_{j=0}^{k-1}(x-j)\).
+Then
+\[
+ \frac{d^2}{ds^2}\log c(e^s)
+ =-\sum_{j=1}^{k-1}\frac{je^s}{(e^s-j)^2}<0.
+\]
+The integer coefficients are therefore strictly unimodal,
+apart from a possible tie at two adjacent maximizing integers.
+Since \(q_0\) is the larger maximizer,
+\(c(q)>c(q+1)\) for \(q_0\le q<n\).
+Theorem~\ref{thm:pairwise} supplies every \(\beta_q>0\).
+
+At \(M=\beta_q\), Lemma~\ref{lem:adjacent-tie} gives
+\(V_{q+2}(M)<V_{q+1}(M)\), whenever \(q+2\le n\).
+The unique crossing of \(q+1,q+2\) must therefore occur
+later: \(\beta_q<\beta_{q+1}\).
+
+For \(r<q_0\), one has \(c(q_0)\ge c(r)\) and \(q_0>r\).
+Theorem~\ref{thm:pairwise} gives \(V_{q_0}(M)>V_r(M)\)
+at every positive budget. Such supports are permanently
+dominated.
+
+If \(\beta_{q-1}<M<\beta_q\), every adjacent crossing below
+\(q\) has occurred and every adjacent crossing at or above
+\(q\) has yet to occur. Chaining the strict comparisons makes
+\(q\) the unique maximizer. At \(M=\beta_q\),
+Lemma~\ref{lem:adjacent-tie} gives exactly the two maximizing
+supports \(q,q+1\). This includes the empty-crossing-list case.
+\end{proof}
+
+\begin{corollary}[Nonadjacent crossing locations]
+\label{cor:nonadjacent-crossing-location}
+If \(q_0\le q<r-1\le n-1\), then
+\[
+ \beta_q<\beta_{q,r}<\beta_{r-1}.
+\]
+At \(V_q(\beta_{q,r})=V_r(\beta_{q,r})\), every integer
+support strictly between \(q\) and \(r\) has larger value.
+Thus this equality is not a global tie.
+\end{corollary}
+\begin{proof}
+At \(\beta_q\), support \(r\) is below \(q\).
+At \(\beta_{r-1}\), support \(q\) is below \(r\).
+The unique crossing lies between these budgets.
+Theorem~\ref{thm:log-support} gives the last assertion.
+\end{proof}
+
+\section{Examples, scope, and integration}
+\label{sec:scope}
+For \(k=10,\tau=2,n=16\), Paper I's leading-support
+calculation gives \(q_0=12\). The new theorem proves the
+sequence \(12,13,14,15,16\). The following numerical values
+illustrate the phase boundaries; uniqueness and ordering
+follow from the theorem.
+\[
+\begin{array}{cc}
+\toprule
+\text{Transition}&\text{Budget, approximately}\\
+\midrule
+12\longrightarrow13&3.751806808726\\
+13\longrightarrow14&8.851172168188\\
+14\longrightarrow15&14.333018261348\\
+15\longrightarrow16&20.197931039196\\
+\bottomrule
+\end{array}
+\]
+For \(k=2,\tau=2,n=6\), the initial support is \(2\), and
+the successive crossings are approximately
+\[
+ 6.189869147174,\quad17.275029037981,\quad
+ 33.216249353642,\quad55.234353912231.
+\]
+These values were computed with 80-decimal working precision
+using Gamma and binomial tails with bracketed root refinement;
+the displayed decimals are approximations.
+
+\paragraph{Endpoint cases.}
+For \(k=1,\tau>1\), the optimal support is one at every budget.
+For \(0<\tau<1\), full uniformity is uniquely optimal.
+For \(\tau=1,k\ge2\), full uniformity is uniquely optimal,
+while \(\tau=k=1\) makes every allocation tie.
+For \(k=n\), there is only one feasible support with positive
+success probability. These cases are already classified in
+Paper I; the nontrivial staircase concerns \(\tau>1\) and
+\(2\le k<n\).
+
+\paragraph{A response-level extension.}
+The same proof gives a useful sufficient condition for other
+common responses. If \(F\) has a strictly increasing unbounded
+cumulative hazard \(A=-\log(1-F)\), with \(A(0)=0\), and
+\(t\mapsto\log A(e^t)\) is strictly concave, the spacing and
+Pr\'ekopa argument gives strict concavity in logarithmic support.
+Under the differentiability and positive-density assumptions
+used above, the inverse-hazard comparison also gives strict
+quantile-ratio ordering for \(k\ge2\). Thus any pair of support
+curves has at most one crossing, with the same orientation.
+Gamma endpoint asymptotics decide whether a crossing exists
+and identify the initial and terminal supports.
+This extension concerns active-uniform candidates; a global
+allocation theorem for the response requires a separate proof.
+
+\paragraph{Dependencies and verification.}
+The new support results use decreasing Gamma hazard elasticity,
+the elementary exponential quantile-ratio lemma, and the
+classical Pr\'ekopa--Leindler inequality.
+The allocation corollary additionally uses the active-uniform
+theorem. The proof does not require unimodality of the ratio of
+Gamma completion densities, the local barycenter Hessian,
+or the expected-terminal-cloud staircase.
+
+The exponential comparison, the strictness in Pr\'ekopa's
+argument, the quantile endpoints, and the ordering of phase
+boundaries were checked independently during the derivation.
+Numerical diagnostics concern finite examples only.
+No proof-assistant formalization or complete novelty
+determination is claimed. This supplement does not modify
+the repository manuscript or theorem-status records.
+
+\paragraph{Integration into Paper I.}
+Place the global support theorem after the small- and
+large-budget laws. Reuse the existing decrease of \(\eta\),
+then add the cumulative-hazard geometry, exponential
+comparison, strict log-support concavity, and staircase.
+The local stability criterion remains complementary:
+it classifies candidate barycenters, including suboptimal
+ones. The former global support-phase questions can be
+replaced by the theorem and its complete equality description.
+
+\begin{thebibliography}{9}
+\bibitem{LongI}
+C. D. Long, \emph{Active-Uniform Laws for Gamma Completion
+and MDS Recovery}, Paper I in \emph{MDS Coverage Optimization},
+October 11, 2026.
+\href{https://github.com/long-mathematics/mds-coverage-optimization/blob/main/gamma_mds_active_uniform.tex}{Repository source}.
+\bibitem{Prekopa1973}
+A. Pr\'ekopa, On logarithmic concave measures and functions,
+\emph{Acta Scientiarum Mathematicarum (Szeged)}
+34 (1973), 335--343.
+\href{https://acta.bibl.u-szeged.hu/14411/1/math_034_335-343.pdf}{Original paper}.
+Theorem 2 gives log-concavity of the generated measure;
+Theorem 6 gives preservation under marginalization.
+\end{thebibliography}
+\end{document}
+
