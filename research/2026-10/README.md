@@ -10,3 +10,5 @@ Recovered research sources and associated verification programs. Each entry link
 - [Deep mathematical audit of Paper II](paper_II_deep_audit_2026-10-11/) — replayed `paper_II_independent_checks.py`.
 - [Deep audit of Paper I-A: allocation theorem](paper_I_A_deep_audit_2026-10-11/) — replayed `paper_I_A_independent_checks.py`.
 - [Deep audit of Paper I-B: the global Gamma/MDS support staircase](paper_I_B_deep_audit_2026-10-11/) — replayed `paper_I_B_independent_checks.py`.
+- [Uniform-support fixed-read completion times](fixed-read-audit/uniform-support-completion.md) gives the exact hitting-time law and support comparisons.
+- [Asynchronous linear-code sampling](asynchronous-linear-codes/) gives the subspace formula, adaptive comparisons and projective layout obstruction.
