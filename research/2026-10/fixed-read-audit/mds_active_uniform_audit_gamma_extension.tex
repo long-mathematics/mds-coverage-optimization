@@ -1,0 +1,694 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,longtable,array}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\hypersetup{pdftitle={Active-Uniform Gamma Allocation: Audit and Strengthening},pdfauthor={Christopher D. Long}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Pbb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Poi}{\operatorname{Poisson}}
+\newcommand{\Ber}{\operatorname{Bernoulli}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\calS}{\mathcal S}
+\title{Active-Uniform Gamma Allocation\\
+\large Audit and strengthening of the Poissonized MDS theorem}
+\author{Christopher D. Long}
+\date{October 11, 2026\\\small Research audit and extension note}
+\begin{document}
+\maketitle
+\begin{abstract}
+The full Poissonized MDS active-uniform theorem in the attached v29 manuscript survives an independent mathematical audit. The attachment exactly matches the v29 source recovered from the June 29, 2026 version history; the MDS argument itself is unchanged from v27. Two local proof-presentation gaps are repairable. We give a shorter proof, classify all maximizing allocations, and extend the theorem from integer Poisson recovery thresholds to every positive common Gamma shape. The new analytic ingredient is a two-sided bound on a product of logarithmic derivatives of the Gamma tail-to-density ratios, proved by a Riccati minimum argument. We also record support asymptotics, a general sufficient criterion for common recovery curves, and the precise relationships with coupon collection, Luce clocks, and outside literature. This is a mathematical working note with independent algebra checks, not a proof-assistant certification or a claim of exhaustive novelty verification.
+\end{abstract}
+\tableofcontents
+
+\section{Version provenance and audit verdict}
+The reference attachment is \texttt{nonuniform\_coverage\_theorem\_notes\_v29.tex}, with 130,339 bytes and SHA-256
+\begin{center}\small\ttfamily
+53cd9bb78e25f19359d11009dd7a4ab3563e6\\
+bfac8354ea4753da5ebc5f7f1a3.
+\end{center}
+It is byte-for-byte identical to the recovered v29 source dated June 29, 2026. The earlier v27 attachment also exactly matches the historical v27 source. The exact-name version search found versions through v29 and no later numbered version. This identifies v29 as the latest located manuscript, rather than asserting that every possible private or renamed copy has been searched.
+
+The v27-to-v29 MDS section differs only by an introductory remark about crossings and structured perturbations and a concluding remark distinguishing the expected-cloud support staircase from the unresolved MDS support-phase problem. The mathematical proof is the same. The main v28 addition was the exact support staircase for the expected terminal cloud; v29 clarified simplex notation, support ties, and bibliography details. The recovered v29 audit report primarily checked those additions, references, examples, compilation, and layout. It did not claim formal verification of the whole MDS proof.
+
+\subsection{Audit of the original proof}
+The audited chain starts with pivotal derivatives and pair shadows, restricts stationary points to at most two levels, restricts asymmetric local maxima to one small coordinate, and then excludes that final pattern.
+The support-shadow KKT equations, the pair-shadow conditioning identity, the Newton/log-concavity comparison, the marginal-ratio calculation, the exclusion of three distinct levels, and the repeated-small-coordinate second variation are correct. The scaled-tail coefficient calculation, auxiliary monotonicities, and one-small root-curve argument also check.
+
+Two local repairs should be made if the original root-curve presentation is retained:
+\begin{enumerate}
+\item In the root-curve proof, strict decrease of \(H(r,\cdot)\) alone does not imply \(H_y<0\). Here the stronger derivative statement is true. For a power-series distribution
+\[
+ \Pbb(J_y=j)=\frac{a_jy^j}{\sum_\ell a_\ell y^\ell},
+\]
+one has
+\[
+ \frac{d}{dy}\E[r^{J_y}]
+ =\frac1y\Cov(J_y,r^{J_y})<0,\qquad 0<r<1,
+\]
+provided the support has at least two points. This applies to both truncated Poisson series in the original proof.
+\item The final sign classification for the one-small derivative omits the possibility that the derivative is negative throughout. For example, this happens for \(t=2,q=4,k=2,M=0.1\). The corrected alternatives are everywhere positive, everywhere negative, or negative followed by positive, with the possible stationary point a strict local minimum. The omitted case does not undermine the exclusion of local maxima.
+\end{enumerate}
+The proof below avoids both issues by replacing the root-curve step with a direct second-derivative calculation. It also replaces the integer coefficient lemma.
+
+\section{The strengthened theorem}
+For \(\tau>0\), define the unit-rate Gamma density and distribution function
+\[
+ g_\tau(x)=\frac{x^{\tau-1}e^{-x}}{\Gamma(\tau)},\qquad
+ F_\tau(x)=\frac1{\Gamma(\tau)}\int_0^x s^{\tau-1}e^{-s}\,ds
+ \quad (x>0),
+\]
+and \(F_\tau(0)=0\). For integer \(\tau=t\ge1\),
+\[
+ F_t(x)=\Pbb(\Poi(x)\ge t).
+\]
+Let
+\[
+ \calS_{n,k,\tau}(\lambda)
+ =\Pbb\!\left(\sum_{i=1}^n B_i\ge k\right),\qquad
+ B_i\sim\Ber(F_\tau(\lambda_i))
+\]
+independently, with \(\lambda_i\ge0\) and \(\sum_i\lambda_i=M>0\).
+
+\begin{theorem}[Gamma active-uniform theorem]\label{thm:main}
+For every \(n\ge1\), \(1\le k\le n\), \(\tau>0\), and \(M>0\),
+\[
+ \max_{\lambda_i\ge0,\ \sum_i\lambda_i=M}\calS_{n,k,\tau}(\lambda)
+ =\max_{q=k,\ldots,n}
+ \Pbb\!\left(\Bin(q,F_\tau(M/q))\ge k\right).
+\]
+More precisely:
+\begin{enumerate}
+\item If \(\tau>1\), every global maximizer is uniform on its positive support. The full set of maximizers consists exactly of permutations of
+\[
+ (\,\underbrace{M/q,\ldots,M/q}_{q},0,\ldots,0\,)
+\]
+for support sizes \(q\) attaining the displayed finite maximum.
+\item If \(0<\tau<1\), the unique maximizing vector is
+\(\lambda_i=M/n\) for every \(k\).
+\item If \(\tau=1\) and \(k\ge2\), the unique maximizing vector is again full uniformity.
+\item If \(\tau=1\) and \(k=1\), every allocation has the same success probability \(1-e^{-M}\).
+\end{enumerate}
+For \(\tau>1,k=1\), the maximizing support has size one. For \(k=n\), the unique maximizer is full uniformity for every \(\tau>0\).
+\end{theorem}
+
+For a probabilistic formulation, take independent \(Y_i\sim\Gamma(\tau,1)\), sampling rates \(p_i\ge0\) with \(\sum_i p_i=1\), and completion times \(T_i=Y_i/p_i\), where \(T_i=\infty\) if \(p_i=0\). Then
+\[
+ \Pbb(T_{(k)}\le M)=\calS_{n,k,\tau}(Mp).
+\]
+Thus the theorem optimizes a fixed-deadline \(k\)-completion probability for independent Gamma requirements with a common shape. For integer shape this is exactly the original Poisson threshold model. A noninteger shape is a new completion-time model, not a fractional number of required reads.
+
+\section{A Gamma tail-ratio inequality}
+We first prove the analytic result that makes the extension possible. Set \(m=\tau-1>0\) and suppress the subscript \(\tau\). Use the natural tail-to-density ratios
+\[
+ P(z)=\frac{1-F(z)}{g(z)},\qquad Q(z)=\frac{F(z)}{g(z)}.
+\]
+For integer \(m\), these are \(m!\) times the scaled functions in the original manuscript. The common constant has no effect on any ratios or logarithmic derivatives below. Direct changes of variables give
+\begin{align}
+ P(z)&=\int_0^\infty e^{-u}\left(1+\frac uz\right)^m\,du, \label{eq:Pint}\\
+ Q(z)&=z\int_0^1 e^{zv}(1-v)^m\,dv. \label{eq:Qint}
+\end{align}
+In particular, \(P>0,Q>0,P'<0,Q'>0\). Differentiating the integrand in \eqref{eq:Pint} twice gives
+\[
+ \frac{d^2}{dz^2}\left(1+\frac uz\right)^m
+ =\frac{mu}{z^3}\left(1+\frac uz\right)^{m-2}
+       \left(2+(m+1)\frac uz\right)>0
+ \quad(u>0).
+\]
+Thus \(P''>0\); \eqref{eq:Qint} also gives \(Q''>0\).
+
+Define
+\[
+ \eta(z)=-\frac{zP'(z)}{P(z)},\qquad
+ \zeta(z)=\frac{zQ'(z)}{Q(z)}.
+\]
+Both are strictly positive. The differential equations are
+\[
+ zP'=(z-m)P-z,\qquad zQ'=(z-m)Q+z.
+\]
+Writing \(h=z-m+1\), these yield the Riccati system
+\begin{equation}\label{eq:riccati}
+ z\eta'=\eta^2+h\eta-m,\qquad
+ z\zeta'=-\zeta^2+h\zeta+m.
+\end{equation}
+
+\begin{lemma}[Mixed Gamma tail-ratio bound]\label{lem:mixed}
+For every real \(m>0\) and \(z>0\),
+\[
+ \boxed{\qquad \frac{3m}{5}<\eta(z)\zeta(z)<m.\qquad}
+\]
+In particular, the original manuscript's inequality
+\(2\eta(z)\zeta(z)>m\) holds for every real \(m>0\).
+\end{lemma}
+\begin{proof}
+Put \(W=\eta\zeta\) and \(\Delta=\zeta-\eta\). Equation \eqref{eq:riccati} gives
+\[
+ zW'=2hW-(W+m)\Delta,\qquad
+ z\Delta'=-\Delta^2-2W+h\Delta+2m.
+\]
+At a critical point of \(W\), substitution of
+\(\Delta=2hW/(W+m)\) gives the exact identity
+\begin{equation}\label{eq:critical}
+ \frac{z^2W''}{2W}
+ =z-\left(\frac{m^2}{W}-W\right)
+      -\frac{m-W}{m+W}(z-m+1)^2.
+\end{equation}
+If \(0<W\le3m/5\), then
+\[
+ \frac{m^2}{W}-W\ge\frac{16m}{15},
+ \qquad
+ \frac{m-W}{m+W}\ge\frac14.
+\]
+Hence at such a critical point
+\[
+ \frac{z^2W''}{2W}
+ \le z-\frac{16m}{15}-\frac{(z-m+1)^2}{4}
+ =-\frac{(z-m-1)^2}{4}-\frac m{15}<0.
+\]
+On the other hand, the Gamma endpoint expansions give
+\[
+ \eta(z)\longrightarrow m,\quad \zeta(z)\longrightarrow1
+ \quad(z\downarrow0),
+\]
+and
+\[
+ \eta(z)=\frac mz+O(z^{-2}),\quad
+ \zeta(z)=z-m+o(1)\quad(z\to\infty).
+\]
+Thus \(W(z)\to m\) at both ends. If \(W\) ever reached \(3m/5\) or a smaller value, it would attain an interior minimum at or below that level. At that point \(W'=0,W''\ge0\), contradicting \eqref{eq:critical}. This proves the lower bound.
+
+For completeness, the upper bound follows from monotonicity of \(\eta,\zeta\).
+Under the probability density proportional to
+\(e^{-u}(1+u/z)^m\), set \(V=u/(z+u)\). Then
+\[
+ \eta=m\E[V],\qquad
+ z\eta'=-m\E[V(1-V)]-m^2\Var(V)<0.
+\]
+Under the density on \(0<v<1\) proportional to
+\(e^{zv}(1-v)^m\),
+\[
+ \zeta=1+z\E[v],\qquad \zeta'=\E[v]+z\Var(v)>0.
+\]
+By \eqref{eq:riccati},
+\[
+ h<\frac m\eta-\eta,\qquad h>\zeta-\frac m\zeta.
+\]
+Combining and dividing by \(\eta+\zeta>0\) gives \(\eta\zeta<m\).
+\end{proof}
+
+\begin{corollary}[Two slope monotonicities]\label{cor:slopes}
+The functions
+\[
+ L_1(z)=\frac{-P'(z)}{Q'(z)},\qquad
+ L_2(z)=\frac{(-P'(z))Q(z)^2}{Q'(z)P(z)^2}
+\]
+are respectively strictly decreasing and strictly increasing.
+\end{corollary}
+\begin{proof}
+The first assertion follows from \(P'<0,P''>0,Q'>0,Q''>0\).
+Since \(L_2=(\eta/\zeta)(Q/P)\), \eqref{eq:riccati} yields
+\[
+ z(\log L_2)'=(\eta+\zeta)\left(2-\frac m{\eta\zeta}\right)
+ >\frac{\eta+\zeta}{3}>0.
+\]
+\end{proof}
+The constant \(3/5\) is sufficient for the optimization theorem. No sharpness is claimed; improving this constant is a separate special-function problem.
+
+\section{A shorter proof of active-uniformity for \texorpdfstring{\(\tau>1\)}{shape greater than one}}
+This section makes the mathematical dependencies explicit.
+
+\subsection{Endpoints and pivotal derivatives}
+Because \(P\) is strictly decreasing, the hazard \(g/(1-F)=1/P\) is strictly increasing. Consequently, for \(x,y>0\),
+\[
+ 1-F(x+y)<(1-F(x))(1-F(y)).
+\]
+Iterating proves that when \(k=1\), placing all mass in one coordinate is optimal and every maximizing vector has one positive coordinate. For \(k=q\) on a positive \(q\)-face, the objective is \(\prod_iF(\lambda_i)\). Since
+\((\log F)'=g/F=1/Q\) is strictly decreasing, strict Jensen gives the unique \(q\)-point barycenter.
+
+Now consider an interior point of a \(q\)-face with \(2\le k\le q-1\).
+Write \(\theta_i=F(\lambda_i)\) and
+\[
+ R_i=\Pbb\!\left(\sum_{j\ne i}B_j=k-1\right)>0.
+\]
+Conditioning on \(B_i\) and differentiating gives
+\[
+ \partial_i\calS=g(\lambda_i)R_i.
+\]
+At any constrained stationary point these derivatives are equal.
+
+For a pair \(i,j\), put \(Z_{ij}=\sum_{\ell\ne i,j}B_\ell\) and
+\[
+ \beta_{ij}=\Pbb(Z_{ij}=k-1)>0,\quad
+ \gamma_{ij}=\Pbb(Z_{ij}=k-2)>0,\quad
+ \alpha_{ij}=1-\frac{\gamma_{ij}}{\beta_{ij}}<1.
+\]
+Up to a positive multiplier and an additive constant, the pair contribution is
+\[
+ F(x)+F(y)-\alpha_{ij}F(x)F(y).
+\]
+The stationary pair equation is therefore
+\[
+ L_{\alpha_{ij}}(x)=L_{\alpha_{ij}}(y),
+ \qquad L_\alpha(x)=\frac{g(x)}{1-\alpha F(x)}.
+\]
+
+\subsection{Marginal-ratio shape in one line}
+Let \(u=g'/g=m/x-1\), \(D=1-\alpha F>0\), and
+\[
+ N_\alpha=uD+\alpha g.
+\]
+Then
+\[
+ \sgn L_\alpha'=\sgn N_\alpha,\qquad
+ N_\alpha'=u'D=-\frac{m}{x^2}D<0.
+\]
+Also \(N_\alpha(0+)=+\infty\) and
+\(N_\alpha(\infty)=-(1-\alpha)<0\).
+Thus \(L_\alpha\) has exactly one maximum \(x_*(\alpha)\).
+At its critical point,
+\[
+ \partial_\alpha N_\alpha=g-uF=\frac{g}{D}>0,
+\]
+so \(x_*(\alpha)\) is strictly increasing. This replaces the original separate positive- and negative-\(\alpha\) calculations.
+
+\subsection{Why stationary points have at most two levels}
+If \(W_0\) is a Poisson-binomial shadow with mass sequence \(p_j\), adding a Bernoulli coordinate of parameter \(\theta\) gives
+\[
+ \beta(\theta)=(1-\theta)p_{k-1}+\theta p_{k-2},\qquad
+ \gamma(\theta)=(1-\theta)p_{k-2}+\theta p_{k-3}.
+\]
+Direct differentiation gives
+\[
+ \alpha'(\theta)
+ =\frac{p_{k-2}^2-p_{k-1}p_{k-3}}{\beta(\theta)^2}\ge0.
+\]
+The inequality is log-concavity of a Bernoulli convolution, obtainable from Newton's inequalities; see \cite{Liggett1997}.
+
+If a stationary point had \(x_1<x_2<x_3\), equality of marginal ratios for the pairs \(12\) and \(23\) would imply
+\[
+ x_*(\alpha_{12})<x_2<x_*(\alpha_{23}).
+\]
+The \(12\)-shadow contains the larger coordinate \(x_3\), whereas the \(23\)-shadow contains \(x_1\). Shadow monotonicity gives
+\(\alpha_{12}\ge\alpha_{23}\), contradicting the increasing peak location.
+
+\subsection{Why the smaller level can occur only once}
+Suppose a local maximum has small value \(x\) and large value \(y>x\).
+For an \(xy\)-pair, its common marginal value places \(x\) before the peak of \(L_{\alpha_{xy}}\). If two small coordinates exist, their \(xx\)-shadow replaces a small Bernoulli variable with a large one, so
+\(\alpha_{xx}\ge\alpha_{xy}\). Thus \(L_{\alpha_{xx}}'(x)>0\).
+Splitting these two small coordinates into \(x+\varepsilon,x-\varepsilon\) gives second derivative
+\[
+ 2\beta_{xx}\left[g'(x)(1-\alpha_{xx}F(x))
+                   +\alpha_{xx}g(x)^2\right]>0,
+\]
+contradicting local maximality. Hence the only possible asymmetric local maximum has the form \((x,y,\ldots,y)\), with one small coordinate.
+
+\subsection{The direct exclusion of one small coordinate}
+Let \(c=q-1\),
+\[
+ a=\frac{q-k}{q-1},\qquad b=\frac{k-1}{q-1}.
+\]
+Both \(a,b\) are positive and \(a+b=1\). Let \(D_x,D_y\) denote the partial derivatives with respect to the small coordinate and one large coordinate. Binomial ratios give the exact identity
+\[
+ \frac{D_y}{D_x}
+ =a\frac{P(x)}{P(y)}+b\frac{Q(x)}{Q(y)}
+ =1+K(x,y).
+\]
+At a stationary point \(K=0\). Set
+\[
+ U=\frac{P(x)}{P(y)}>1,\qquad
+ V=\frac{Q(x)}{Q(y)}<1,\qquad
+ S=\frac{P(x)-P(y)}{Q(y)-Q(x)}.
+\]
+The equation \(aU+bV=1\) is equivalent to
+\[
+ \frac ba=S\frac{Q(y)}{P(y)}.
+\]
+By Cauchy's mean-value theorem and \(L_1\) decreasing,
+\[
+ S<L_1(x).
+\]
+A second application to \(1/P\) and \(-1/Q\), together with \(L_2\) increasing, gives
+\[
+ S\,\frac{Q(x)Q(y)}{P(x)P(y)}<L_2(y).
+\]
+These are precisely the two endpoint inequalities
+\[
+ aU\eta(x)>bV\zeta(x),\qquad
+ aU\eta(y)>bV\zeta(y).
+\]
+Consequently,
+\[
+ K_x=\frac{-aU\eta(x)+bV\zeta(x)}x<0,\qquad
+ K_y=\frac{aU\eta(y)-bV\zeta(y)}y>0.
+\]
+Along the fixed-mass path \(y=(M-x)/c\), let
+\(G(x)=\calS(x,y,\ldots,y)\). Then
+\[
+ G'=D_x-D_y=-D_xK.
+\]
+At the stationary point,
+\[
+ \boxed{\quad G''=-D_x\left(K_x-\frac1cK_y\right)>0.\quad}
+\]
+It is a strict local minimum in this feasible direction. This excludes the final asymmetric pattern without proving global root-curve monotonicity.
+
+Every global maximizer has positive support of size \(q\ge k\), and it is an interior local maximum on that face. The endpoint arguments and the preceding exclusions force it to be the barycenter of its support. Evaluating the resulting Bernoulli tail proves Theorem \ref{thm:main} for \(\tau>1\), including the full equality classification.
+
+\section{Shapes at or below one}
+Suppose \(0<\tau<1\), so \(-1<m<0\). Formula \eqref{eq:Pint} remains valid and now gives \(P'>0\). Also \(g'<0\). Hence
+\[
+ g'(1-F)+g^2<0
+\]
+because \(g/(1-F)=1/P\) is strictly decreasing.
+For \(\alpha<1\),
+\[
+ L_\alpha'
+ =\frac{g'(1-\alpha F)+\alpha g^2}{(1-\alpha F)^2}<0.
+\]
+For \(\alpha\le0\), this is immediate; for \(0<\alpha<1\), write the numerator as
+\[
+ (1-\alpha)g'+\alpha\bigl(g'(1-F)+g^2\bigr)<0.
+\]
+The same statement holds at \(\alpha=1\), relevant to \(k=1\). Thus a nonuniform interior stationary point is impossible. The endpoint \(k=q\) uses \(Q'>0\), which holds from \eqref{eq:Qint} for every \(\tau>0\).
+
+A boundary allocation with positive success has at least \(k\) positive coordinates. Activate a zero coordinate with mass \(\varepsilon\) and take that mass from one positive coordinate. The new coordinate contributes a positive pivotal probability times
+\[
+ F_\tau(\varepsilon)
+ =\frac{\varepsilon^\tau}{\Gamma(\tau+1)}(1+O(\varepsilon)),
+\]
+while the loss from the donor is \(O(\varepsilon)\). Since
+\(\varepsilon^\tau/\varepsilon\to\infty\), the change is positive for small \(\varepsilon\). Thus a global maximum has full support and must be uniform.
+
+For \(\tau=1\), \(k=1\) is the constant case. If \(k\ge2\), the marginal ratio is strictly decreasing and any maximizing positive face must be uniform. If it has \(q<n\) coordinates, put \(p=1-e^{-M/q}\). The new-coordinate derivative is
+\(\Pbb(\Bin(q,p)=k-1)\), whereas the donor derivative is
+\((1-p)\Pbb(\Bin(q-1,p)=k-1)\). Their ratio is
+\[
+ \frac{q}{q-k+1}>1.
+\]
+Activating a zero improves the objective. Therefore only full uniformity can maximize. This completes the proof of Theorem \ref{thm:main}.
+
+\section{General common recovery curves}
+The proof identifies a useful sufficient criterion rather than asserting that arbitrary monotone recovery curves work.
+
+\begin{proposition}[A tail-ratio criterion]\label{prop:abstract}
+Let \(F\) be a distribution function on \([0,\infty)\) with \(F(0)=0\), limit one at infinity, positive \(C^2\) density \(g\) on \((0,\infty)\), and
+\[
+ g(0+)=g(\infty)=0,\qquad (\log g)''<0.
+\]
+Define \(P=(1-F)/g\), \(Q=F/g\). Suppose
+\[
+ \frac{-P'}{Q'}\ \text{is strictly decreasing},\qquad
+ \frac{(-P')Q^2}{Q'P^2}\ \text{is strictly increasing}.
+\]
+Then every global maximizer of
+\(\Pbb(\sum_i\Ber(F(\lambda_i))\ge k)\), under
+\(\lambda_i\ge0,\sum_i\lambda_i=M\), is active-uniform.
+\end{proposition}
+\begin{proof}
+Strict log-concavity of \(g\) gives increasing hazard and decreasing reversed hazard, hence \(P'<0,Q'>0\), with strict endpoint inequalities. For \(\alpha<1\), put \(D=1-\alpha F\) and \(u=(\log g)'\). Then \(N_\alpha=uD+\alpha g\) satisfies \(N_\alpha'=u'D<0\). The limits \(L_\alpha(0+)=L_\alpha(\infty)=0\) force a unique peak, and the preceding calculation gives increasing peak location. The shadow and repeated-small reductions require only these properties. The two assumed slope monotonicities then exclude one-small local maxima exactly as above.
+\end{proof}
+The Gamma family with \(\tau>1\) satisfies these hypotheses by Lemma \ref{lem:mixed}. Strict log-concavity by itself establishes the structural reduction; the two slope conditions supply the remaining exclusion. One should not silently drop them.
+
+The criterion concerns a common response curve and an unweighted total budget. It does not establish classwise active-uniformity for heterogeneous curves, arbitrary costs, arbitrary increasing payoffs, or arbitrary upward-closed recovery families. For instance, even the all-must-succeed endpoint can have asymmetric maximizers for a general monotone curve whose logarithm is not concave.
+
+\subsection{Why a frozen pair cannot simply be equalized or collapsed}
+Even for the original response \(F=F_2\), a fixed pair shadow can favor unequal positive intensities. Set
+\[
+ \alpha=\frac{9999}{10000},\qquad
+ J(x)=F_2(x)+F_2(13-x)-\alpha F_2(x)F_2(13-x).
+\]
+Then
+\begin{align*}
+ J(3)-J(0)&=0.000012235295970074776337\ldots>0,\\
+ J(3)-J(6.5)&=0.000009976657851576411842\ldots>0.
+\end{align*}
+Thus neither collapsing the pair nor equalizing it improves the pair \((3,10)\). This is a feasible MDS shadow: for \(q=3,k=2\), take the third Bernoulli recovery probability to be \(10000/10001\), which gives exactly the displayed \(\alpha\).
+
+The signs can be certified using rational arithmetic. Put \(E=e^{-1/2}\). The two differences are
+\[
+ J(3)-J(0)=\frac{1-4E^6-11E^{20}}{10000}
+               +(14-44\alpha)E^{26},
+\]
+\[
+ J(3)-J(6.5)=\frac{-4E^6-11E^{20}+15E^{13}}{10000}
+                   +\frac{49\alpha}{4}E^{26}.
+\]
+Writing \(S_j=\sum_{r=0}^j(-1/2)^r/r!\), the alternating exponential series gives \(S_{61}<E<S_{60}\). Termwise rational interval evaluation certifies \(J(3)-J(0)>12/10^6\) and \(J(3)-J(6.5)>9/10^6\); the accompanying script performs this check. This example does not contradict global active-uniformity. It shows why the full support-shadow stationarity and structured variations matter: the fixed third coordinate is not required to satisfy the other KKT equations in this pair comparison.
+
+\section{Support information and safe consequences}
+Write
+\[
+ V_q(M)=\Pbb(\Bin(q,F_\tau(M/q))\ge k).
+\]
+The exact optimizer is obtained by comparing the finitely many \(V_q\). The MDS support need not equal the expected-cloud support.
+
+\subsection{Small depth}
+For \(\tau>1\), fixed \(q\ge k\), and \(M\downarrow0\),
+\begin{equation}\label{eq:small}
+ V_q(M)=\frac{\binom qk}{\Gamma(\tau+1)^kq^{\tau k}}
+ M^{\tau k}
+ \left[1-\frac{\tau k}{(\tau+1)q}M
+       +O(M^{\min(2,\tau)})\right].
+\end{equation}
+This follows by expanding
+\(F_\tau(z)=z^\tau\Gamma(\tau+1)^{-1}
+ [1-\tau z/(\tau+1)+O(z^2)]\), with the next Bernoulli-tail term of relative order \(M^\tau\).
+Thus the leading support problem is
+\[
+ \max_{k\le q\le n}\frac{\binom qk}{q^{\tau k}}.
+\]
+If the leading maximum is unique, that support is exactly optimal for all sufficiently small positive \(M\). Among tied leading coefficients, the larger \(q\) is selected by the linear correction in \eqref{eq:small}.
+
+A useful warning is that the low-depth optimizer need not be \(q=k\). For \(k=10,\tau=2,n\ge12\), it is \(q=12\), because the coefficient sequence has its unique maximum there. In particular,
+\[
+ \frac{\binom{12}{10}/12^{20}}{\binom{10}{10}/10^{20}}
+ =66\left(\frac56\right)^{20}
+ =1.7215475181\ldots.
+\]
+There is a simple continuous localization. For real \(q\ge k\),
+\[
+ \frac{d}{d\log q}\log\frac{\binom qk}{q^{\tau k}}
+ =\sum_{j=0}^{k-1}\frac{q}{q-j}-\tau k.
+\]
+For \(k\ge2\) the right side strictly decreases in \(q\). If
+\(H_k\le\tau\), the coefficient is decreasing for \(q\ge k\), so the maximum is \(k\). Otherwise there is a unique continuous root; only the adjacent integers around that root, with clipping at \(n\), need be compared.
+
+\subsection{Large depth}
+Put \(r=q-k+1\). As \(M\to\infty\),
+\[
+ 1-V_q(M)\sim
+ \binom q{k-1}\frac{(M/q)^{(\tau-1)r}}{\Gamma(\tau)^r}
+ e^{-rM/q}.
+\]
+For \(k\ge2\), the exponential rate
+\[
+ \frac rq=1-\frac{k-1}{q}
+\]
+strictly increases with \(q\). Therefore \(q=n\) is the unique optimal support for all sufficiently large \(M\). This conclusion concerns fixed \(n,k,\tau\).
+
+\subsection{Barycenter stability}
+For \(\tau>1\), \(2\le k\le q-1\), \(z=M/q\), and \(p=F_\tau(z)\), let
+\[
+ R=\Pbb(\Bin(q-1,p)=k-1),\quad
+ a=\frac{q-k}{q-1},\quad b=\frac{k-1}{q-1}.
+\]
+The constrained Hessian at the \(q\)-face barycenter satisfies
+\[
+ D^2\calS[v,v]
+ =\frac{g_\tau(z)R}{z}\,[a\eta(z)-b\zeta(z)]
+       \sum_{i=1}^q v_i^2,\qquad \sum_i v_i=0.
+\]
+Thus \(a\eta(z)>b\zeta(z)\) rules out this support as optimal.
+If \(m(q-k)\le k-1\), the barycenter is a strict facewise local maximum for every \(M>0\). Otherwise there is one positive stability threshold, because \(\eta\) strictly decreases from \(m\) to zero and \(\zeta\) strictly increases from one to infinity. Below the threshold it is a strict facewise local minimum, and above it a strict facewise local maximum. A vanishing Hessian needs higher-order analysis; this note does not rely on that case.
+
+\subsection{Fixed reads, perturbations, and mixtures}
+Poissonization does not prove an exact fixed-read optimizer theorem. If \(S_\ell(p)\) is the success probability after exactly \(\ell\) reads, then
+\[
+ \calS(Mp)=e^{-M}\sum_{\ell\ge0}\frac{M^\ell}{\ell!}S_\ell(p).
+\]
+A pointwise maximum statement for this exponential generating function does not imply coefficientwise maximization. The existing monotone de-Poissonization sandwich remains valid.
+
+For a fixed common response, Bernoulli coupling gives the robust estimate
+\[
+ |\calS(\lambda)-\calS(\widetilde\lambda)|
+ \le\sum_i |F(\lambda_i)-F(\widetilde\lambda_i)|.
+\]
+For integer thresholds, this is at most
+\[
+ \|g_t\|_\infty\|\lambda-\widetilde\lambda\|_1,\qquad
+ \|g_t\|_\infty=
+ \begin{cases}
+ 1,&t=1,\\
+ e^{-(t-1)}(t-1)^{t-1}/(t-1)!,&t>1.
+ \end{cases}
+\]
+For comparisons among these finitely many candidate allocations, suppose each candidate is perturbed in \(\ell^1\) by at most \(\varepsilon\), and the best value exceeds the second-best by \(\delta>0\). Their ranking is preserved whenever \(2\|g_t\|_\infty\varepsilon<\delta\). This does not assert a positive gap to every nonuniform allocation: such allocations can converge to a maximizer.
+
+Likewise, randomizing an allocation cannot improve a fixed-budget objective beyond its deterministic maximum. But a common random environment produces an average of different objectives, and its maximizing support need not be obtained by averaging the individual optimizers. The nonlinear operations of maximum and averaging do not commute.
+
+\section{Literature and connections}
+\subsection{Classical coupon collection and DNA coverage}
+The original model is the generalized coupon-collector problem of collecting \(t\) copies of any \(k\) types out of \(n\). Flajolet--Gardy--Thimonier \cite{FGT1992} provides the classical generating-function and integral framework.
+Anceaume--Busnel--Schulte-Geers--Sericola \cite{Anceaume2015} proves stochastic optimality of equal non-null probabilities for collecting a prescribed number of distinct types. This establishes substantial \(t=1\) prior art, including a fixed-read interpretation.
+
+Bar-Lev--Sabary--Gabrys--Yaakobi \cite{BarLev2025} studies the DNA/MDS model directly. The uniform-allocation theorem in the accessible arXiv v3 is explicitly a \(t=1\) theorem, despite a broader-looking summary sentence. Its noisy, higher-threshold section supplies bounds under uniform sampling; it should not be cited as an arbitrary-allocation proof of the \(t\ge2\) result.
+
+Abraham--Feldman--Yaakobi \cite{Abraham2026}, submitted January 18, 2026, gives Markov and dynamic-programming methods for collecting \(t\) copies of any \(k\) of \(n\) types under arbitrary drawing probabilities. This is a useful independent computational comparison for exact-read moments. A fixed-deadline Poissonized allocation theorem answers a different optimization question.
+
+\subsection{A close extremal analogue: MISO outage}
+Abbe--Huang--Telatar \cite{Abbe2013} proves the MISO case of Telatar's outage conjecture: optimal diagonal power allocations have zeros and a common positive value. The extremal geometry and the role of first/second variations are closely related. The underlying random object is a weighted sum of exponentials (equivalently a Gaussian quadratic form), whereas the present theorem concerns a threshold on the number of completed Gamma clocks. Neither theorem is an immediate consequence of the other.
+
+\subsection{Gamma inequalities}
+Gamma Mills-ratio shape properties and Riccati comparison methods occur in Baricz \cite{Baricz2012} and Segura \cite{Segura2014}. These are appropriate analytical background. The specific mixed lower/upper product inequality in Lemma \ref{lem:mixed} is proved here, independently of those sources; the literature search did not establish whether an equivalent bound was already known.
+
+Older comparisons of heterogeneous Gamma order statistics, including Sun--Zhang \cite{SunZhang2004}, also distinguish the shape-at-most-one regime from larger shapes. Their rate/scale conventions and stochastic-order directions should be matched carefully before making any novelty claim. The extension in this note is an extension of v29; it is not a claim that every part of the all-shape statement is new to the literature.
+
+\subsection{Connections to the nonuniform-permutations repository}
+The repository \cite{LongRepo} is directly connected through its exponential-clock, LRU, and coupon-collector papers, especially Papers VI and VII. For \(t=1\), independent first-arrival times have rates \(p_i\); their order is the Plackett--Luce size-biased permutation. If \(S_C\) is its first \(C\) labels and
+\[
+ Q_C=1-\sum_{i\in S_C}p_i,
+\]
+then the next discovery increment has conditional mean \(1/Q_C\), and the stationary LRU miss probability is \(\E Q_C\). The present success event is a fixed-time statement about the number of discoveries in that same clock construction.
+
+For \(t>1\), the relevant clocks are Erlang completion times. Their order is not generally Plackett--Luce; the memoryless deletion argument for exponential clocks no longer applies to the completion clocks. Multi-stage Poisson counts provide the correct enlarged state. Nevertheless, the central crossing argument in Paper VII \cite{LongRank2026} extends beyond Gumbel marks, giving a further theorem.
+
+\begin{proposition}[Radial order of completed rate mass]\label{prop:rank-mass}
+Let \(Z_1,\ldots,Z_n\) be independent identically distributed positive random variables with a continuous distribution, let \(1\le C<n\), and put
+\[
+ p_i(\theta)=\frac1n+\theta h_i,\qquad \sum_i h_i=0.
+\]
+Assume all rates remain positive for \(0\le\theta\le\theta_*\). Let \(S_C(\theta)\) be the labels of the first \(C\) completion times \(Z_i/p_i(\theta)\), and define
+\[
+ A_C(\theta)=\sum_{i\in S_C(\theta)}p_i(\theta).
+\]
+Then \(A_C(\theta)\) is nondecreasing in increasing-convex order: for every increasing convex \(\varphi\) on \([0,1]\) and \(0\le\theta_1<\theta_2\le\theta_*\),
+\[
+ \E\varphi(A_C(\theta_1))\le\E\varphi(A_C(\theta_2)).
+\]
+In particular this applies to \(Z_i\sim\Gamma(\tau,1)\) for every \(\tau>0\). In the Gamma case, a nonzero direction \(h\) gives strict inequality for every strictly increasing convex \(\varphi\).
+\end{proposition}
+\begin{proof}
+Rank the scores \(Y_i=\log p_i-\log Z_i\) in decreasing order. The identity
+\[
+ \frac{d}{d\theta}(Y_i-Y_j)
+ =\frac{h_i-h_j}{n p_i(\theta)p_j(\theta)}
+\]
+shows that every crossing through rank \(C\) replaces a label by one with larger \(h_i\). Thus \(H_C(\theta)=\sum_{i\in S_C(\theta)}h_i\) is pathwise nondecreasing. Ties at fixed parameters have probability zero; right-continuous ordering at the finitely many crossings suffices. Exchangeability gives \(\E H_C(0)=0\), hence \(\E H_C(\theta)\ge0\).
+
+For bounded \(X\) with \(\E X\ge0\), the function \(f(a)=\E\varphi(c+aX)\) is convex on any interval \([0,a_*]\) where its arguments stay in \([0,1]\). Jensen and increasingness give \(f(a)\ge\varphi(c+a\E X)\ge f(0)\), so convexity makes \(f\) nondecreasing. Apply this with \(c=C/n\), \(X=H_C(\theta_1)\), and \(a_*=\theta_*\); the arguments are subset sums of the positive rates \(p_i(a)\). First use \(H_C(\theta_2)\ge H_C(\theta_1)\), then scale from \(\theta_1\) to \(\theta_2\). Since \(A_C=c+\theta H_C\), the claimed order follows.
+
+For Gamma requirements, \(-\log Z_i\) has a positive density on the whole real line. There is positive probability of a crossing between two distinct \(h_i\)'s in any parameter interval, with exactly \(C-1\) other scores above them throughout. On this event \(H_C\) increases strictly, proving strictness.
+\end{proof}
+The non-strict result also holds for exchangeable marks when their pairwise ratios have no atoms. Simultaneous crossings are allowed: immediately after a tied group crosses, its internal ordering is by decreasing \(h_i\), which preserves the monotonicity of the selected sum. Positivity of rates is part of the stated theorem; zero-rate endpoints can be treated by limits when the ranked observable is well defined.
+
+This orders the rate mass of a fixed number of completions. It does not order the number completed by a fixed deadline. For non-exponential requirements, residual waiting times retain age information and cannot be recovered from \(Q_C\) alone. The two extremality principles therefore complement each other. Paper VI's positive pair-square radial derivative \cite{LongLRU2026} is an additional template for exposing positivity in occupancy coefficients. Cycle-universality and repeated Thorp-shuffle mixing do not directly imply either allocation theorem.
+
+Two additional related Long manuscripts are \cite{LongSiblings2026,LongTransforms2026}, on siblings' deficits and transform extremality. Their random stopping horizon differs from the deterministic deadline here. Doumas--Spektor \cite{Doumas2026}, submitted June 19, 2026, also studies radial extremality of expected siblings' deficits using an integrated covariance formula. These are methodological connections; no theorem from them is needed for the proof in this note.
+
+M\"uller--\v Sebek \cite{Muller2026}, submitted July 9, 2026, studies weighted-threshold coupon collection and stopping-time concentration. Its weighted first-arrival event is an instance of an upward-closed recovery family. Such weighted objectives break the symmetry responsible for the present equal-active allocation theorem.
+
+\subsection{OpenAI manuscript collection}
+The requested index \cite{OpenAIIndex} is useful for discovery; the official repository supplies current status. Its October 7 history \cite{OpenAIHistory} records three Hodge-related withdrawals caused by a sign error and dependent constructions, as well as revisions to other papers. This does not invalidate unrelated results, but it makes exact manuscript versions and dependency checks necessary.
+
+The September 24 manuscript \emph{Sharp binary-information contraction on the discrete cube} \cite{OpenAIInfo} describes a local three-point extremizer, entropy capacities, and dimension induction. Its family-119 formalization note \cite{OpenAIScope} specifically covers sharp binary-channel information contraction, the Courtade--Kumar bound, and an output-bias refinement. The useful analogy is to preserve enough local state for extremizer reduction: here the adjacent shadow probabilities \((\beta,\gamma)\) carry the required information.
+
+The companion \emph{Hellinger contraction with arbitrary Boolean output bias} \cite{OpenAIHellinger} describes asymmetric induction and exact arithmetic certificates. The inspected family-119 scope does not certify this separate manuscript in its entirety. The primary abstracts and scope notes were inspected, but full PDF/source retrieval failed, so neither proof is represented here as independently audited. No direct implication for the Gamma inequality or MDS optimizer was established.
+
+The permutation repository also pins the September 26 \emph{Optimal-order mixing of the Thorp shuffle} sources at upstream commit \texttt{fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb} \cite{OpenAIThorp}. This concerns repeated-shuffle mixing, a different observable from single-shuffle cycles or Gamma deadlines. The proof of Theorem \ref{thm:main} has no dependency on any OpenAI manuscript.
+
+\section{Recommended manuscript organization}
+A focused next revision can preserve the v29 expected-cloud staircase and replace only the long MDS analytic core:
+\begin{enumerate}
+\item State the full Gamma theorem and the exact optimizer classification, with the original Poisson theorem as the integer-shape specialization.
+\item Introduce the natural ratios \(P=(1-F)/g\), \(Q=F/g\).
+\item Use the one-line identity \(N_\alpha'=(\log g)''(1-\alpha F)\) for marginal-ratio unimodality.
+\item Replace the integer coefficient argument by the Riccati minimum proof.
+\item Replace one-small root-curve exclusion by the direct positive second derivative. Keep root-curve monotonicity as an optional corollary if it has a later use.
+\item Separate expected-cloud support phases, MDS support phases, fixed-read optimization, and heterogeneous recovery into clearly labeled results or open problems.
+\item Add the precise coupon/DNA, MISO-outage, and Gamma-ratio prior-art comparisons.
+\item Record Proposition \ref{prop:rank-mass} separately as a broad extension of the permutation repository's crossing method, distinguishing completed-label composition from deadline success.
+\end{enumerate}
+The immediate remaining research target is the MDS support-phase problem: uniqueness of crossings, absence of re-entry, and possible support-size jumps. The large- and small-depth results above delimit its endpoints but do not settle its global structure. A second target is to identify additional common recovery curves satisfying Proposition \ref{prop:abstract}. Exact fixed-read optimization and heterogeneous classes require new arguments.
+
+\section{Verification record}
+The original proof was checked independently in two overlapping mathematical audits. Exact integer arithmetic checked the original scaled-tail coefficient numerator for 80,000 pairs \(1\le m\le200,\ 1\le n\le400\): the coefficient was zero exactly at \(n=m+1\), and positive otherwise. The finite check is corroboration, not the proof.
+
+The Riccati system, the product/difference equations, the critical-point second derivative, and the square completion were also checked symbolically, with zero residuals. Seventy-digit calculations on 56 integer and fractional-shape cases corroborated the identities and inequalities. A deterministic sample of 10,560 allocations over 96 parameter cases exceeded the best active-uniform candidate by at most \(4.45\times10^{-16}\), within floating-point rounding. The frozen-pair example has a separate exact rational sign certificate. The accompanying Python script reproduces a moderate default set of these checks and supports the larger coefficient grid with \texttt{--full}. The analytical proof, rather than the numerical search, establishes the infinite parameter ranges.
+
+\begin{thebibliography}{99}\raggedright
+\bibitem{Liggett1997} T. M. Liggett, Ultra logconcave sequences and negative dependence,
+\emph{J. Combin. Theory Ser. A} 79 (1997), 315--325.
+\bibitem{FGT1992} P. Flajolet, D. Gardy, and L. Thimonier,
+Birthday paradox, coupon collectors, caching algorithms and self-organizing search,
+\emph{Discrete Applied Mathematics} 39 (1992), 207--229.
+\bibitem{Anceaume2015} E. Anceaume, Y. Busnel, E. Schulte-Geers, and B. Sericola,
+Optimization results for a generalized coupon collector problem,
+\emph{J. Appl. Probab.} 53 (2016), 622--629;
+\href{https://arxiv.org/abs/1504.03878}{arXiv:1504.03878}.
+\bibitem{BarLev2025} D. Bar-Lev, O. Sabary, R. Gabrys, and E. Yaakobi,
+Cover your bases: How to minimize the sequencing coverage in DNA storage systems,
+\emph{IEEE Trans. Inf. Theory} 71 (2025), 192--218;
+\href{https://arxiv.org/abs/2305.05656}{arXiv:2305.05656}.
+\bibitem{Abraham2026} H. Abraham, I. Feldman, and E. Yaakobi,
+Analyzing Collection Strategies: A Computational Perspective on the Coupon Collector Problem,
+\href{https://arxiv.org/abs/2601.12351}{arXiv:2601.12351} (2026).
+\bibitem{Abbe2013} E. Abbe, S.-L. Huang, and E. Telatar,
+Proof of the outage probability conjecture for MISO channels,
+\emph{IEEE Trans. Inf. Theory} 59 (2013), 2596--2602;
+\href{https://arxiv.org/abs/1103.5478}{arXiv:1103.5478}.
+\bibitem{Baricz2012} \'A. Baricz,
+Mills' ratio: reciprocal convexity and functional inequalities,
+\href{https://arxiv.org/abs/1010.3267}{arXiv:1010.3267}.
+\bibitem{Segura2014} J. Segura,
+Monotonicity properties and bounds for the chi-square and gamma distributions,
+\href{https://arxiv.org/abs/1406.6106}{arXiv:1406.6106}.
+\bibitem{SunZhang2004} L. Sun and X. Zhang,
+Stochastic Comparisons of Order Statistics from Gamma Distributions,
+\emph{Chinese Journal of Applied Probability and Statistics} 20 (2004), 404--408.
+\bibitem{LongRepo} C. D. Long,
+Nonuniform Random Permutations, research repository,
+\url{https://github.com/long-mathematics/nonuniform-random-permutations}.
+\bibitem{LongLRU2026} C. D. Long,
+Radial Extremality for LRU Caching and the Fill--Holst Conjecture,
+\href{https://arxiv.org/abs/2605.26107}{arXiv:2605.26107} (2026).
+\bibitem{LongRank2026} C. D. Long,
+Residual-Mass Transform Order for LRU Caching and the Coupon Collector,
+\href{https://github.com/long-mathematics/nonuniform-random-permutations/blob/main/papers/07-residual-mass-transform-order/residual-mass-transform-order.tex}{Paper VII, repository source} (June 2026).
+\bibitem{LongSiblings2026} C. D. Long,
+Extremality and Limit Laws for the Siblings of the Coupon Collector,
+\href{https://arxiv.org/abs/2606.29635}{arXiv:2606.29635} (2026).
+\bibitem{LongTransforms2026} C. D. Long,
+Radial Transform Extremality for the Siblings of the Coupon Collector,
+\href{https://arxiv.org/abs/2606.31391}{arXiv:2606.31391} (2026).
+\bibitem{Doumas2026} A. V. Doumas and S. Spektor,
+Equal probabilities maximize the expected deficit in the siblings of the coupon collector,
+\href{https://arxiv.org/abs/2606.21591}{arXiv:2606.21591} (2026).
+\bibitem{Muller2026} S. M\"uller and S. \v Sebek,
+Weighted-threshold Coupon Collection,
+\href{https://arxiv.org/abs/2607.08551}{arXiv:2607.08551} (2026).
+\bibitem{OpenAIIndex} OpenAI Math manuscript index,
+\url{https://kisonecat.github.io/openai-math/index.html}, accessed October 11, 2026.
+\bibitem{OpenAIHistory} OpenAI,
+\href{https://github.com/openai/math/blob/main/history.md}{Mathematics manuscript collection: history}, October 7, 2026 update, accessed October 11, 2026.
+\bibitem{OpenAIInfo} OpenAI,
+\href{https://github.com/openai/math/blob/main/preprints/Sharp-binary-information-contraction-on-the-discrete-cube-September-24-2026/main.pdf}{Sharp binary-information contraction on the discrete cube}, September 24, 2026; abstract in the official manuscript catalogue.
+\bibitem{OpenAIHellinger} OpenAI,
+\href{https://github.com/openai/math/blob/main/preprints/Hellinger-contraction-with-arbitrary-Boolean-output-bias-September-24-2026/main.pdf}{Hellinger contraction with arbitrary Boolean output bias}, September 24, 2026; abstract in the official manuscript catalogue.
+\bibitem{OpenAIScope} OpenAI,
+\href{https://github.com/openai/math/blob/main/lean/docs/119.md}{Family 119: formalization scope}, accessed October 11, 2026.
+\bibitem{OpenAIThorp} OpenAI,
+Optimal-order mixing of the Thorp shuffle, September 26, 2026;
+\href{https://github.com/long-mathematics/nonuniform-random-permutations/blob/main/third_party/openai-thorp/README.md}{pinned-source provenance in the permutation repository}.
+\end{thebibliography}
+\end{document}
+

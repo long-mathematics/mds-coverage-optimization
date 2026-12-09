@@ -1,0 +1,3403 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\title{Active-Uniform Laws for Nonuniform Coverage Depth in DNA Storage}
+\author{Christopher D. Long}
+\date{}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\newtheorem{conjecture}{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\DeclareMathOperator{\Poisson}{Poisson}
+\DeclareMathOperator{\Bernoulli}{Bernoulli}
+\DeclareMathOperator{\Multinomial}{Multinomial}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Bin}{Bin}
+\DeclareMathOperator{\supp}{supp}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pbb}{\mathbb P}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\1}{\mathbf 1}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This paper develops a nonuniform coverage-depth calculus for DNA storage systems with hard-threshold strand recovery and MDS outer codes.  We first analyze a fixed nonuniform sampling distribution, prove Poissonized and fixed-read identities, give an exact Poisson-binomial dynamic program, and derive concentration bounds.  We then isolate the terminal low-count cloud as the governing object, prove that uniform sampling uniquely minimizes the missing cloud in the one-read threshold case, and characterize the active-uniform minimizers of the expected terminal cloud for higher thresholds.  The main result proves the full active-uniform theorem for the MDS success probability: among all sampling laws with fixed total Poissonized read depth, an optimal law is uniform on some active support, and the remaining optimization is the one-dimensional discrete search over the active support size.  The later sections add random-environment and empirical plug-in guarantees, arbitrary upward-closed recovery families, general monotone recovery curves, nonuniform posterior identities for motif-subset channels, radial orbit reductions, orbit-level optimality certificates, and nonuniform likelihood initialization for sum-product decoding.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}
+
+DNA storage systems encode digital information into synthetic DNA strands and retrieve it by sequencing a sample of molecules.  The basic architecture has been demonstrated in several foundational works, including Church, Gao and Kosuri \cite{ChurchGaoKosuri2012}, Goldman et al. \cite{Goldman2013}, Yazdi, Gabrys and Milenkovic \cite{YazdiGabrysMilenkovic2017}, and Organick et al. \cite{Organick2018}.  One of the resulting mathematical problems is a coverage-depth problem: given a read budget, a nonuniform sampling distribution over strands, a strand-recovery rule, and an outer error-correcting code, what allocation of read intensity maximizes the probability of recovering the stored information?  The coverage-depth viewpoint was developed explicitly by Bar-Lev, Sabary, Gabrys and Yaakobi \cite{BarLevSabaryGabrysYaakobi2025}; the present paper studies the nonuniform optimization problem that arises when the read allocation itself is variable.
+
+We use a Poissonized read model.  If strand \(i\) receives independent Poisson read count \(N_i\) with mean \(\lambda_i\), then hard-threshold recovery at depth \(t\) has probability
+\[
+  \phi_t(\lambda_i)=\Pbb(\Poisson(\lambda_i)\ge t).
+\]
+For an outer \([n,k]\) MDS code, recovery succeeds exactly when at least \(k\) strands are recovered; background on MDS codes and classical coding theory may be found in MacWilliams and Sloane \cite{MacWilliamsSloane1977}.  Thus, after Poissonization, the central success probability is the Poisson-binomial tail
+\[
+  \Pbb\left(\sum_{i=1}^n B_i\ge k\right),
+  \qquad B_i\sim \Bernoulli(\phi_t(\lambda_i))
+\]
+with independent Bernoulli variables and fixed total intensity \(\sum_i\lambda_i=M\).
+
+The paper has two main optimization results.  The first concerns the expected terminal low-count cloud
+\[
+  \Lambda_t(M;\lambda)=\sum_i \psi_t(\lambda_i),
+  \qquad \psi_t(\lambda)=\Pbb(\Poisson(\lambda)<t).
+\]
+For \(t=1\), Jensen's inequality gives full uniformity.  For \(t\ge2\), \(\psi_t\) is not globally convex, and the optimal law may deliberately leave some strands inactive.  We prove a two-point radial-collapse theorem and show that every global minimizer is active-uniform: for some support size \(q\), exactly \(q\) coordinates equal \(M/q\) and all others are zero.  The original \(n\)-variable optimization reduces to a finite search over \(q\).
+
+The second and principal result treats the full MDS success probability, which is nonseparable and substantially harder.  We prove that the same active-uniform principle still holds:
+\[
+  \max_{\lambda_i\ge0,\ \sum_i\lambda_i=M}
+  \Pbb\left(\sum_i B_i\ge k\right)
+  =
+  \max_{q=k,\ldots,n}
+  \Pbb\left(\Bin(q,\phi_t(M/q))\ge k\right).
+\]
+The proof combines support-shadow KKT equations, pair-shadow reductions of Poisson-binomial tails, log-concavity of Poisson-binomial mass sequences, a marginal-ratio unimodality theorem, a second-variation exclusion of two-level local maxima, and a one-dimensional root-curve monotonicity argument.  Standard log-concavity tools used along the way include Pr\'ekopa's theorem for marginals of log-concave functions \cite{Prekopa1973} and Newton-inequality consequences for real-rooted probability generating functions; see also Liggett \cite{Liggett1997} for ultra-log-concavity of Bernoulli convolutions.
+
+The remaining sections record fixed-read transfer bounds, concentration guarantees, random-environment and empirical plug-in extensions, general upward-closed recovery families, and posterior and capacity identities for motif-subset channels.  These extensions are included to make the coverage calculus usable beyond the idealized fixed-distribution MDS model, while the two active-uniform theorems form the main mathematical core of the paper.
+
+\section{Model and notation}
+
+Let \([n]=\{1,\ldots,n\}\).  A DNA storage system contains \(n\) designed strands.  Reads are assigned to strands according to a sampling distribution
+\[
+  p=(p_1,\ldots,p_n),\qquad p_i\ge 0,
+  \qquad \sum_{i=1}^n p_i=1.
+\]
+The distribution \(p\) is allowed to be nonuniform.  Throughout the first part of the paper, \(p\) is fixed.  Later, in Section \ref{sec:random-environments}, \(p\) is replaced by a random molecular environment.
+
+We use two read-count models.
+
+\begin{definition}[Fixed-read model]
+For \(m\in \N\), let
+\[
+  C^{(m)}=(C_1^{(m)},\ldots,C_n^{(m)})
+\]
+be the count vector from exactly \(m\) independent reads, each assigned to strand \(i\) with probability \(p_i\).  Thus
+\[
+  C^{(m)}\sim \Multinomial(m;p_1,\ldots,p_n).
+\]
+\end{definition}
+
+\begin{definition}[Poissonized model]
+For mean read depth \(M\ge 0\), let the total number of reads be
+\[
+  N\sim \Poisson(M).
+\]
+Conditional on \(N\), the \(N\) reads are independent and are assigned according to \(p\).  Let
+\[
+  N_i=\#\{\text{reads assigned to strand }i\}.
+\]
+Then, by Poisson splitting,
+\[
+  N_i\sim \Poisson(Mp_i),\qquad i=1,\ldots,n,
+\]
+independently.
+\end{definition}
+
+The main hard-threshold recovery model is the following.  Fix an integer \(t\ge 1\).  Strand \(i\) is recovered if and only if it receives at least \(t\) reads:
+\[
+  \text{strand }i\text{ recovered}\quad \Longleftrightarrow\quad N_i\ge t.
+\]
+This is the deterministic threshold model.  We also record a more general strand-wise recovery function in Theorem \ref{thm:poissonized-identity}; the hard-threshold model is the main case used in the terminal-cloud results.
+
+An outer \([n,k]\) MDS code is assumed.  Hence the stored information is recoverable if and only if at least \(k\) of the \(n\) strands are recovered; see \cite{MacWilliamsSloane1977} for standard background on MDS codes.
+
+For \(t\ge1\), define the Poisson upper-tail and lower-tail functions
+\[
+  \phi_t(\lambda)
+  =\Pbb(\Poisson(\lambda)\ge t)
+  =1-e^{-\lambda}\sum_{r=0}^{t-1}\frac{\lambda^r}{r!},
+\]
+\[
+  \psi_t(\lambda)
+  =\Pbb(\Poisson(\lambda)<t)
+  =e^{-\lambda}\sum_{r=0}^{t-1}\frac{\lambda^r}{r!}.
+\]
+
+Thus \(\phi_t(\lambda)+\psi_t(\lambda)=1\).
+
+\begin{remark}[Scope of the model]
+The first results below deliberately analyze a clean \emph{quenched} coverage-depth model.  Conditional on a fixed sampling law \(p\), reads are independent draws from \(p\), reads are assumed to be assigned to their originating strands without ambiguity, and an outer \([n,k]\) MDS code is used, so that any \(k\) recovered strands suffice.  Synthesis bias, PCR stochasticity, storage dilution, and other molecular effects enter this first layer only through the sampling law \(p\).  Section \ref{sec:random-environments} then allows \(p\) itself to be random.
+
+The hard-threshold rule \(N_i\ge t\) is the main deterministic recovery model.  It matches the standard coverage-depth idealization in which a cluster is usable once it has enough reads.  A more realistic strand-recovery curve \(s_i(r)\) can be incorporated in Theorem \ref{thm:poissonized-identity} and Theorem \ref{thm:dp}; however, the de-Poissonization sandwich in Theorem \ref{thm:depoissonization} is stated for increasing count events, and therefore applies most directly to deterministic monotone recovery rules such as \(N_i\ge t\).
+
+This paper does not model barcode misassignment, clustering errors, or joint reconstruction failures explicitly.  Such effects can be folded into empirical recovery functions or treated in a more detailed readout kernel.  The purpose here is to isolate the nonuniform coverage-depth component and the terminal low-count cloud that it creates.
+
+The monotonicity assumptions used below are intentional.  The fixed-read de-Poissonization arguments rely on success being an increasing function of the count vector, either through the hard threshold \(N_i\ge t\) or through nondecreasing recovery curves \(s_i(r)\).  If additional reads can degrade reconstruction, for example through interference, decoder saturation, or an explicitly nonmonotone consensus procedure, then the monotone coupling used in Theorems \ref{thm:depoissonization} and \ref{thm:general-recovery-curves} does not apply without further modification.
+
+\end{remark}
+
+\section{Fixed nonuniform sampling}
+
+\begin{theorem}[Poissonized coverage identity]\label{thm:poissonized-identity}
+Fix a probability vector \(p=(p_1,\ldots,p_n)\), a mean read depth \(M\ge0\), and strand-recovery functions
+\[
+  s_i:\N\to[0,1],\qquad i=1,\ldots,n.
+\]
+In the Poissonized model, assume that strand \(i\), given \(r\) reads, is successfully reconstructed with probability \(s_i(r)\), and that conditional on the read counts the strand-reconstruction decisions are independent across \(i\).  Define
+\[
+  \theta_i(M)
+  =\sum_{r=0}^{\infty}s_i(r)e^{-Mp_i}\frac{(Mp_i)^r}{r!}.
+\]
+Let an outer \([n,k]\) MDS code be used.  Then
+\[
+  \Pbb_{p,M}(\mathrm{success})
+  =\Pbb\left(\sum_{i=1}^n B_i\ge k\right),
+\]
+where \(B_1,\ldots,B_n\) are independent Bernoulli random variables with
+\[
+  B_i\sim \Bernoulli(\theta_i(M)).
+\]
+Equivalently,
+\[
+  \Pbb_{p,M}(\mathrm{success})
+  =\sum_{j=k}^{n}[u^j]\prod_{i=1}^n
+  \bigl(1-\theta_i(M)+\theta_i(M)u\bigr).
+\]
+In the hard-threshold model \(s_i(r)=\1_{\{r\ge t\}}\),
+\[
+  \theta_i(M)=\phi_t(Mp_i)
+  =1-e^{-Mp_i}\sum_{r=0}^{t-1}\frac{(Mp_i)^r}{r!}.
+\]
+\end{theorem}
+
+\begin{proof}
+Conditional on the total read count \(N\), the vector \((N_1,\ldots,N_n)\) is multinomial.  Since \(N\sim\Poisson(M)\), Poisson splitting gives independent counts
+\[
+  N_i\sim\Poisson(Mp_i),\qquad i=1,\ldots,n.
+\]
+For completeness, this follows from the joint probability generating function:
+\[
+\begin{aligned}
+  \E\left[\prod_{i=1}^n z_i^{N_i}\right]
+  &=\E\left[\left(\sum_{i=1}^n p_i z_i\right)^N\right]  \\
+  &=\exp\left(M\left(\sum_{i=1}^n p_i z_i-1\right)\right)  \\
+  &=\prod_{i=1}^n \exp\left(Mp_i(z_i-1)\right).
+\end{aligned}
+\]
+This factorization is the product of the probability generating functions of independent random variables with laws \(\Poisson(Mp_i)\).
+
+Let \(A_i\) be the event that strand \(i\) is reconstructed.  By the recovery-function assumption,
+\[
+  \Pbb(A_i\mid N_i=r)=s_i(r).
+\]
+Therefore
+\[
+\begin{aligned}
+  \Pbb(A_i)
+  &=\sum_{r=0}^{\infty}\Pbb(A_i\mid N_i=r)\Pbb(N_i=r) \\
+  &=\sum_{r=0}^{\infty}s_i(r)e^{-Mp_i}\frac{(Mp_i)^r}{r!}
+  =\theta_i(M).
+\end{aligned}
+\]
+The independence of the counts, together with the assumed conditional independence of reconstruction decisions, implies that the indicators \(B_i=\1_{A_i}\) are independent Bernoulli random variables with parameters \(\theta_i(M)\).
+
+An \([n,k]\) MDS code recovers the stored information from any \(k\) reconstructed strands.  Thus success is exactly the event \(\sum_i B_i\ge k\), proving the first identity.  The coefficient formula follows from the probability generating function
+\[
+  \E\left[u^{\sum_i B_i}\right]
+  =\prod_{i=1}^n(1-\theta_i(M)+\theta_i(M)u).
+\]
+For the hard threshold, \(s_i(r)=\1_{\{r\ge t\}}\), so \(\theta_i(M)=\Pbb(\Poisson(Mp_i)\ge t)=\phi_t(Mp_i)\).  This completes the proof.
+\end{proof}
+
+\begin{theorem}[Fixed-read de-Poissonization sandwich]\label{thm:depoissonization}
+Let \(A\subseteq\N^n\) be an increasing event: if \(c\in A\) and \(c'\ge c\) coordinatewise, then \(c'\in A\).  Define
+\[
+  P_m(A)=\Pbb(C^{(m)}\in A),
+\]
+where \(C^{(m)}\sim\Multinomial(m;p_1,\ldots,p_n)\), and
+\[
+  \Pi_\lambda(A)=\Pbb(Z^{(\lambda)}\in A),
+\]
+where \(Z_i^{(\lambda)}\sim\Poisson(\lambda p_i)\) independently.  Then for every fixed-read count \(m\in\N\) and every \(0<\varepsilon<1\),
+\[
+  \Pi_{(1-\varepsilon)m}(A)
+  -\exp\{-m[-\log(1-\varepsilon)-\varepsilon]\}
+  \le P_m(A),
+\]
+and
+\[
+  P_m(A)
+  \le \Pi_{(1+\varepsilon)m}(A)
+  +\exp\{-m[\varepsilon-\log(1+\varepsilon)]\}.
+\]
+\end{theorem}
+
+\begin{proof}
+Let \((\xi_r)_{r\ge1}\) be independent \([n]\)-valued random variables with \(\Pbb(\xi_r=i)=p_i\).  Define
+\[
+  C_i^{(m)}=\sum_{r=1}^m\1_{\{\xi_r=i\}}.
+\]
+Thus \(C^{(m)}\sim\Multinomial(m;p)\).  If \(T_\lambda\sim\Poisson(\lambda)\), independent of the \(\xi_r\)'s, then \(C^{(T_\lambda)}\) has independent Poisson coordinates with means \(\lambda p_i\).
+
+Set \(\lambda_-=(1-\varepsilon)m\).  If \(T_{\lambda_-}\le m\), then
+\[
+  C^{(T_{\lambda_-})}\le C^{(m)}
+\]
+coordinatewise.  Since \(A\) is increasing,
+\[
+  C^{(T_{\lambda_-})}\in A \text{ and } T_{\lambda_-}\le m
+  \quad\Longrightarrow\quad C^{(m)}\in A.
+\]
+Therefore
+\[
+  \Pi_{\lambda_-}(A)\le P_m(A)+\Pbb(T_{\lambda_-}>m),
+\]
+so
+\[
+  P_m(A)\ge \Pi_{\lambda_-}(A)-\Pbb(T_{\lambda_-}>m).
+\]
+The Chernoff upper tail bound for \(T\sim\Poisson(\lambda_-)\) gives
+\[
+  \Pbb(T\ge m)
+  \le \exp\left[-\left(m\log\frac{m}{\lambda_-}-m+\lambda_-\right)\right].
+\]
+Since \(\lambda_-=(1-\varepsilon)m\), the exponent equals
+\[
+  m[-\log(1-\varepsilon)-\varepsilon].
+\]
+This proves the lower sandwich bound.
+
+Now set \(\lambda_+=(1+\varepsilon)m\).  If \(T_{\lambda_+}\ge m\), then
+\[
+  C^{(m)}\le C^{(T_{\lambda_+})}
+\]
+coordinatewise.  Hence
+\[
+  \{C^{(m)}\in A\}
+  \subseteq \{T_{\lambda_+}<m\}\cup\{C^{(T_{\lambda_+})}\in A\}.
+\]
+Thus
+\[
+  P_m(A)\le \Pbb(T_{\lambda_+}<m)+\Pi_{\lambda_+}(A).
+\]
+For \(T\sim\Poisson(\lambda_+)\), Chernoff's lower tail bound gives
+\[
+  \Pbb(T\le m)
+  \le \exp\left[-\left(\lambda_+-m+m\log\frac{m}{\lambda_+}\right)\right].
+\]
+Since \(\lambda_+=(1+\varepsilon)m\), this exponent is
+\[
+  m[\varepsilon-\log(1+\varepsilon)].
+\]
+The upper sandwich follows.
+\end{proof}
+
+\begin{corollary}[Fixed-read hard-threshold coverage sandwich]\label{cor:fixed-read-sandwich}
+For the hard-threshold success event
+\[
+  A_{k,t}=\{c\in\N^n:\#\{i:c_i\ge t\}\ge k\},
+\]
+let
+\[
+  P_m^{(k,t)}=\Pbb(C^{(m)}\in A_{k,t})
+\]
+be the fixed-read success probability for an integer fixed-read count \(m\).  Let
+\[
+  \Pi_{\lambda}^{(k,t)}=
+  \Pbb\left(\sum_{i=1}^n B_i^{(\lambda)}\ge k\right),
+\]
+where the \(B_i^{(\lambda)}\) are independent Bernoulli variables with
+\[
+  \Pbb(B_i^{(\lambda)}=1)=\phi_t(\lambda p_i).
+\]
+Then, for every \(0<\varepsilon<1\),
+\[
+  \Pi_{(1-\varepsilon)m}^{(k,t)}
+  -\exp\{-m[-\log(1-\varepsilon)-\varepsilon]\}
+  \le P_m^{(k,t)},
+\]
+\[
+  P_m^{(k,t)}
+  \le
+  \Pi_{(1+\varepsilon)m}^{(k,t)}
+  +\exp\{-m[\varepsilon-\log(1+\varepsilon)]\}.
+\]
+Thus every Poissonized hard-threshold read-depth guarantee transfers to the fixed-read model after an arbitrarily small multiplicative slack in the read depth, up to the displayed Poisson-tail errors.
+\end{corollary}
+
+\begin{proof}
+The event \(A_{k,t}\) is increasing in the count vector.  The Poissonized success probability at mean \(\lambda\) is exactly \(\Pi_\lambda^{(k,t)}\), by Poisson splitting and Theorem \ref{thm:poissonized-identity}.  The result is therefore Theorem \ref{thm:depoissonization} applied to \(A_{k,t}\).
+\end{proof}
+
+\begin{theorem}[Poisson-binomial dynamic program]\label{thm:dp}
+Let
+\[
+  S_M=\sum_{i=1}^n B_i(M),
+  \qquad B_i(M)\sim\Bernoulli(\theta_i(M))
+\]
+be independent, with \(\theta_i(M)\) as in Theorem \ref{thm:poissonized-identity}.  For an \([n,k]\) MDS outer code,
+\[
+  P_{\mathrm{succ}}(M)=\Pbb(S_M\ge k).
+\]
+This probability can be computed exactly from \(\theta_1(M),\ldots,\theta_n(M)\) in \(O(nk)\) arithmetic operations and \(O(k)\) memory.
+
+More explicitly, define \(d_i(j)\) for \(0\le i\le n\) and \(0\le j\le k-1\) by
+\[
+  d_i(j)=\Pbb\left(\sum_{h=1}^i B_h(M)=j\right).
+\]
+Initialize \(d_0(0)=1\) and \(d_0(j)=0\) for \(j\ge1\).  Then
+\[
+  d_i(j)=(1-\theta_i(M))d_{i-1}(j)+\theta_i(M)d_{i-1}(j-1),
+\]
+where \(d_{i-1}(-1)=0\).  Finally,
+\[
+  P_{\mathrm{succ}}(M)=1-\sum_{j=0}^{k-1}d_n(j).
+\]
+If each \(s_i(r)\) is nondecreasing in \(r\), then \(P_{\mathrm{succ}}(M)\) is nondecreasing in \(M\).  Since each \(	heta_i(M)\) is continuous in \(M\) and the Poisson-binomial tail is a polynomial in the \(	heta_i(M)\)'s, \(P_{\mathrm{succ}}(M)\) is continuous.  Hence a desired Poissonized read depth can be found to any prescribed accuracy by bisection.
+\end{theorem}
+
+\begin{proof}
+Let \(S_i=\sum_{h=1}^iB_h(M)\).  Since \(S_0=0\), the initialization is clear.  For \(i\ge1\), condition on \(B_i(M)\):
+\[
+\begin{aligned}
+  d_i(j)&=\Pbb(S_{i-1}+B_i(M)=j) \\
+  &=(1-\theta_i(M))d_{i-1}(j)+\theta_i(M)d_{i-1}(j-1).
+\end{aligned}
+\]
+Thus the recurrence computes \(\Pbb(S_M=j)\) for \(0\le j\le k-1\).  Failure is \(S_M\le k-1\), so
+\[
+  P_{\mathrm{succ}}(M)=1-\sum_{j=0}^{k-1}d_n(j).
+\]
+The recurrence has \(n\) stages and \(k\) states per stage, and only the previous stage is needed, giving \(O(nk)\) arithmetic operations and \(O(k)\) memory.
+
+For monotonicity, assume each \(s_i\) is nondecreasing.  If \(0\le M_1\le M_2\), couple
+\[
+  N_i(M_2)=N_i(M_1)+N_i',
+\]
+where \(N_i(M_1)\sim\Poisson(M_1p_i)\) and \(N_i'\sim\Poisson((M_2-M_1)p_i)\) independently.  Then \(N_i(M_2)\ge N_i(M_1)\) almost surely, so
+\[
+  s_i(N_i(M_2))\ge s_i(N_i(M_1))
+\]
+almost surely, and \(\theta_i(M_2)\ge\theta_i(M_1)\).  Coupling Bernoulli variables by independent uniforms shows \(S_{M_1}\le S_{M_2}\) almost surely.  Hence \(\Pbb(S_{M_1}\ge k)\le\Pbb(S_{M_2}\ge k)\).
+\end{proof}
+
+\begin{remark}[Computational variants]
+The dynamic program above computes the lower tail \(\Pbb(S_M\le k-1)\) in \(O(nk)\) operations.  When the redundancy \(n-k\) is much smaller than \(k\), it is often preferable to work with the terminal defect count
+\[
+  U_{M,t}=\#\{i:N_i<t\}.
+\]
+Then success is \(U_{M,t}\le n-k\), and the analogous Poisson-binomial dynamic program has cost \(O(n(n-k+1))\).  For very large systems, the concentration bounds and terminal-cloud estimates below provide faster analytic surrogates for the exact dynamic program.
+\end{remark}
+
+\begin{theorem}[Concentration read-depth bound]\label{thm:concentration}
+In the Poissonized fixed-\(p\) model, let
+\[
+  S_M=\sum_{i=1}^nB_i(M),
+  \qquad B_i(M)\sim\Bernoulli(\theta_i(M))
+\]
+be independent.  Set
+\[
+  \mu(M)=\E S_M=\sum_{i=1}^n\theta_i(M),
+\]
+\[
+  v(M)=\Var(S_M)=\sum_{i=1}^n\theta_i(M)(1-\theta_i(M)).
+\]
+If \(\mu(M)>k\), then
+\[
+  \Pbb(S_M<k)
+  \le
+  \exp\left(
+  -\frac{(\mu(M)-k)^2}{2v(M)+\frac23(\mu(M)-k)}
+  \right).
+\]
+Consequently, for \(0<\delta<1\), if
+\[
+  \mu(M)-k
+  \ge
+  \sqrt{2v(M)\log(1/\delta)}+\frac23\log(1/\delta),
+\]
+then
+\[
+  \Pbb(S_M\ge k)\ge1-\delta.
+\]
+\end{theorem}
+
+\begin{proof}
+Write \(\theta_i=\theta_i(M)\), \(S=S_M\), \(\mu=\mu(M)\), and \(v=v(M)\).  Let
+\[
+  X_i=B_i-\theta_i.
+\]
+Then \(X_i\) are independent, mean-zero, satisfy \(|X_i|\le1\), and
+\[
+  \sum_i\Var(X_i)=v.
+\]
+Bernstein's inequality \cite[Chapter~2]{BoucheronLugosiMassart2013} gives, for \(a>0\),
+\[
+  \Pbb\left(\sum_i X_i\le -a\right)
+  \le
+  \exp\left(-\frac{a^2}{2v+\frac23a}\right).
+\]
+Taking \(a=\mu-k>0\), the event \(S<k\) is contained in \(\{S-\mu\le-(\mu-k)\}\), proving the first bound.
+
+Let \(L=\log(1/\delta)\).  If
+\[
+  a:=\mu-k\ge \sqrt{2vL}+\frac23L,
+\]
+then
+\[
+  \frac{a^2}{2v+\frac23a}\ge L.
+\]
+Indeed, the left side is increasing in \(a>0\), and at \(a_0=\sqrt{2vL}+\frac23L\) the inequality follows by direct expansion.  Therefore \(\Pbb(S<k)\le e^{-L}=\delta\).
+\end{proof}
+
+\section{Terminal-cloud formulation}
+
+\begin{theorem}[Terminal low-count cloud]\label{thm:terminal-cloud}
+Work in the Poissonized fixed-\(p\) hard-threshold model.  Let
+\[
+  N_i\sim\Poisson(Mp_i),\qquad i=1,\ldots,n,
+\]
+independently.  Fix \(t\ge1\), and define defect indicators
+\[
+  D_i=\1_{\{N_i<t\}},
+\]
+with terminal defect cloud
+\[
+  U_{M,t}=\sum_{i=1}^nD_i.
+\]
+Set
+\[
+  \Lambda_t(M;p)=\E U_{M,t}
+  =\sum_{i=1}^n\psi_t(Mp_i),
+\]
+\[
+  V_t(M;p)=\Var(U_{M,t})
+  =\sum_{i=1}^n\psi_t(Mp_i)(1-\psi_t(Mp_i)).
+\]
+For an \([n,k]\) MDS outer code, decoding succeeds iff
+\[
+  U_{M,t}\le n-k.
+\]
+Moreover, for every \(s>0\),
+\[
+  \Pbb(U_{M,t}\ge \Lambda_t(M;p)+s)
+  \le
+  \exp\left(-\frac{s^2}{2V_t(M;p)+\frac23s}\right),
+\]
+and
+\[
+  \Pbb(U_{M,t}\le \Lambda_t(M;p)-s)
+  \le
+  \exp\left(-\frac{s^2}{2V_t(M;p)+\frac23s}\right).
+\]
+Consequently, if \(\Lambda_t(M;p)<n-k\), then
+\[
+  \Pbb(\mathrm{failure})
+  \le
+  \exp\left(
+  -\frac{(n-k-\Lambda_t(M;p))^2}{2V_t(M;p)+\frac23(n-k-\Lambda_t(M;p))}
+  \right).
+\]
+For \(t=1\),
+\[
+  \Lambda_1(M;p)=\sum_{i=1}^n e^{-Mp_i}.
+\]
+\end{theorem}
+
+\begin{proof}
+The indicators \(D_i\) are independent Bernoulli random variables with
+\[
+  \Pbb(D_i=1)=\Pbb(\Poisson(Mp_i)<t)=\psi_t(Mp_i).
+\]
+Therefore
+\[
+  \E U_{M,t}=\sum_i\psi_t(Mp_i)=\Lambda_t(M;p),
+\]
+\[
+  \Var(U_{M,t})=\sum_i\psi_t(Mp_i)(1-\psi_t(Mp_i))=V_t(M;p).
+\]
+The number of recovered strands is \(n-U_{M,t}\).  An \([n,k]\) MDS code succeeds exactly when \(n-U_{M,t}\ge k\), equivalently \(U_{M,t}\le n-k\).
+
+For concentration, apply Bernstein's inequality to the centered independent variables
+\[
+  X_i=D_i-\psi_t(Mp_i).
+\]
+They are mean-zero, satisfy \(|X_i|\le1\), and have total variance \(V_t(M;p)\).  This gives the two stated tail bounds.  Taking \(s=n-k-\Lambda_t(M;p)>0\) gives the failure bound.  Finally, for \(t=1\), \(\psi_1(\lambda)=e^{-\lambda}\), so \(\Lambda_1(M;p)=\sum_i e^{-Mp_i}\).
+\end{proof}
+
+\begin{theorem}[Uniform benchmark and perturbative bias penalty]\label{thm:uniform-penalty}
+Work in the Poissonized fixed-\(p\) model with hard threshold \(t=1\).  Then, for every probability vector \(p=(p_1,\ldots,p_n)\) and every \(M>0\),
+\[
+  \Lambda_1(M;p)=\sum_{i=1}^n e^{-Mp_i}
+  \ge n e^{-M/n}.
+\]
+Equality holds if and only if \(p_i=1/n\) for every \(i\).
+
+Moreover, suppose
+\[
+  p_i=\frac{1+\varepsilon_i}{n},
+  \qquad \sum_{i=1}^n\varepsilon_i=0,
+  \qquad \varepsilon_i>-1.
+\]
+Let
+\[
+  \alpha=\frac{M}{n},\qquad
+  \sigma_2=\frac1n\sum_{i=1}^n\varepsilon_i^2,
+\]
+\[
+  \sigma_3=\frac1n\sum_{i=1}^n|\varepsilon_i|^3,
+  \qquad
+  \delta_\infty=\max_i|\varepsilon_i|.
+\]
+Then
+\[
+  \Lambda_1(M;p)
+  =n e^{-\alpha}\left(1+\frac{\alpha^2}{2}\sigma_2+R\right),
+\]
+where
+\[
+  |R|\le \frac{\alpha^3}{6}e^{\alpha\delta_\infty}\sigma_3.
+\]
+\end{theorem}
+
+\begin{proof}
+The function \(f(x)=e^{-Mx}\) is strictly convex on \([0,\infty)\).  Jensen's inequality gives
+\[
+  \frac1n\sum_{i=1}^n e^{-Mp_i}
+  \ge e^{-M(\frac1n\sum_i p_i)}=e^{-M/n}.
+\]
+Thus \(\Lambda_1(M;p)\ge n e^{-M/n}\).  Strict convexity gives equality if and only if all \(p_i\) are equal, hence iff \(p_i=1/n\) for every \(i\).
+
+For the expansion, write \(\alpha=M/n\).  Then
+\[
+  e^{-Mp_i}=e^{-\alpha}e^{-\alpha\varepsilon_i},
+\]
+so
+\[
+  \Lambda_1(M;p)=e^{-\alpha}\sum_{i=1}^n e^{-\alpha\varepsilon_i}.
+\]
+Taylor's formula gives
+\[
+  e^{-x}=1-x+\frac{x^2}{2}+\rho(x),
+  \qquad |\rho(x)|\le \frac{|x|^3}{6}e^{|x|}.
+\]
+Taking \(x=\alpha\varepsilon_i\), summing over \(i\), and using \(\sum_i\varepsilon_i=0\), gives
+\[
+  \sum_i e^{-\alpha\varepsilon_i}
+  =n+\frac{\alpha^2}{2}\sum_i\varepsilon_i^2+\sum_i\rho_i,
+\]
+with
+\[
+  |\rho_i|\le \frac{\alpha^3}{6}e^{\alpha\delta_\infty}|\varepsilon_i|^3.
+\]
+After factoring out \(n e^{-\alpha}\), the stated expansion and remainder bound follow.
+\end{proof}
+
+
+\subsection{The one-read benchmark and the higher-threshold transition}
+
+\begin{proposition}[Why the one-read threshold is special]\label{prop:tge2-not-uniform}
+The uniform-minimization statement in Theorem \ref{thm:uniform-penalty} is specific to the one-read threshold \(t=1\).  For \(t\ge2\), the function
+\[
+  \psi_t(\lambda)=e^{-\lambda}\sum_{r=0}^{t-1}\frac{\lambda^r}{r!}
+\]
+is not globally convex.  More precisely, for \(t\ge2\),
+\[
+  \psi_t''(\lambda)=
+  \frac{e^{-\lambda}\lambda^{t-2}}{(t-1)!}\bigl(\lambda-(t-1)\bigr).
+\]
+Consequently \(\psi_t\) is concave on \((0,t-1)\) and convex on \((t-1,\infty)\).  Thus the Jensen argument used for \(t=1\) does not extend to all read depths.  In fact, uniform sampling need not minimize the expected low-count cloud \(\Lambda_t(M;p)\) for \(t\ge2\).
+\end{proposition}
+
+\begin{proof}
+For \(t\ge1\), differentiating
+\[
+  \psi_t(\lambda)=e^{-\lambda}\sum_{r=0}^{t-1}\frac{\lambda^r}{r!}
+\]
+gives
+\[
+  \psi_t'(\lambda)=-e^{-\lambda}\frac{\lambda^{t-1}}{(t-1)!}.
+\]
+Differentiating once more yields, for \(t\ge2\),
+\[
+  \psi_t''(\lambda)=
+  \frac{e^{-\lambda}\lambda^{t-2}}{(t-1)!}\bigl(\lambda-(t-1)\bigr).
+\]
+The sign assertion follows immediately.
+
+The failure of global minimization by the uniform law can already be seen for \(n=2\), \(t=2\), and \(M=1\).  At the uniform law \(p=(1/2,1/2)\),
+\[
+  \Lambda_2(1;p)=2e^{-1/2}\left(1+\frac12\right)=3e^{-1/2}\approx1.8196.
+\]
+At the nonuniform law \(p=(1,0)\),
+\[
+  \Lambda_2(1;p)=e^{-1}(1+1)+1=1+2e^{-1}\approx1.7358.
+\]
+Therefore \(\Lambda_2(1;(1,0))<\Lambda_2(1;(1/2,1/2))\), so uniform sampling does not globally minimize the expected two-read low-count cloud.
+\end{proof}
+
+\begin{remark}
+The preceding proposition does not say that uniform sampling is irrelevant for \(t\ge2\).  It says only that the particular objective \(\E U_{M,t}=\Lambda_t(M;p)\) is no longer globally minimized by Jensen.  The optimal distribution may depend on the read-depth regime, on the code redundancy \(n-k\), and on whether the objective is expected defect count, full-recovery probability, MDS success probability, or posterior information.
+\end{remark}
+
+\subsection{Radial collapse and active-uniform terminal-cloud minimizers}
+
+The next lemma is the two-point radial collapse mechanism behind the higher-threshold optimization.  It says that, when two coordinates have a fixed total read intensity, the best way to reduce the expected low-count contribution is always one of three radial endpoints: put all intensity on one coordinate, put all intensity on the other, or split it equally.
+
+\begin{lemma}[Two-point radial collapse]\label{lem:two-point-radial-collapse}
+Fix \(t\ge2\) and \(S>0\).  Define
+\[
+  h_S(a)=\psi_t(a)+\psi_t(S-a),\qquad 0\le a\le S.
+\]
+Then every minimum of \(h_S\) on \([0,S]\) occurs at one of
+\[
+  a=0,\qquad a=S/2,\qquad a=S.
+\]
+Equivalently, if \(0<a<S\) and \(a\ne S/2\), then there is a point
+\[
+  b\in\{0,S/2,S\}
+\]
+such that
+\[
+  h_S(b)<h_S(a).
+\]
+\end{lemma}
+
+\begin{proof}
+We have
+\[
+  \psi_t'(\lambda)=-e^{-\lambda}\frac{\lambda^{t-1}}{(t-1)!}.
+\]
+Set
+\[
+  g(\lambda)=e^{-\lambda}\lambda^{t-1},\qquad \lambda>0.
+\]
+The positive factor \((t-1)!^{-1}\) is irrelevant for locating critical points.  On \((0,S)\),
+\[
+  h_S'(a)=-g(a)+g(S-a).
+\]
+By the symmetry \(h_S(a)=h_S(S-a)\), it is enough to study \(0<a\le S/2\).  Put
+\[
+  G(a)=\log\frac{g(a)}{g(S-a)}
+  =(t-1)\log\frac{a}{S-a}+S-2a.
+\]
+Then
+\[
+  G'(a)=(t-1)\left(\frac1a+\frac1{S-a}\right)-2
+        =(t-1)\frac{S}{a(S-a)}-2,
+\]
+and
+\[
+  G''(a)=-(t-1)\frac{S(S-2a)}{a^2(S-a)^2}<0
+  \qquad(0<a<S/2).
+\]
+Thus \(G\) is strictly concave on \((0,S/2)\).  Moreover,
+\[
+  \lim_{a\downarrow0}G(a)=-\infty,
+  \qquad
+  G(S/2)=0.
+\]
+The critical points of \(h_S\) in \((0,S/2]\) are exactly the zeros of \(G\).  Since \(G\) is strictly concave and the superlevel set \(\{a:G(a)\ge0\}\) is an interval containing \(S/2\), either \(G(a)<0\) for all \(0<a<S/2\), or there is a unique \(a_0\in(0,S/2)\) such that
+\[
+  G(a)<0\quad(0<a<a_0),
+  \qquad
+  G(a)>0\quad(a_0<a<S/2).
+\]
+In the first case, \(g(a)<g(S-a)\), so \(h_S'(a)>0\) on \((0,S/2)\); hence the minimum on \([0,S/2]\) occurs at \(0\).  In the second case, \(h_S'(a)>0\) on \((0,a_0)\) and \(h_S'(a)<0\) on \((a_0,S/2)\); hence \(h_S\) first increases and then decreases, and the minimum on \([0,S/2]\) occurs at one of the endpoints \(0\) or \(S/2\).  By symmetry, the minimum on the whole interval \([0,S]\) occurs at one of \(0,S/2,S\).
+
+If \(0<a<S\) and \(a\ne S/2\), then \(a\) is not one of the three possible minimizers.  Therefore its value is strictly larger than the minimum over the three-point set \(\{0,S/2,S\}\), proving the final assertion.
+\end{proof}
+
+\begin{theorem}[Active-uniform minimizers for the expected terminal cloud]\label{thm:active-uniform-terminal-cloud}
+Fix \(n\ge2\), \(M>0\), and \(t\ge2\).  For \(p\in\Delta_n\), define
+\[
+  \Lambda_t(M;p)=\sum_{i=1}^n \psi_t(Mp_i),
+  \qquad
+  \psi_t(\lambda)=e^{-\lambda}\sum_{r=0}^{t-1}\frac{\lambda^r}{r!}.
+\]
+For \(q=1,\ldots,n\), set
+\[
+  \mathcal L_q(M)=(n-q)+q\psi_t(M/q).
+\]
+Then
+\[
+  \boxed{\min_{p\in\Delta_n}\Lambda_t(M;p)=\min_{1\le q\le n}\mathcal L_q(M).}
+\]
+Moreover, every global minimizer is, up to permutation, uniform on its positive support.  More precisely, if \(p^*\) minimizes \(\Lambda_t(M;\cdot)\), then there exists \(q\in\{1,\ldots,n\}\) such that exactly \(q\) coordinates of \(p^*\) are equal to \(1/q\), and all remaining coordinates are zero.  Conversely, if \(q\) minimizes \(\mathcal L_q(M)\), then every vector with exactly \(q\) entries equal to \(1/q\) and the remaining entries equal to zero is a global minimizer.
+\end{theorem}
+
+\begin{proof}
+Write
+\[
+  \lambda_i=Mp_i.
+\]
+Then \(\lambda_i\ge0\), \(\sum_i\lambda_i=M\), and
+\[
+  \Lambda_t(M;p)=\sum_{i=1}^n\psi_t(\lambda_i).
+\]
+Thus we minimize the continuous separable symmetric function
+\[
+  F(\lambda)=\sum_{i=1}^n\psi_t(\lambda_i)
+\]
+over the compact simplex
+\[
+  \Delta_{n,M}=\{\lambda\in[0,\infty)^n:\sum_i\lambda_i=M\}.
+\]
+A minimizer exists.
+
+Let \(\lambda^*\in\Delta_{n,M}\) be a global minimizer.  We first show that all positive coordinates of \(\lambda^*\) are equal.  Suppose not.  Then there exist indices \(i\ne j\) such that
+\[
+  \lambda_i^*>0,
+  \qquad
+  \lambda_j^*>0,
+  \qquad
+  \lambda_i^*\ne\lambda_j^*.
+\]
+Set
+\[
+  S=\lambda_i^*+\lambda_j^*.
+\]
+Holding all other coordinates fixed, the contribution of coordinates \(i,j\) is
+\[
+  h_S(\lambda_i^*)=\psi_t(\lambda_i^*)+\psi_t(S-\lambda_i^*).
+\]
+Since both coordinates are positive and unequal, \(\lambda_i^*\) is neither \(0\), nor \(S\), nor \(S/2\).  By Lemma \ref{lem:two-point-radial-collapse}, replacing this pair by one of
+\[
+  (0,S),\qquad (S,0),\qquad (S/2,S/2)
+\]
+strictly decreases the pair contribution.  This replacement preserves nonnegativity and the total sum \(M\), while strictly decreasing \(F\), contradicting the global minimality of \(\lambda^*\).
+
+Thus all positive coordinates of \(\lambda^*\) are equal.  If there are exactly \(q\) positive coordinates, their common value is \(M/q\).  Therefore, up to permutation,
+\[
+  \lambda^*=\left(\frac{M}{q},\ldots,\frac{M}{q},0,\ldots,0\right),
+\]
+with exactly \(q\) positive entries.  Its objective value is
+\[
+  q\psi_t(M/q)+(n-q)\psi_t(0).
+\]
+Since \(\psi_t(0)=1\), this equals
+\[
+  (n-q)+q\psi_t(M/q)=\mathcal L_q(M).
+\]
+Consequently every global minimizer has the active-uniform form, and the minimum value is \(\min_q \mathcal L_q(M)\).  Conversely, if \(q\) minimizes \(\mathcal L_q(M)\), then any vector with exactly \(q\) nonzero coordinates equal to \(1/q\) has objective value \(\mathcal L_q(M)=\min_r \mathcal L_r(M)\), and hence is a global minimizer.  Returning from \(\lambda_i=Mp_i\) to \(p_i\) proves the theorem.
+\end{proof}
+
+\begin{corollary}[One-dimensional active-support optimization]\label{cor:q-optimization}
+For fixed \(n,M,t\ge2\), define
+\[
+  \mathcal Q^*(M,t,n)=\arg\min_{1\le q\le n}\bigl\{(n-q)+q\psi_t(M/q)\bigr\}.
+\]
+Then the minimizers of \(p\mapsto\Lambda_t(M;p)\) are precisely the active-uniform laws with support size \(q\in\mathcal Q^*(M,t,n)\).  In particular, computing a terminal-cloud minimizer requires only the one-dimensional discrete search over \(q=1,\ldots,n\).
+\end{corollary}
+
+\begin{corollary}[When full uniformity minimizes the expected terminal cloud]
+For \(t\ge2\), the globally uniform distribution \(p_i=1/n\) minimizes \(\Lambda_t(M;p)\) if and only if
+\[
+  \mathcal L_n(M)\le \mathcal L_q(M)\qquad\text{for every }q=1,\ldots,n.
+\]
+Equivalently,
+\[
+  n\psi_t(M/n)\le (n-q)+q\psi_t(M/q)
+  \qquad\text{for every }q.
+\]
+\end{corollary}
+
+\begin{example}[Low read depth and deliberate sacrifice]
+Take \(n=2\), \(t=2\), and \(M=1\).  The two candidate active support sizes are
+\[
+  L_1(1)=1+\psi_2(1)=1+2e^{-1}\approx1.7358,
+\]
+and
+\[
+  L_2(1)=2\psi_2(1/2)=3e^{-1/2}\approx1.8196.
+\]
+Thus \(q^*=1\).  The expected two-read terminal cloud is minimized by sampling only one strand and leaving the other unprotected.  This illustrates why the higher-threshold objective is qualitatively different from the \(t=1\) case.
+\end{example}
+
+\begin{example}[Growth of the active support with read depth]
+Let \(n=10\) and \(t=2\).  Direct evaluation of
+\[
+  \mathcal L_q(M)=10-q+q\psi_2(M/q)
+\]
+gives the following representative minimizers:
+\[
+\begin{array}{c|c|c|c}
+M & q^* & L_{q^*}(M) & L_{10}(M)\\
+\hline
+5  & 3  & 8.5110 & 9.0980\\
+10 & 6  & 7.0220 & 7.3576\\
+20 & 10 & 4.0601 & 4.0601
+\end{array}
+\]
+At low read depth, the expected terminal cloud is minimized by protecting only a small active subset.  As read depth increases, the optimal active support expands, and eventually the full uniform distribution becomes optimal for this objective.
+\end{example}
+
+\begin{remark}[Water-filling interpretation]
+Theorem \ref{thm:active-uniform-terminal-cloud} gives a precise sacrifice principle for the expected low-count cloud when \(t\ge2\).  At low read depth it may be better, for this objective, to protect only an active subset of strands and leave the rest unprotected.  This resembles classical water-filling in that an allocation problem collapses to an active set and an equalization rule on that active set, but the direction is reversed: here inactive coordinates are deliberately sacrificed because the hard threshold makes small intensities inefficient.  For a fixed active support size \(q\), the optimal allocation is uniform on that active support, and the remaining optimization is the one-dimensional discrete minimization of \(\mathcal L_q(M)\).
+\end{remark}
+
+\subsection{Terminal-cloud minimization versus MDS success optimization}
+
+The active-uniform theorem optimizes the expected terminal defect count
+\[
+  \Lambda_t(M;p)=\E U_{M,t}.
+\]
+This is not the same objective as the actual MDS success probability
+\[
+  \Pbb(U_{M,t}\le n-k).
+\]
+A distribution can reduce the expected number of low-count strands by sacrificing some coordinates, while still performing poorly for a code that requires too many recovered strands.  For example, in the preceding \(n=2,t=2,M=1\) example, the active support size \(q=1\) minimizes \(\Lambda_2\), but it cannot give full recovery if \(k=2\), because one strand is never sampled.  Thus terminal-cloud minimization and MDS success optimization must be kept separate.
+
+The natural MDS-success analogue is to characterize
+\[
+  \max_{p\in\Delta_n}\Pbb\left(\sum_{i=1}^n \Bernoulli(\phi_t(Mp_i))\ge k\right).
+\]
+This is proved in Section \ref{sec:mds-success-modules}: the optimum is active-uniform, but the optimal active support size is selected by the binomial-tail objective rather than by the expected-cloud objective.
+
+\newpage
+\begin{theorem}[Abstract two-point collapse principle]
+\label{thm:abstract-two-point-collapse}
+Let $f:[0,\infty)\to\mathbb R$ be continuous.  Suppose that for every $S>0$, the function
+\[
+  h_S(a)=f(a)+f(S-a),\qquad 0\le a\le S,
+\]
+attains its minimum only among the three points
+\[
+  0,\qquad S/2,\qquad S.
+\]
+Then, for every $n\ge1$ and $M>0$,
+\[
+  \min_{\lambda_i\ge0,\ \sum_i\lambda_i=M}\sum_{i=1}^n f(\lambda_i)
+  =\min_{1\le q\le n}\left\{(n-q)f(0)+qf(M/q)\right\}.
+\]
+Moreover, every global minimizer is active-uniform: up to permutation,
+\[
+  \lambda_1=\cdots=\lambda_q=M/q,
+  \qquad
+  \lambda_{q+1}=\cdots=\lambda_n=0
+\]
+for some $q\in\{1,\ldots,n\}$.
+\end{theorem}
+
+\begin{proof}
+Let $\lambda^*$ be a global minimizer.  If two positive coordinates of $\lambda^*$ are unequal, say $\lambda_i^*,\lambda_j^*>0$ and $\lambda_i^*\ne\lambda_j^*$, set $S=\lambda_i^*+\lambda_j^*$.  Holding all other coordinates fixed, the contribution of this pair is $h_S(\lambda_i^*)$.  Since $\lambda_i^*$ is neither $0$, nor $S/2$, nor $S$, the two-point hypothesis gives a replacement of the pair by one of $(0,S)$, $(S/2,S/2)$, or $(S,0)$ that strictly decreases the objective while preserving the total sum.  This contradicts minimality.  Hence all positive coordinates of $\lambda^*$ are equal.  If there are $q$ positive coordinates, their common value is $M/q$, and the objective value is $(n-q)f(0)+qf(M/q)$.  Taking the best $q$ gives the formula and the characterization of minimizers.
+\end{proof}
+
+\section{MDS success-probability optimization}
+\label{sec:mds-success-modules}
+
+The active-uniform theorem for the expected terminal cloud is a separable optimization result.  The actual MDS success probability is not separable.  In this section we prove the corresponding active-uniform theorem for the full MDS tail objective.
+
+For a fixed active support, write
+\[
+  \mathcal S_{q,k,t}(\lambda_1,\ldots,\lambda_q)
+  =\Pbb\left(\sum_{i=1}^q B_i\ge k\right),
+  \qquad
+  B_i\sim\Bernoulli(\phi_t(\lambda_i))
+\]
+independently, where
+\[
+  \lambda_i\ge0,
+  \qquad \sum_{i=1}^q\lambda_i=M.
+\]
+The main theorem is the following.
+
+\begin{theorem}[Active-uniform MDS success theorem]
+\label{thm:full-mds-active-uniform}
+Fix integers
+\[
+  n\ge1,
+  \qquad 1\le k\le n,
+  \qquad t\ge1,
+\]
+and a total Poissonized read depth $M>0$.  For
+\[
+  \lambda_i\ge0,
+  \qquad
+  \sum_{i=1}^n\lambda_i=M,
+\]
+let $B_1,\ldots,B_n$ be independent Bernoulli variables with
+\[
+  B_i\sim\Bernoulli(\phi_t(\lambda_i)).
+\]
+Then
+\[
+  \boxed{
+  \max_{\lambda_i\ge0,\ \sum_{i=1}^n\lambda_i=M}
+  \Pbb\left(\sum_{i=1}^n B_i\ge k\right)
+  =
+  \max_{q=k,\ldots,n}
+  \Pbb\left(\Bin(q,\phi_t(M/q))\ge k\right).
+  }
+\]
+Consequently, if $q$ attains the maximum on the right-hand side, then every allocation obtained by choosing $q$ coordinates, assigning each of them mass $M/q$, and assigning mass $0$ to the remaining coordinates is a maximizer.  Equivalently, in the original sampling variables, at least one optimal law is uniform on an active support and zero off that support.
+\end{theorem}
+
+The proof is given at the end of the section.  The intermediate modules are stated for fixed active faces and then assembled by induction over the support size.
+
+\subsection{Endpoint faces}
+
+\begin{lemma}[Endpoint cases]
+\label{lem:mds-endpoint-cases}
+On the closed $q$-coordinate simplex
+\[
+  \lambda_i\ge0,
+  \qquad
+  \sum_{i=1}^q\lambda_i=M,
+\]
+the active-uniform theorem holds in the endpoint cases $k=1$ and $k=q$.  For $k=1$, a maximizer is the one-point active-uniform allocation.  For $k=q$, the maximizer is the $q$-point barycenter.
+\end{lemma}
+
+\begin{proof}
+First let $k=1$.  Write $m=t-1$ and
+\[
+  \psi_t(x)=e^{-x}A_m(x),
+  \qquad
+  A_m(x)=\sum_{j=0}^m\frac{x^j}{j!}.
+\]
+For $x,y\ge0$,
+\[
+  A_m(x+y)
+  =\sum_{r=0}^m\frac{(x+y)^r}{r!}
+  =\sum_{i+j\le m}\frac{x^i y^j}{i!j!}
+  \le
+  \sum_{i=0}^m\sum_{j=0}^m\frac{x^i y^j}{i!j!}
+  =A_m(x)A_m(y).
+\]
+Thus
+\[
+  \psi_t(x+y)\le \psi_t(x)\psi_t(y).
+\]
+By induction, for every point of the closed simplex,
+\[
+  \psi_t(M)\le \prod_{i=1}^q\psi_t(\lambda_i).
+\]
+Therefore
+\[
+  \mathcal S_{q,1,t}(\lambda)
+  =1-\prod_{i=1}^q\psi_t(\lambda_i)
+  \le 1-\psi_t(M)=\phi_t(M).
+\]
+The upper bound is attained at $(M,0,\ldots,0)$ and its permutations.  Thus a one-point active-uniform allocation is optimal.  When $t=1$, equality holds for every allocation because $\psi_1(x)=e^{-x}$; this harmless degeneracy does not affect the existence of an active-uniform optimizer.
+
+Now let $k=q$.  Then
+\[
+  \mathcal S_{q,q,t}(\lambda)=\prod_{i=1}^q\phi_t(\lambda_i).
+\]
+The density of $\Gamma(t,1)$ is log-concave, and the distribution function
+\[
+  \phi_t(x)=\Pbb(\Gamma(t,1)\le x)
+\]
+is log-concave on $(0,\infty)$ by Pr\'ekopa's theorem on marginals of log-concave functions \cite{Prekopa1973}.  Jensen's inequality applied to $\log\phi_t$ gives, first for positive $\lambda_i$ and then by continuity on the closed simplex,
+\[
+  \prod_{i=1}^q\phi_t(\lambda_i)
+  \le \phi_t(M/q)^q.
+\]
+Thus the $q$-point barycenter maximizes the all-active-must-succeed face.
+\end{proof}
+
+\subsection{Support-shadow and pair-shadow equations}
+
+\begin{lemma}[Support-shadow KKT equations]
+\label{lem:support-shadow-kkt-general}
+Fix integers $q\ge1$, $1\le k\le q$, $t\ge1$, and $M>0$.  Let
+\[
+  \mathcal S_{q,k,t}(\lambda)
+  =\Pbb\left(\sum_{i=1}^q B_i\ge k\right),
+  \qquad
+  B_i\sim\Bernoulli(\phi_t(\lambda_i))
+\]
+independently, and define
+\[
+  R_i(\lambda)=\Pbb\left(\sum_{j\ne i}B_j=k-1\right).
+\]
+At any interior stationary point of $\mathcal S_{q,k,t}$ on the face
+\[
+  \lambda_i>0,
+  \qquad
+  \sum_i\lambda_i=M,
+\]
+there is a constant $\mu$ such that
+\[
+  \phi_t'(\lambda_i)R_i(\lambda)=\mu
+  \qquad(i=1,\ldots,q).
+\]
+Equivalently, since
+\[
+  \phi_t'(x)=e^{-x}\frac{x^{t-1}}{(t-1)!},
+\]
+all active support-shadow derivatives are equal.
+\end{lemma}
+
+\begin{proof}
+Write $\theta_i=\phi_t(\lambda_i)$ and
+\[
+  Z_{-i}=\sum_{j\ne i}B_j.
+\]
+Since $B_i$ is independent of $Z_{-i}$, conditioning on $B_i$ gives
+\[
+\begin{aligned}
+  \mathcal S_{q,k,t}
+  &=\theta_i\Pbb(Z_{-i}\ge k-1)
+    +(1-\theta_i)\Pbb(Z_{-i}\ge k).
+\end{aligned}
+\]
+The probabilities involving $Z_{-i}$ are independent of $\theta_i$.  Hence
+\[
+\begin{aligned}
+  \frac{\partial \mathcal S_{q,k,t}}{\partial\theta_i}
+  &=\Pbb(Z_{-i}\ge k-1)-\Pbb(Z_{-i}\ge k) \\
+  &=\Pbb(Z_{-i}=k-1)
+  =R_i(\lambda).
+\end{aligned}
+\]
+By the chain rule,
+\[
+  \frac{\partial \mathcal S_{q,k,t}}{\partial\lambda_i}
+  =\phi_t'(\lambda_i)R_i(\lambda).
+\]
+At an interior stationary point under the single constraint $\sum_i\lambda_i=M$, the gradient is parallel to $(1,\ldots,1)$.  Thus these partial derivatives are all equal, proving the displayed equations.
+\end{proof}
+
+
+\begin{lemma}[Pair-shadow reduction]
+\label{lem:pair-shadow-reduction}
+Fix $q\ge3$, $2\le k\le q-1$, and work on a $q$-coordinate active face with all $\lambda_h>0$.  Fix distinct indices $i,j$, and let
+\[
+  Z_{ij}=\sum_{\ell\ne i,j}B_\ell.
+\]
+Set
+\[
+  \beta_{ij}=\Pbb(Z_{ij}=k-1),
+  \qquad
+  \gamma_{ij}=\Pbb(Z_{ij}=k-2),
+\]
+and
+\[
+  \alpha_{ij}=1-\frac{\gamma_{ij}}{\beta_{ij}}.
+\]
+Then $\beta_{ij}>0$, $\gamma_{ij}>0$, and hence $\alpha_{ij}<1$.  With all other coordinates held fixed, the dependence of $\mathcal S_{q,k,t}$ on the pair $(\lambda_i,\lambda_j)$ is a positive multiple of
+\[
+  \phi_t(\lambda_i)+\phi_t(\lambda_j)
+  -\alpha_{ij}\phi_t(\lambda_i)\phi_t(\lambda_j),
+\]
+up to an additive constant.  Moreover, at an interior stationary point,
+\[
+  L_{\alpha_{ij}}(\lambda_i)=L_{\alpha_{ij}}(\lambda_j),
+\]
+where
+\[
+  L_\alpha(x)=\frac{\phi_t'(x)}{1-\alpha\phi_t(x)}.
+\]
+\end{lemma}
+
+\begin{proof}
+Write
+\[
+  \theta_h=\phi_t(\lambda_h).
+\]
+Because every active coordinate is positive, $0<\theta_h<1$ for each $h$.  The variable $Z_{ij}$ is a sum of $q-2$ independent Bernoulli variables with parameters in $(0,1)$.  Hence it assigns positive mass to every value $0,1,\ldots,q-2$.  Since $2\le k\le q-1$, both values $k-2$ and $k-1$ lie in this range, so
+\[
+  \beta_{ij}>0,
+  \qquad
+  \gamma_{ij}>0.
+\]
+Therefore $\alpha_{ij}=1-\gamma_{ij}/\beta_{ij}<1$.  In particular,
+\[
+  1-\alpha_{ij}\phi_t(\lambda_h)>0
+\]
+for every active coordinate $h$.
+
+We now condition on the pair shadow $Z_{ij}$.  If $Z_{ij}\ge k$, success is already forced, independently of $B_i$ and $B_j$.  If $Z_{ij}\le k-3$, the pair cannot rescue the event.  If $Z_{ij}=k-1$, success requires at least one of $B_i,B_j$ to equal one, which has probability
+\[
+  \theta_i+\theta_j-\theta_i\theta_j.
+\]
+If $Z_{ij}=k-2$, success requires both $B_i=B_j=1$, which has probability $\theta_i\theta_j$.  Thus the nonconstant pair contribution is
+\[
+  \beta_{ij}\bigl(\theta_i+\theta_j-\theta_i\theta_j\bigr)
+  +\gamma_{ij}\theta_i\theta_j.
+\]
+This equals
+\[
+  \beta_{ij}\bigl(\theta_i+\theta_j-\alpha_{ij}\theta_i\theta_j\bigr),
+\]
+which proves the pair-contribution formula.
+
+When the other coordinates are held fixed, $\alpha_{ij}$ is fixed.  Differentiating the pair contribution gives
+\[
+  \frac{\partial \mathcal S_{q,k,t}}{\partial\lambda_i}
+  =\beta_{ij}\phi_t'(\lambda_i)(1-\alpha_{ij}\phi_t(\lambda_j)),
+\]
+and similarly
+\[
+  \frac{\partial \mathcal S_{q,k,t}}{\partial\lambda_j}
+  =\beta_{ij}\phi_t'(\lambda_j)(1-\alpha_{ij}\phi_t(\lambda_i)).
+\]
+At an interior stationary point, Lemma \ref{lem:support-shadow-kkt-general} gives equality of these two active partial derivatives.  Since the displayed denominators are positive, this equality is equivalent to
+\[
+  \frac{\phi_t'(\lambda_i)}{1-\alpha_{ij}\phi_t(\lambda_i)}
+  =
+  \frac{\phi_t'(\lambda_j)}{1-\alpha_{ij}\phi_t(\lambda_j)},
+\]
+which is the asserted identity for $L_{\alpha_{ij}}$.
+\end{proof}
+
+\subsection{Marginal-ratio and shadow monotonicity}
+
+\begin{lemma}[Marginal-ratio shape]
+\label{lem:general-marginal-ratio-shape}
+Let $\alpha<1$.  For $x>0$, set
+\[
+  L_\alpha(x)=\frac{\phi_t'(x)}{1-\alpha\phi_t(x)}.
+\]
+Then the denominator is positive throughout $(0,\infty)$.
+
+If $t=1$, then $L_\alpha$ is strictly decreasing on $(0,\infty)$.
+
+If $t\ge2$ and $m=t-1$, then $L_\alpha$ is strictly unimodal on $(0,\infty)$.  Its unique maximizer $x_*(\alpha)$ is strictly increasing as a function of $\alpha$.  More precisely,
+\[
+  x_*(\alpha)<m \quad(\alpha<0),
+  \qquad
+  x_*(0)=m,
+  \qquad
+  x_*(\alpha)>m \quad(0<\alpha<1).
+\]
+\end{lemma}
+
+\begin{proof}
+For $x>0$ one has $0<\phi_t(x)<1$.  Since $\alpha<1$, this implies
+\[
+  1-\alpha\phi_t(x)>0.
+\]
+Indeed, if $\alpha\le0$ the denominator is at least $1$, while if $0<\alpha<1$ it is larger than $1-\phi_t(x)$.
+
+For $t=1$,
+\[
+  \phi_1(x)=1-e^{-x},
+  \qquad
+  \phi_1'(x)=e^{-x},
+\]
+so
+\[
+  L_\alpha(x)=\frac{e^{-x}}{1-\alpha+\alpha e^{-x}}.
+\]
+A direct differentiation gives
+\[
+  L_\alpha'(x)
+  =-\frac{(1-\alpha)e^{-x}}{(1-\alpha+\alpha e^{-x})^2}<0,
+\]
+because $\alpha<1$.  Thus $L_\alpha$ is strictly decreasing when $t=1$.
+
+Now assume $t\ge2$ and put $m=t-1\ge1$.  Write
+\[
+  g(x)=\phi_t'(x)=e^{-x}\frac{x^m}{m!}.
+\]
+Then
+\[
+  L_\alpha(x)=\frac{g(x)}{1-\alpha\phi_t(x)}
+\]
+and
+\[
+  \frac{d}{dx}\log L_\alpha(x)
+  =\frac{m}{x}-1+\frac{\alpha g(x)}{1-\alpha\phi_t(x)}.
+\tag{1}
+\]
+
+First suppose $0<\alpha<1$.  A critical point must satisfy $x>m$, since both terms in (1) are positive when $0<x\le m$.  For $x>m$, put
+\[
+  h(x)=1-\frac{m}{x}>0.
+\]
+The critical equation is equivalent to
+\[
+  \alpha=\frac{h(x)}{g(x)+h(x)\phi_t(x)}=:A_+(x).
+\]
+Since $g'/g=-h$ on $x>m$, differentiation gives
+\[
+  A_+'(x)=\frac{h'(x)g(x)}{(g(x)+h(x)\phi_t(x))^2}>0.
+\]
+Also $A_+(m+)=0$ and $A_+(\infty)=1$.  Hence for each $0<\alpha<1$ there is a unique critical point $x_*(\alpha)>m$, and it is strictly increasing in $\alpha$.  Moreover, the logarithmic derivative in (1) is positive for $x<x_*(\alpha)$ and negative for $x>x_*(\alpha)$: equivalently, $A_+(x)<\alpha$ before the crossing and $A_+(x)>\alpha$ after it.  Thus this critical point is the unique maximizer.
+
+Next suppose $\alpha<0$.  A critical point must satisfy $x<m$, since both terms in (1) are negative when $x\ge m$.  For $0<x<m$, put
+\[
+  h(x)=\frac{m}{x}-1>0.
+\]
+The critical equation becomes
+\[
+  \alpha=-\frac{h(x)}{g(x)-h(x)\phi_t(x)}=:A_-(x).
+\]
+The denominator is positive.  Indeed, for $0<s<x<m$,
+\[
+  \frac{g'(s)}{g(s)}=\frac{m}{s}-1>\frac{m}{x}-1=h(x),
+\]
+so $g'(s)>h(x)g(s)$.  Since $m\ge1$, $g(0)=0$.  Integrating from $0$ to $x$ gives
+\[
+  g(x)>h(x)\int_0^x g(s)\,ds=h(x)\phi_t(x).
+\]
+Thus $g(x)-h(x)\phi_t(x)>0$.  Since now $g'/g=h$ and $h'(x)<0$, differentiation gives
+\[
+  A_-'(x)=\frac{-h'(x)g(x)}{(g(x)-h(x)\phi_t(x))^2}>0.
+\]
+Moreover $A_-(0+)=-\infty$ and $A_-(m-)=0$.  Thus for each $\alpha<0$ there is a unique critical point $x_*(\alpha)<m$, again strictly increasing in $\alpha$.  As in the positive case, the logarithmic derivative in (1) is positive before this critical point and negative after it, so the critical point is the unique maximizer.
+
+Finally, when $\alpha=0$, $L_0=g$, whose unique maximum is at $x=m$.  The three cases together prove the stated strict unimodality and the strict increase of $x_*(\alpha)$ on the whole interval $\alpha<1$.
+\end{proof}
+
+\begin{lemma}[Pair-shadow monotonicity]
+\label{lem:pair-shadow-monotonicity}
+Let $W$ be a Poisson-binomial random variable with mass function
+\[
+  p_j=\Pbb(W=j),
+\]
+where $p_j=0$ outside the support of $W$.  For $0<\theta<1$, define
+\[
+  \beta(\theta)=(1-\theta)p_{k-1}+\theta p_{k-2},
+\]
+\[
+  \gamma(\theta)=(1-\theta)p_{k-2}+\theta p_{k-3},
+\]
+and, wherever $\beta(\theta)>0$,
+\[
+  \alpha(\theta)=1-\frac{\gamma(\theta)}{\beta(\theta)}.
+\]
+Then $\alpha(\theta)$ is nondecreasing on every interval where it is defined.
+\end{lemma}
+
+\begin{proof}
+A direct calculation gives
+\[
+  \frac{d}{d\theta}\frac{\gamma(\theta)}{\beta(\theta)}
+  =\frac{p_{k-1}p_{k-3}-p_{k-2}^2}{\beta(\theta)^2}.
+\]
+It remains to use log-concavity of the Poisson-binomial mass sequence.  If
+\[
+  \E z^W=\prod_\ell(1-\eta_\ell+\eta_\ell z),
+\]
+then this probability generating polynomial has only real nonpositive zeros.  Newton's inequalities therefore imply that its coefficient sequence $(p_j)$ is log-concave.  Hence
+\[
+  p_{k-2}^2\ge p_{k-1}p_{k-3}.
+\]
+Thus $(\gamma/\beta)'\le0$, and consequently
+\[
+  \alpha'=-(\gamma/\beta)'\ge0.
+\]
+\end{proof}
+
+\subsection{Exclusion of asymmetric critical patterns}
+
+\begin{proposition}[No three active levels]
+\label{prop:no-three-active-levels}
+Assume $t\ge2$ and $2\le k\le q-1$.  At an interior stationary point of $\mathcal S_{q,k,t}$ on a $q$-coordinate active face, the active coordinates take at most two distinct values.
+\end{proposition}
+
+\begin{proof}
+Suppose, toward a contradiction, that three active coordinates satisfy
+\[
+  \lambda_1<\lambda_2<\lambda_3.
+\]
+Since $\phi_t$ is strictly increasing on $(0,\infty)$,
+\[
+  \theta_1<\theta_2<\theta_3,
+  \qquad
+  \theta_i=\phi_t(\lambda_i).
+\]
+For the pair $(1,2)$, let the pair-shadow parameter be $\alpha_{12}$.  By Lemma \ref{lem:pair-shadow-reduction}, $\alpha_{12}<1$ and
+\[
+  L_{\alpha_{12}}(\lambda_1)=L_{\alpha_{12}}(\lambda_2).
+\]
+By Lemma \ref{lem:general-marginal-ratio-shape}, $L_{\alpha_{12}}$ is strictly increasing before its unique maximizer and strictly decreasing after it.  Equality at the two distinct points $\lambda_1<\lambda_2$ therefore forces this maximizer to lie between them:
+\[
+  \lambda_1<x_*(\alpha_{12})<\lambda_2.
+\]
+Similarly, for the pair $(2,3)$, Lemma \ref{lem:pair-shadow-reduction} gives $\alpha_{23}<1$ and
+\[
+  L_{\alpha_{23}}(\lambda_2)=L_{\alpha_{23}}(\lambda_3),
+\]
+so
+\[
+  \lambda_2<x_*(\alpha_{23})<\lambda_3.
+\]
+It remains to compare the two shadow parameters.  Let
+\[
+  W=\sum_{\ell\notin\{1,2,3\}}B_\ell .
+\]
+The pair shadow for $(1,2)$ is $W+B_3$, while the pair shadow for $(2,3)$ is $W+B_1$.  Since $\theta_3>\theta_1$, Lemma \ref{lem:pair-shadow-monotonicity} gives
+\[
+  \alpha_{12}\ge \alpha_{23}.
+\]
+By Lemma \ref{lem:general-marginal-ratio-shape}, $x_*(\alpha)$ is increasing in $\alpha$, and therefore
+\[
+  x_*(\alpha_{12})\ge x_*(\alpha_{23}).
+\]
+This contradicts
+\[
+  x_*(\alpha_{12})<\lambda_2<x_*(\alpha_{23}).
+\]
+Thus three distinct active levels are impossible.
+\end{proof}
+
+\begin{proposition}[Two-level local maxima are one-small]
+\label{prop:two-level-one-small}
+Assume $t\ge2$ and $2\le k\le q-1$.  Let an interior local maximum have two active levels
+\[
+  \underbrace{x,\ldots,x}_{a\text{ times}},
+  \underbrace{y,\ldots,y}_{b\text{ times}},
+  \qquad
+  0<x<y,
+  \qquad
+  a+b=q.
+\]
+Then $a=1$.
+\end{proposition}
+
+\begin{proof}
+Let $\alpha_{xy}$ be the pair-shadow parameter for a pair consisting of one $x$-coordinate and one $y$-coordinate.  By the pair-shadow reduction, the support-shadow KKT equations give
+\[
+  L_{\alpha_{xy}}(x)=L_{\alpha_{xy}}(y).
+\]
+Since $L_{\alpha_{xy}}$ is strictly unimodal and $x<y$, equality at the two distinct points forces the unique maximizer to lie between them:
+\[
+  x<x_*(\alpha_{xy})<y.
+\]
+Assume, toward a contradiction, that $a\ge2$.  Let $\alpha_{xx}$ be the pair-shadow parameter for a pair of two $x$-coordinates.  For an $xy$-pair, the shadow contains $a-1$ small coordinates and $b-1$ large coordinates.  For an $xx$-pair, the shadow contains $a-2$ small coordinates and $b$ large coordinates.  Thus the $xx$-shadow is obtained from the $xy$-shadow by replacing one small Bernoulli variable by one large Bernoulli variable.  Since $\phi_t(y)>\phi_t(x)$, Lemma \ref{lem:pair-shadow-monotonicity} gives
+\[
+  \alpha_{xx}\ge\alpha_{xy}.
+\]
+By Lemma \ref{lem:general-marginal-ratio-shape}, $x_*(\alpha)$ is increasing in $\alpha$, and hence
+\[
+  x_*(\alpha_{xx})\ge x_*(\alpha_{xy})>x.
+\]
+Therefore $L_{\alpha_{xx}}'(x)>0$.
+
+Now split two equal small coordinates as $x+\varepsilon$ and $x-\varepsilon$, holding all other coordinates fixed.  For sufficiently small $|\varepsilon|<x$, this is a feasible variation inside the active face.  Up to the positive multiplier $\beta_{xx}$ from the pair-shadow reduction and an additive constant, the relevant pair contribution is
+\[
+  F(\varepsilon)
+  =\phi_t(x+\varepsilon)+\phi_t(x-\varepsilon)
+  -\alpha_{xx}\phi_t(x+\varepsilon)\phi_t(x-\varepsilon).
+\]
+A direct differentiation gives
+\[
+  F''(0)
+  =2\left[
+  \phi_t''(x)(1-\alpha_{xx}\phi_t(x))
+  +\alpha_{xx}(\phi_t'(x))^2
+  \right].
+\]
+Since
+\[
+  L_{\alpha_{xx}}'(x)
+  =\frac{\phi_t''(x)(1-\alpha_{xx}\phi_t(x))
+        +\alpha_{xx}(\phi_t'(x))^2}
+       {(1-\alpha_{xx}\phi_t(x))^2},
+\]
+and the denominator is positive, $F''(0)$ has the same sign as $L_{\alpha_{xx}}'(x)$.  This sign is positive.  Hence the split direction increases $\mathcal S_{q,k,t}$ to second order, contradicting local maximality.  Therefore $a=1$.
+\end{proof}
+
+\subsection{The one-small branch}
+
+Assume from now through Theorem \ref{thm:one-small-root-monotonicity} that
+\[
+  t\ge2,
+  \qquad
+  m=t-1,
+  \qquad
+  2\le k\le q-1.
+\]
+Let
+\[
+  c=q-1,
+  \qquad
+  s=k-1,
+\]
+so that $1\le s\le c-1$.  The possible asymmetric local maxima have the one-small form
+\[
+  (x,y,\ldots,y),
+  \qquad
+  0<x<y.
+\]
+
+
+\begin{lemma}[One-small critical equation]
+\label{lem:one-small-critical-equation}
+Set
+\[
+  A_m(z)=\sum_{j=0}^m\frac{z^j}{j!},
+  \qquad
+  R_m(z)=e^z-A_m(z).
+\]
+Let
+\[
+  x=ry,
+  \qquad
+  0<r<1.
+\]
+Then the KKT equation for a one-small interior stationary point is
+\[
+  H_{m,q,k}(r,y)=0,
+\]
+where
+\[
+  H_{m,q,k}(r,y)
+  =\frac{q-k}{q-1}\frac{A_m(ry)}{A_m(y)}
+  +\frac{k-1}{q-1}\frac{R_m(ry)}{R_m(y)}
+  -r^m.
+\]
+For fixed $0<r<1$, the function $y\mapsto H_{m,q,k}(r,y)$ is strictly decreasing.  Hence there is at most one positive root.  Moreover, with
+\[
+  a=\frac{q-k}{q-1},
+  \qquad
+  b=\frac{k-1}{q-1},
+\]
+a root exists if and only if
+\[
+  a+b r^{m+1}-r^m>0.
+\]
+The set of such $r$ is an interval of the form $(0,r_0)$, with $0<r_0\le1$.
+\end{lemma}
+
+\begin{proof}
+Write
+\[
+  \theta_x=\phi_t(x),
+  \qquad
+  \theta_y=\phi_t(y),
+\]
+and recall that $c=q-1$.  For the small coordinate, the pivotal probability is
+\[
+  R_x=\Pbb(\Bin(c,\theta_y)=k-1).
+\]
+For a large coordinate, the other coordinates consist of one small coordinate and $c-1$ large coordinates, so the pivotal probability is
+\[
+  R_y=(1-\theta_x)\Pbb(\Bin(c-1,\theta_y)=k-1)
+  +\theta_x\Pbb(\Bin(c-1,\theta_y)=k-2).
+\]
+The support-shadow KKT equation gives
+\[
+  \phi_t'(x)R_x=\phi_t'(y)R_y.
+\]
+Dividing by $R_x$ and using
+\[
+  \frac{\binom{c-1}{k-1}}{\binom{c}{k-1}}
+  =\frac{c-k+1}{c}=\frac{q-k}{q-1},
+  \qquad
+  \frac{\binom{c-1}{k-2}}{\binom{c}{k-1}}
+  =\frac{k-1}{c}=\frac{k-1}{q-1},
+\]
+gives
+\[
+  \frac{R_y}{R_x}
+  =\frac{q-k}{q-1}\frac{1-\theta_x}{1-\theta_y}
+  +\frac{k-1}{q-1}\frac{\theta_x}{\theta_y}.
+\]
+Therefore
+\[
+  \frac{\phi_t'(x)}{\phi_t'(y)}
+  =\frac{q-k}{q-1}\frac{1-\phi_t(x)}{1-\phi_t(y)}
+  +\frac{k-1}{q-1}\frac{\phi_t(x)}{\phi_t(y)}.
+\]
+Using
+\[
+  \phi_t'(z)=e^{-z}\frac{z^m}{m!},
+  \qquad
+  1-\phi_t(z)=e^{-z}A_m(z),
+  \qquad
+  \phi_t(z)=e^{-z}R_m(z),
+\]
+and substituting $x=ry$, all three terms contain the common factor $e^{(1-r)y}$.  Cancelling this factor gives exactly $H_{m,q,k}(r,y)=0$.
+
+It remains to prove the monotonicity and root criterion.  Fix $0<r<1$.  First,
+\[
+  \frac{A_m(ry)}{A_m(y)}
+  =\E[r^{J_y}],
+  \qquad
+  \Pbb(J_y=j)=\frac{y^j/j!}{A_m(y)},
+  \quad 0\le j\le m.
+\]
+If $y_2>y_1$, then
+\[
+  \frac{\Pbb(J_{y_2}=j)}{\Pbb(J_{y_1}=j)}
+\]
+is proportional to $(y_2/y_1)^j$, and hence is strictly increasing in $j$.  Thus $J_y$ increases in monotone-likelihood-ratio order as $y$ increases.  Since $j\mapsto r^j$ is strictly decreasing, $y\mapsto A_m(ry)/A_m(y)$ is strictly decreasing.  Similarly,
+\[
+  \frac{R_m(ry)}{R_m(y)}
+  =\E[r^{K_y}],
+  \qquad
+  \Pbb(K_y=j)=\frac{y^j/j!}{R_m(y)},
+  \quad j\ge m+1,
+\]
+and the same monotone-likelihood-ratio argument shows that $y\mapsto R_m(ry)/R_m(y)$ is strictly decreasing.  Since the coefficients $(q-k)/(q-1)$ and $(k-1)/(q-1)$ are positive, $H_{m,q,k}(r,\cdot)$ is strictly decreasing.
+
+The endpoint limits are
+\[
+  \lim_{y\downarrow0}\frac{A_m(ry)}{A_m(y)}=1,
+  \qquad
+  \lim_{y\downarrow0}\frac{R_m(ry)}{R_m(y)}=r^{m+1},
+\]
+and
+\[
+  \lim_{y\to\infty}\frac{A_m(ry)}{A_m(y)}=r^m,
+  \qquad
+  \lim_{y\to\infty}\frac{R_m(ry)}{R_m(y)}=0.
+\]
+Therefore
+\[
+  \lim_{y\downarrow0}H_{m,q,k}(r,y)=a+b r^{m+1}-r^m,
+  \qquad
+  \lim_{y\to\infty}H_{m,q,k}(r,y)=-b r^m<0.
+\]
+Because $H_{m,q,k}(r,\cdot)$ is strictly decreasing, a positive root exists exactly when the first limit is positive.
+
+Finally,
+\[
+  a+b r^{m+1}-r^m=r^m(a r^{-m}+br-1).
+\]
+Let
+\[
+  f(r)=a r^{-m}+br-1.
+\]
+Then $f$ is strictly convex on $(0,1)$, tends to $+\infty$ as $r\downarrow0$, and satisfies $f(1)=0$.  If $f(r_1)\le0$ for some $r_1\in(0,1)$, then convexity and $f(1)=0$ imply
+\[
+  f(r)\le \frac{1-r}{1-r_1}f(r_1)+\frac{r-r_1}{1-r_1}f(1)\le0
+  \qquad(r_1\le r\le1).
+\]
+Thus $f$ cannot become positive again after first becoming nonpositive.  Hence the positivity set in $(0,1)$ is an initial interval $(0,r_0)$, with $0<r_0\le1$.
+\end{proof}
+
+
+
+\begin{lemma}[Scaled-tail coefficient positivity]
+\label{lem:scaled-tail-coefficient-positivity}
+Let $m\ge1$ and define
+\[
+  P(z)=\frac{A_m(z)}{z^m},
+  \qquad
+  Q(z)=\frac{R_m(z)}{z^m},
+\]
+and
+\[
+  \eta(z)=-\frac{zP'(z)}{P(z)},
+  \qquad
+  \zeta(z)=\frac{zQ'(z)}{Q(z)}.
+\]
+Then, for every $z>0$,
+\[
+  2\eta(z)\zeta(z)>m.
+\]
+\end{lemma}
+
+\begin{proof}
+The series representations
+\[
+  P(z)=\sum_{\ell=0}^{m}\frac{z^{-\ell}}{(m-\ell)!},
+  \qquad
+  Q(z)=\sum_{\ell=1}^{\infty}\frac{z^\ell}{(m+\ell)!}
+\]
+show that $P(z)>0$, $Q(z)>0$, $-P'(z)>0$, and $Q'(z)>0$ for $z>0$.  In particular $\eta(z)>0$ and $\zeta(z)>0$.  Since
+\[
+  P(z)Q(z)\bigl(2\eta(z)\zeta(z)-m\bigr)
+  =2(-zP'(z))(zQ'(z))-mP(z)Q(z),
+\]
+the preceding series expansions give
+\[
+  z^mP(z)Q(z)\bigl(2\eta(z)\zeta(z)-m\bigr)
+  =\sum_{n=1}^{\infty} C_{m,n}z^n,
+\]
+where
+\[
+  C_{m,n}
+  =\sum_{\ell=0}^{\min(m,n-1)}
+    \frac{2(n-\ell)(m-\ell)-m}{\ell!(m+n-\ell)!}.
+\]
+It remains to show that these coefficients are nonnegative and not all zero.
+
+Put $N=m+n$ and $L=\min(m,n-1)$.  Multiplying $C_{m,n}$ by $N!$ gives
+\[
+  S_{m,n}
+  =\sum_{\ell=0}^{L}
+   \bigl(2(n-\ell)(m-\ell)-m\bigr)\binom{N}{\ell}.
+\]
+Let $d=m-n$ and $r=L$.  The identity
+\[
+  2(n-\ell)(m-\ell)-m
+  =\frac12\bigl((N-2\ell)^2-N-d(d+1)\bigr)
+\]
+gives
+\[
+  S_{m,n}=\frac12 B_r-\frac12 d(d+1)T_r,
+\]
+where
+\[
+  T_r=\sum_{\ell=0}^{r}\binom{N}{\ell}
+\]
+and
+\[
+  B_r=\sum_{\ell=0}^{r}\bigl((N-2\ell)^2-N\bigr)\binom{N}{\ell}.
+\]
+We compute $B_r$ explicitly.  First note that
+\[
+  (N-2\ell)^2-N
+  =N(N-1)-4(N-1)\ell+4\ell(\ell-1).
+\]
+Using
+\[
+  \ell\binom{N}{\ell}=N\binom{N-1}{\ell-1},
+  \qquad
+  \ell(\ell-1)\binom{N}{\ell}=N(N-1)\binom{N-2}{\ell-2},
+\]
+and interpreting empty sums as zero, we get
+\[
+\begin{aligned}
+  B_r
+  &=N(N-1)\sum_{\ell=0}^{r}\binom{N}{\ell}
+    -4N(N-1)\sum_{\ell=0}^{r-1}\binom{N-1}{\ell}  \\
+  &\qquad
+    +4N(N-1)\sum_{\ell=0}^{r-2}\binom{N-2}{\ell}.
+\end{aligned}
+\]
+Writing the first two cumulative sums in terms of binomial coefficients of order $N-2$ and cancelling the common partial sums gives the cumulative Krawtchouk identity
+\[
+  B_r=N(N-1)
+  \left(\binom{N-2}{r}-\binom{N-2}{r-1}\right),
+\]
+with the convention that out-of-range binomial coefficients are zero.
+
+We now prove the coefficient sign.  If $d\ge0$, then $r=n-1$ and
+\[
+  B_r=(d+1)n\binom{N}{n}.
+\]
+For $d=0$ this already gives $S_{m,n}>0$.  For $d>0$, the estimate
+\[
+  \sum_{\ell=0}^{n-1}\binom{N}{\ell}
+  =\sum_{h=1}^{n}\binom{N}{n-h}
+  <\binom{N}{n}\sum_{h=1}^{\infty}
+       \left(\frac{n}{m+1}\right)^h
+  =\binom{N}{n}\frac{n}{d+1}
+\]
+implies $S_{m,n}>0$.
+
+If $d=-1$, then $n=m+1$, $r=m$, and the two binomial coefficients in $B_r$ are equal; hence $B_r=0$ and $d(d+1)=0$.  Thus $S_{m,n}=0$.
+
+Finally suppose $d\le -2$.  Write $e=-d-1=n-m-1>0$.  Then $r=m$ and
+\[
+  B_r=e(m+1)\binom{N}{m+1}.
+\]
+Moreover,
+\[
+  T_r=\sum_{\ell=0}^{m}\binom{N}{\ell}
+  <\binom{N}{m}\sum_{h=0}^{\infty}
+     \left(\frac{m}{N-m+1}\right)^h
+  =\binom{N}{m}\frac{N-m+1}{N-2m+1}.
+\]
+Since $N=2m+e+1$, this becomes
+\[
+  T_r
+  <\binom{N}{m+1}
+    \frac{(m+1)(m+e+2)}{(m+e+1)(e+2)}
+  <\binom{N}{m+1}\frac{m+1}{e+1}.
+\]
+Therefore
+\[
+  B_r-e(e+1)T_r>0,
+\]
+and again $S_{m,n}>0$.
+
+Thus $C_{m,n}>0$ for every $n\ne m+1$, while $C_{m,m+1}=0$.  The power series is therefore strictly positive for every $z>0$.  Since $P(z)Q(z)>0$, this proves $2\eta(z)\zeta(z)>m$.
+\end{proof}
+
+\begin{lemma}[Scaled-tail auxiliary monotonicity]
+\label{lem:scaled-tail-auxiliary-monotonicity}
+Let $m\ge1$ and define
+\[
+  P(z)=\frac{A_m(z)}{z^m},
+  \qquad
+  Q(z)=\frac{R_m(z)}{z^m}.
+\]
+Then $P$ is strictly decreasing and $Q$ is strictly increasing on $(0,\infty)$.  The two functions
+\[
+  L_1(z)=\frac{-P'(z)}{Q'(z)}
+\]
+and
+\[
+  L_2(z)=\frac{(-P'(z))Q(z)^2}{Q'(z)P(z)^2}
+\]
+satisfy: $L_1$ is strictly decreasing and $L_2$ is strictly increasing on $(0,\infty)$.
+\end{lemma}
+
+\begin{proof}
+The series representations
+\[
+  P(z)=\sum_{\ell=0}^{m}\frac{z^{-\ell}}{(m-\ell)!},
+  \qquad
+  Q(z)=\sum_{\ell=1}^{\infty}\frac{z^\ell}{(m+\ell)!}
+\]
+show immediately that $P$ is strictly decreasing and $Q$ is strictly increasing.  Moreover $P(z)>0$ and $Q(z)>0$ for $z>0$.  They also give
+\[
+  -P'(z)=\sum_{\ell=1}^{m}\frac{\ell z^{-\ell-1}}{(m-\ell)!},
+  \qquad
+  Q'(z)=\sum_{\ell=1}^{\infty}\frac{\ell z^{\ell-1}}{(m+\ell)!}.
+\]
+Thus $-P'(z)>0$, $Q'(z)>0$, $-P'$ is strictly decreasing, and $Q'$ is strictly increasing.  Hence $L_1=(-P')/Q'$ is strictly decreasing.
+
+It remains to prove that $L_2$ is increasing.  Define
+\[
+  \eta(z)=-\frac{zP'(z)}{P(z)},
+  \qquad
+  \zeta(z)=\frac{zQ'(z)}{Q(z)}.
+\]
+Then $\eta(z)>0$ and $\zeta(z)>0$.  The differential identities
+\[
+  zP'(z)=(z-m)P(z)-\frac{z}{m!},
+  \qquad
+  zQ'(z)=(z-m)Q(z)+\frac{z}{m!}
+\]
+follow directly from $A_m'=A_{m-1}$ and $R_m'=R_m+z^m/m!$.  A logarithmic differentiation using these identities gives
+\[
+  z\frac{d}{dz}\log L_2(z)
+  =\frac{z(P(z)+Q(z))}{m!P(z)Q(z)\eta(z)\zeta(z)}
+    \bigl(2\eta(z)\zeta(z)-m\bigr).
+\]
+All factors outside the last parenthesis are positive, and Lemma \ref{lem:scaled-tail-coefficient-positivity} gives
+\[
+  2\eta(z)\zeta(z)>m.
+\]
+Hence $L_2$ is strictly increasing.  The two monotonicities proved here will be used below to compare secant slopes of $P$ and $Q$ with endpoint logarithmic slopes.
+\end{proof}
+
+\begin{theorem}[One-small root-curve monotonicity]
+\label{thm:one-small-root-monotonicity}
+Let $m\ge1$, $q\ge3$, and $2\le k\le q-1$.  For $0<r<1$, let $y_*(r)$ denote the positive root, when it exists, of
+\[
+  H_{m,q,k}(r,y)=0.
+\]
+Define
+\[
+  M_*(r)=(q-1+r)y_*(r).
+\]
+Then $M_*(r)$ is strictly decreasing on its domain of definition.
+\end{theorem}
+
+\begin{proof}
+Put
+\[
+  c=q-1,
+  \qquad
+  a=\frac{q-k}{q-1},
+  \qquad
+  b=\frac{k-1}{q-1},
+\]
+so that $a,b>0$ and $a+b=1$.  With
+\[
+  x=ry,
+  \qquad
+  P(z)=\frac{A_m(z)}{z^m},
+  \qquad
+  Q(z)=\frac{R_m(z)}{z^m},
+\]
+we have
+\[
+  \frac{A_m(ry)}{A_m(y)}=r^m\frac{P(x)}{P(y)},
+  \qquad
+  \frac{R_m(ry)}{R_m(y)}=r^m\frac{Q(x)}{Q(y)}.
+\]
+Hence
+\[
+  H_{m,q,k}(r,y)=r^mF(r,y),
+\]
+where
+\[
+  F(r,y)=a\frac{P(x)}{P(y)}+b\frac{Q(x)}{Q(y)}-1.
+\]
+Thus the equations \(H_{m,q,k}(r,y)=0\) and \(F(r,y)=0\) are equivalent.
+Set
+\[
+  U=\frac{P(x)}{P(y)},
+  \qquad
+  V=\frac{Q(x)}{Q(y)}.
+\]
+Since $0<x<y$, Lemma \ref{lem:scaled-tail-auxiliary-monotonicity} gives
+\[
+  U>1,
+  \qquad
+  0<V<1.
+\]
+The root equation is
+\[
+  aU+bV=1,
+\]
+or equivalently
+\[
+  \tau:=\frac{b}{a}=\frac{U-1}{1-V}.
+\]
+
+By Lemma \ref{lem:one-small-critical-equation}, the set of \(r\in(0,1)\) for which the positive root exists is an open interval.  We work on this root domain.  For fixed \(r\), the same lemma shows that \(F(r,\cdot)\), equivalently \(H_{m,q,k}(r,\cdot)\), is strictly decreasing.  Thus \(F_y<0\) at every root.  The implicit-function theorem applies on the root domain, and
+\[
+  y_*'(r)=-\frac{F_r}{F_y}.
+\]
+Hence
+\[
+  M_*'(r)
+  =y+(c+r)y_*'(r)
+  =\frac{yF_y-(c+r)F_r}{F_y}.
+\]
+It is therefore enough to prove
+\[
+  D:=yF_y-(c+r)F_r>0.
+\]
+
+Define
+\[
+  \eta(z)=-\frac{zP'(z)}{P(z)},
+  \qquad
+  \zeta(z)=\frac{zQ'(z)}{Q(z)}.
+\]
+A direct differentiation gives
+\[
+  rF_r=-aU\eta(x)+bV\zeta(x),
+\]
+and
+\[
+  yF_y=aU(\eta(y)-\eta(x))+bV(\zeta(x)-\zeta(y)).
+\]
+Thus
+\[
+  D=aU\left(\eta(y)+\frac{c}{r}\eta(x)\right)
+   -bV\left(\zeta(y)+\frac{c}{r}\zeta(x)\right).
+\]
+Since \(b=a\tau\), we can write
+\[
+  D=a\left[U\eta(y)-\tau V\zeta(y)
+      +\frac{c}{r}\bigl(U\eta(x)-\tau V\zeta(x)\bigr)\right].
+\]
+It is therefore enough to prove
+\[
+  U\eta(x)>\tau V\zeta(x)
+  \qquad\text{and}\qquad
+  U\eta(y)>\tau V\zeta(y),
+\]
+because these two inequalities make both terms in the preceding bracket strictly positive.
+
+Let
+\[
+  S(x,y)=\frac{P(x)-P(y)}{Q(y)-Q(x)}.
+\]
+Then
+\[
+  \tau=S(x,y)\frac{Q(y)}{P(y)}.
+\]
+By Cauchy's mean-value theorem there is $\xi\in(x,y)$ such that
+\[
+  S(x,y)=\frac{-P'(\xi)}{Q'(\xi)}=L_1(\xi).
+\]
+Since $L_1$ is strictly decreasing,
+\[
+  S(x,y)<L_1(x).
+\]
+Multiplying by $Q(y)/P(y)$ gives
+\[
+  \tau<\frac{-P'(x)}{Q'(x)}\frac{Q(y)}{P(y)}
+  =\frac{U\eta(x)}{V\zeta(x)}.
+\]
+This proves the $x$-inequality.
+
+For the $y$-inequality, define, for fixed $y$,
+\[
+  Y_y(x)=\frac{\eta(y)}{\zeta(y)}
+       \left(\frac{Q(y)}{Q(x)}-1\right)
+       -\left(1-\frac{P(y)}{P(x)}\right),
+  \qquad 0<x<y.
+\]
+Then $Y_y(y)=0$.  Differentiation gives
+\[
+  Y_y'(x)
+  =-\frac{\eta(y)}{\zeta(y)}\frac{Q(y)Q'(x)}{Q(x)^2}
+    -\frac{P(y)P'(x)}{P(x)^2}.
+\]
+The inequality $Y_y'(x)<0$ is equivalent to
+\[
+  \frac{(-P'(x))Q(x)^2}{Q'(x)P(x)^2}
+  <
+  \frac{(-P'(y))Q(y)^2}{Q'(y)P(y)^2},
+\]
+which is exactly $L_2(x)<L_2(y)$.  By Lemma \ref{lem:scaled-tail-auxiliary-monotonicity}, $L_2$ is strictly increasing, so $Y_y'(x)<0$.  Since $Y_y(y)=0$, this implies $Y_y(x)>0$ for $0<x<y$.
+
+Unwinding the inequality $Y_y(x)>0$ yields
+\[
+  S(x,y)<\frac{\eta(y)P(x)}{\zeta(y)Q(x)}.
+\]
+Multiplying again by $Q(y)/P(y)$ gives
+\[
+  \tau<\frac{U\eta(y)}{V\zeta(y)}.
+\]
+This proves the $y$-inequality.  Therefore $D>0$, and since $F_y<0$,
+\[
+  M_*'(r)=\frac{D}{F_y}<0.
+\]
+\end{proof}
+
+\begin{proposition}[No asymmetric one-small local maximum]
+\label{prop:no-one-small-local-max}
+Assume $t\ge2$ and $2\le k\le q-1$.  On a fixed active $q$-face, no asymmetric one-small point
+\[
+  (x,y,\ldots,y),
+  \qquad
+  0<x<y,
+\]
+can be an interior local maximum of $\mathcal S_{q,k,t}$.
+\end{proposition}
+
+\begin{proof}
+Write $m=t-1$.  Parametrize the one-small branch at total mass $M$ by
+\[
+  y=\frac{M}{q-1+r},
+  \qquad
+  x=ry,
+  \qquad
+  0<r<1,
+\]
+and set
+\[
+  G_M(r)=\mathcal S_{q,k,t}(x,y,\ldots,y).
+\]
+If a one-small point were an interior local maximum on the active face, then the corresponding point of this one-dimensional branch would be a local maximum of $G_M$.
+
+Let
+\[
+  D_x=\frac{\partial \mathcal S_{q,k,t}}{\partial x},
+  \qquad
+  D_y=\frac{\partial \mathcal S_{q,k,t}}{\partial y},
+\]
+where $D_y$ denotes the partial derivative with respect to one of the large coordinates at the point $(x,y,\ldots,y)$.  Along the above parametrization,
+\[
+  \frac{dy}{dr}=-\frac{y}{q-1+r},
+  \qquad
+  \frac{dx}{dr}=y+r\frac{dy}{dr}
+  =\frac{(q-1)y}{q-1+r}.
+\]
+Since there are $q-1$ large coordinates,
+\[
+  G_M'(r)
+  =D_x\frac{dx}{dr}+(q-1)D_y\frac{dy}{dr}
+  =\frac{(q-1)y}{q-1+r}(D_x-D_y).
+\]
+The prefactor is positive, so the sign of $G_M'(r)$ is the sign of $D_x-D_y$.
+
+Put
+\[
+  \theta_x=\phi_t(x),
+  \qquad
+  \theta_y=\phi_t(y).
+\]
+By the support-shadow derivative formula,
+\[
+  D_x=\phi_t'(x)R_x,
+  \qquad
+  D_y=\phi_t'(y)R_y,
+\]
+where the small-coordinate pivotal probability is
+\[
+  R_x=\Pbb\left(\Bin(q-1,\theta_y)=k-1\right),
+\]
+and the large-coordinate pivotal probability is
+\[
+  R_y=(1-\theta_x)\Pbb\left(\Bin(q-2,\theta_y)=k-1\right)
+      +\theta_x\Pbb\left(\Bin(q-2,\theta_y)=k-2\right).
+\]
+The same binomial-ratio calculation used in Lemma \ref{lem:one-small-critical-equation} gives
+\[
+  \frac{R_y}{R_x}
+  =\frac{q-k}{q-1}\frac{1-\theta_x}{1-\theta_y}
+   +\frac{k-1}{q-1}\frac{\theta_x}{\theta_y}.
+\]
+Using
+\[
+  1-\phi_t(z)=e^{-z}A_m(z),
+  \qquad
+  \phi_t(z)=e^{-z}R_m(z),
+  \qquad
+  \phi_t'(z)=e^{-z}\frac{z^m}{m!},
+\]
+and $x=ry$, this yields
+\[
+  \frac{D_x}{D_y}
+  =\frac{r^m}
+  {\displaystyle
+   \frac{q-k}{q-1}\frac{A_m(ry)}{A_m(y)}
+   +\frac{k-1}{q-1}\frac{R_m(ry)}{R_m(y)}}.
+\]
+The denominator is positive.  Therefore
+\[
+  \operatorname{sgn}(D_x-D_y)
+  =-\operatorname{sgn}H_{m,q,k}(r,y),
+\]
+and hence
+\[
+  \operatorname{sgn}G_M'(r)
+  =-\operatorname{sgn}H_{m,q,k}\left(r,\frac{M}{q-1+r}\right).
+\]
+
+For fixed $r$, the function $y\mapsto H_{m,q,k}(r,y)$ is strictly decreasing.  Therefore, whenever the root $y_*(r)$ exists,
+\[
+  H_{m,q,k}\left(r,\frac{M}{q-1+r}\right)>0
+  \quad\Longleftrightarrow\quad
+  \frac{M}{q-1+r}<y_*(r)
+  \quad\Longleftrightarrow\quad
+  M<M_*(r),
+\]
+where $M_*(r)=(q-1+r)y_*(r)$.  If the root does not exist, then $H_{m,q,k}(r,y)<0$ for all $y>0$, so $G_M'(r)>0$ throughout that part of the branch.
+
+By Theorem \ref{thm:one-small-root-monotonicity}, $M_*(r)$ is strictly decreasing on its domain.  Consequently, as $r$ increases, the sign pattern of $G_M'$ is either always nonnegative or else negative followed by positive.  It can never be positive followed by negative.  Thus any asymmetric stationary point on the one-small branch is a local minimum, not a local maximum, and no asymmetric one-small point can be an interior local maximum.
+\end{proof}
+
+\subsection{Facewise and global active-uniform optimality}
+
+\begin{theorem}[Facewise active-uniform maximum]
+\label{thm:facewise-active-uniform-maximum}
+Fix $M>0$, $t\ge1$, and integers $1\le k\le q$.  Then
+\[
+  \max_{\lambda_i\ge0,\ \sum_{i=1}^q\lambda_i=M}
+  \mathcal S_{q,k,t}(\lambda)
+  =
+  \max_{r=k,\ldots,q}
+  \Pbb\left(\Bin(r,\phi_t(M/r))\ge k\right).
+\]
+\end{theorem}
+
+\begin{proof}
+We argue by induction on $q$, with $k,t,M$ fixed.  The base case $q=k$ is the all-active-must-succeed case of Lemma \ref{lem:mds-endpoint-cases}.  The case $k=1$, for any $q$, is also covered by that lemma.  Hence, for the induction step, we may assume
+\[
+  2\le k\le q-1.
+\]
+
+Let $\lambda^*$ be a maximizer on the closed $q$-simplex; such a maximizer exists by compactness and continuity.  If $\lambda^*$ lies on the boundary, then its positive support has size $r<q$.  If $r<k$, its success probability is zero and it cannot be maximal, since a uniform allocation on $k$ coordinates gives positive success probability.  Hence $r\ge k$.  After deleting the zero coordinates, the boundary point is a point of the closed $r$-simplex, and the success probability is unchanged because $\phi_t(0)=0$.  The induction hypothesis therefore applies on that smaller face.  Thus the maximum value is one of the active-uniform values with support size between $k$ and $q-1$.
+
+It remains to consider an interior maximizer.  If $t=1$, then for any pair $i,j$, Lemma \ref{lem:pair-shadow-reduction} gives
+\[
+  L_{\alpha_{ij}}(\lambda_i)=L_{\alpha_{ij}}(\lambda_j)
+\]
+with $\alpha_{ij}<1$.  Lemma \ref{lem:general-marginal-ratio-shape} says that $L_{\alpha_{ij}}$ is strictly decreasing when $t=1$.  Hence $\lambda_i=\lambda_j$.  Since the pair was arbitrary, all active coordinates are equal.
+
+If $t\ge2$, Proposition \ref{prop:no-three-active-levels} shows that an interior stationary point has at most two active levels.  If it is not uniform, Proposition \ref{prop:two-level-one-small} shows that an interior local maximum must be one-small, but Proposition \ref{prop:no-one-small-local-max} rules out such a local maximum.  Hence every interior maximizer is the barycenter
+\[
+  \lambda_1=\cdots=\lambda_q=M/q.
+\]
+Its value is
+\[
+  \Pbb\left(\Bin(q,\phi_t(M/q))\ge k\right).
+\]
+Combining the boundary and interior alternatives proves the induction step.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:full-mds-active-uniform}]
+Apply Theorem \ref{thm:facewise-active-uniform-maximum} with $q=n$.  A vector with support size smaller than $k$ has success probability zero, while an active-uniform allocation with support size $q\ge k$ has exactly the value
+\[
+  \Pbb\left(\Bin(q,\phi_t(M/q))\ge k\right),
+\]
+because the $n-q$ inactive coordinates have recovery probability $\phi_t(0)=0$ and the $q$ active coordinates have common recovery probability $\phi_t(M/q)$.  Taking the maximum over $q=k,\ldots,n$ proves the formula.  Since the right-hand side is a maximum over a finite set, any support size attaining it gives the asserted active-uniform maximizers.
+\end{proof}
+
+\begin{remark}[Comparison with terminal-cloud minimization]
+Theorem \ref{thm:active-uniform-terminal-cloud} and Theorem \ref{thm:full-mds-active-uniform} have the same active-uniform form but optimize different objectives.  For the expected terminal cloud, the support size minimizes
+\[
+  (n-q)+q\psi_t(M/q).
+\]
+For actual MDS success, the support size maximizes
+\[
+  \Pbb\left(\Bin(q,\phi_t(M/q))\ge k\right).
+\]
+These support sizes need not agree.  The full success theorem justifies reducing the MDS read-allocation problem to the one-dimensional discrete search over $q=k,\ldots,n$.
+\end{remark}
+
+
+\section{Random molecular environments}\label{sec:random-environments}
+
+\begin{definition}[Random molecular environment]
+Let \(\mathcal E\) be a random molecular environment.  Conditional on \(\mathcal E\), the read distribution is a random probability vector
+\[
+  P(\mathcal E)=(P_1(\mathcal E),\ldots,P_n(\mathcal E)).
+\]
+In the Poissonized model, conditional on \(\mathcal E\), counts satisfy
+\[
+  N_i\mid \mathcal E\sim \Poisson(MP_i(\mathcal E)),
+  \qquad i=1,\ldots,n,
+\]
+independently.
+\end{definition}
+
+\begin{theorem}[Random-environment coverage theorem]\label{thm:random-environment}
+Fix \(t\ge1\).  Conditional on \(\mathcal E\), define
+\[
+  \theta_i(M,\mathcal E)=\phi_t(MP_i(\mathcal E)).
+\]
+For an \([n,k]\) MDS outer code,
+\[
+  \Pbb(\mathrm{success}\mid \mathcal E)
+  =\Pbb\left(\sum_{i=1}^n B_i(M,\mathcal E)\ge k\mid\mathcal E\right),
+\]
+where, conditional on \(\mathcal E\), the \(B_i(M,\mathcal E)\) are independent Bernoulli random variables with parameters \(\theta_i(M,\mathcal E)\).  Equivalently,
+\[
+  \Pbb(\mathrm{success}\mid \mathcal E)
+  =\sum_{j=k}^n [u^j]\prod_{i=1}^n
+  \bigl(1-\theta_i(M,\mathcal E)+\theta_i(M,\mathcal E)u\bigr).
+\]
+Consequently,
+\[
+  \Pbb(\mathrm{success})
+  =\E_{\mathcal E}\left[
+  \sum_{j=k}^n [u^j]\prod_{i=1}^n
+  \bigl(1-\theta_i(M,\mathcal E)+\theta_i(M,\mathcal E)u\bigr)
+  \right].
+\]
+Let
+\[
+  q_M(\mathcal E)=\Pbb(\mathrm{success}\mid\mathcal E).
+\]
+If, for \(0<\delta,\eta<1\),
+\[
+  \Pbb_{\mathcal E}(q_M(\mathcal E)\ge1-\delta)
+  \ge1-\eta,
+\]
+then
+\[
+  \Pbb(\mathrm{success})\ge(1-\delta)(1-\eta),
+\]
+so
+\[
+  \Pbb(\mathrm{failure})\le \delta+
+  \eta-\delta\eta\le\delta+
+  \eta.
+\]
+Finally, define
+\[
+  \mu(M,\mathcal E)=\sum_i\theta_i(M,\mathcal E),
+\]
+\[
+  v(M,\mathcal E)=\sum_i\theta_i(M,\mathcal E)(1-\theta_i(M,\mathcal E)).
+\]
+If, with probability at least \(1-\eta\) over \(\mathcal E\),
+\[
+  \mu(M,\mathcal E)-k
+  \ge
+  \sqrt{2v(M,\mathcal E)\log(1/\delta)}
+  +\frac23\log(1/\delta),
+\]
+then
+\[
+  \Pbb(\mathrm{success})\ge(1-\delta)(1-\eta).
+\]
+\end{theorem}
+
+\begin{proof}
+Condition on \(\mathcal E\).  Then the read distribution \(P(\mathcal E)\) is deterministic.  Poisson splitting gives independent counts
+\[
+  N_i\mid\mathcal E\sim\Poisson(MP_i(\mathcal E)).
+\]
+The hard-threshold recovery indicator
+\[
+  B_i(M,\mathcal E)=\1_{\{N_i\ge t\}}
+\]
+is therefore conditionally Bernoulli with parameter
+\[
+  \theta_i(M,\mathcal E)=\phi_t(MP_i(\mathcal E)),
+\]
+and the indicators are conditionally independent.  MDS decoding succeeds iff at least \(k\) of these indicators equal one, proving the conditional identity.  The coefficient formula follows from the conditional probability generating function, and the unconditional identity follows by taking expectation over \(\mathcal E\).
+
+Let \(G=\{\mathcal E:q_M(\mathcal E)\ge1-\delta\}\).  Then
+\[
+\begin{aligned}
+  \Pbb(\mathrm{success})
+  &=\E_{\mathcal E}[q_M(\mathcal E)] \\
+  &\ge \E_{\mathcal E}[q_M(\mathcal E)\1_G] \\
+  &\ge (1-\delta)\Pbb_{\mathcal E}(G)
+  \ge(1-\delta)(1-\eta).
+\end{aligned}
+\]
+The failure bound is the complement.  Finally, Theorem \ref{thm:concentration} applies conditionally on any environment satisfying the displayed Bernstein-margin condition.  Hence on that event \(q_M(\mathcal E)\ge1-\delta\), and the preceding robust guarantee applies.
+\end{proof}
+
+\begin{theorem}[Annealed Jensen bias penalty]\label{thm:annealed-jensen}
+Let
+\[
+  P=(P_1,\ldots,P_n)
+\]
+be a random probability vector on \([n]\), with
+\[
+  \E P_i=\frac1n,
+  \qquad i=1,\ldots,n.
+\]
+For hard threshold \(t=1\), define the conditional terminal missing-cloud mean
+\[
+  \Lambda_1(M;P)=\sum_{i=1}^n e^{-MP_i}.
+\]
+Then, for every \(M>0\),
+\[
+  \E[\Lambda_1(M;P)]\ge n e^{-M/n}.
+\]
+Equality holds if and only if
+\[
+  P_i=\frac1n\qquad\text{for every }i
+\]
+almost surely.
+
+Moreover, write
+\[
+  P_i=\frac{1+\varepsilon_i}{n},
+  \qquad \sum_{i=1}^n\varepsilon_i=0\quad\text{a.s.},
+\]
+and set \(\alpha=M/n\).  If \(|\varepsilon_i|\le L\) almost surely for all \(i\), then
+\[
+  \E[\Lambda_1(M;P)]
+  =n e^{-\alpha}\left(
+  1+\frac{\alpha^2}{2}\cdot\frac1n\sum_{i=1}^n\E[\varepsilon_i^2]
+  +R_{\mathrm{ann}}
+  \right),
+\]
+where
+\[
+  |R_{\mathrm{ann}}|
+  \le
+  \frac{\alpha^3}{6}e^{\alpha L}
+  \cdot \frac1n\sum_{i=1}^n\E[|\varepsilon_i|^3].
+\]
+\end{theorem}
+
+\begin{proof}
+For each fixed \(i\), the function \(x\mapsto e^{-Mx}\) is strictly convex.  Jensen's inequality gives
+\[
+  \E[e^{-MP_i}]\ge e^{-M\E P_i}=e^{-M/n}.
+\]
+Summing over \(i\) proves
+\[
+  \E[\Lambda_1(M;P)]\ge n e^{-M/n}.
+\]
+Because the function is strictly convex, equality for coordinate \(i\) holds iff \(P_i\) is almost surely constant.  Since \(\E P_i=1/n\), this constant must be \(1/n\).  Equality in the summed inequality therefore holds iff every \(P_i=1/n\) almost surely.
+
+For the expansion, write \(\alpha=M/n\).  Then
+\[
+  \Lambda_1(M;P)=e^{-\alpha}\sum_{i=1}^n e^{-\alpha\varepsilon_i}.
+\]
+Taylor's formula gives
+\[
+  e^{-x}=1-x+\frac{x^2}{2}+\rho(x),
+  \qquad |\rho(x)|\le\frac{|x|^3}{6}e^{|x|}.
+\]
+With \(x=\alpha\varepsilon_i\), and using \(\sum_i\varepsilon_i=0\) almost surely,
+\[
+  \sum_i e^{-\alpha\varepsilon_i}
+  =n+\frac{\alpha^2}{2}\sum_i\varepsilon_i^2+\sum_i\rho_i,
+\]
+where
+\[
+  |\rho_i|\le\frac{\alpha^3}{6}e^{\alpha L}|\varepsilon_i|^3.
+\]
+Taking expectations and factoring out \(n e^{-\alpha}\) gives the stated expansion and remainder bound.
+\end{proof}
+
+\section{Empirical plug-in guarantees}
+
+The preceding fixed-\(p\) theory assumes that the sampling distribution is known.  In applications, \(p\) is usually estimated from calibration data.  The following result gives a conservative one-sided plug-in guarantee.  It uses only lower confidence bounds on the sampling probabilities.
+
+\begin{theorem}[Empirical plug-in guarantee]\label{thm:plugin}
+Work in the Poissonized hard-threshold model.  Conditional on a sampling distribution
+\[
+  p=(p_1,\ldots,p_n),
+\]
+the read counts are independent random variables
+\[
+  N_i\sim\Poisson(Mp_i),\qquad i=1,\ldots,n,
+\]
+and strand \(i\) is recovered if and only if \(N_i\ge t\).  Let
+\[
+  q_p(M)=\Pbb_p\bigl(\#\{i:N_i\ge t\}\ge k\bigr)
+\]
+be the Poissonized success probability for an outer \([n,k]\) MDS code.
+
+Suppose \(\ell=(\ell_1,\ldots,\ell_n)\) is a deterministic lower-bound vector satisfying
+\[
+  0\le \ell_i\le p_i\qquad\text{for every }i.
+\]
+Set
+\[
+  \underline\theta_i(M)=\phi_t(M\ell_i),
+\]
+and define
+\[
+  \underline q_\ell(M)
+  =\Pbb\left(\sum_{i=1}^n \underline B_i\ge k\right),
+\]
+where \(\underline B_1,\ldots,\underline B_n\) are independent Bernoulli random variables with
+\[
+  \underline B_i\sim\Bernoulli(\underline\theta_i(M)).
+\]
+Equivalently,
+\[
+  \underline q_\ell(M)
+  =\sum_{j=k}^{n}[u^j]
+    \prod_{i=1}^n\bigl(1-\underline\theta_i(M)+\underline\theta_i(M)u\bigr).
+\]
+Then
+\[
+  q_p(M)\ge \underline q_\ell(M).
+\]
+Consequently, if
+\[
+  \underline q_\ell(M)\ge 1-\delta,
+\]
+then
+\[
+  q_p(M)\ge 1-\delta.
+\]
+
+Now suppose the lower bounds are obtained from independent calibration data and are random.  Let
+\[
+  \widehat\ell=(\widehat\ell_1,\ldots,\widehat\ell_n)
+\]
+be simultaneous lower confidence bounds satisfying
+\[
+  \Pbb\bigl(\widehat\ell_i\le p_i\ \text{for all }i\bigr)\ge 1-\eta.
+\]
+If the read depth \(M=M(\widehat\ell)\) is chosen so that
+\[
+  \underline q_{\widehat\ell}\bigl(M(\widehat\ell)\bigr)\ge 1-\delta
+\]
+for every realized lower-bound vector \(\widehat\ell\), then the joint probability, over both calibration and subsequent sequencing, satisfies
+\[
+  \Pbb(\mathrm{success})\ge (1-\eta)(1-\delta).
+\]
+Equivalently,
+\[
+  \Pbb(\mathrm{failure})\le \eta+\delta-\eta\delta\le \eta+\delta.
+\]
+\end{theorem}
+
+\begin{proof}
+We first prove the deterministic lower-bound statement.  The function \(\phi_t\) is nondecreasing on \([0,\infty)\).  Indeed,
+\[
+  \phi_t(\lambda)=1-e^{-\lambda}\sum_{r=0}^{t-1}\frac{\lambda^r}{r!},
+\]
+and direct differentiation gives
+\[
+  \phi_t'(\lambda)=e^{-\lambda}\frac{\lambda^{t-1}}{(t-1)!}\ge 0.
+\]
+Since \(\ell_i\le p_i\), we have
+\[
+  \underline\theta_i(M)=\phi_t(M\ell_i)\le \phi_t(Mp_i)=:\theta_i(M).
+\]
+Let \(U_1,\ldots,U_n\) be independent uniform random variables on \([0,1]\), and define
+\[
+  B_i=\1_{\{U_i\le \theta_i(M)\}},\qquad
+  \underline B_i=\1_{\{U_i\le \underline\theta_i(M)\}}.
+\]
+Then \((B_i)\) are independent Bernoulli variables with parameters \(\theta_i(M)\), and \((\underline B_i)\) are independent Bernoulli variables with parameters \(\underline\theta_i(M)\).  Moreover,
+\[
+  \underline B_i\le B_i\qquad\text{almost surely for every }i.
+\]
+Therefore
+\[
+  \sum_i \underline B_i\le \sum_i B_i\qquad\text{almost surely},
+\]
+and hence
+\[
+  \Pbb\left(\sum_i B_i\ge k\right)
+  \ge
+  \Pbb\left(\sum_i \underline B_i\ge k\right).
+\]
+The left-hand side is \(q_p(M)\), and the right-hand side is \(\underline q_\ell(M)\).  This proves
+\[
+  q_p(M)\ge \underline q_\ell(M).
+\]
+The deterministic guarantee follows immediately.
+
+Now let
+\[
+  G=\{\widehat\ell_i\le p_i\text{ for all }i\}
+\]
+be the calibration-good event.  By assumption, \(\Pbb(G)\ge1-\eta\).  Conditional on the calibration data, if \(G\) occurs, then the deterministic guarantee applies with \(\ell=\widehat\ell\).  Therefore, on \(G\),
+\[
+  \Pbb(\mathrm{success}\mid \widehat\ell)
+  \ge
+  \underline q_{\widehat\ell}\bigl(M(\widehat\ell)\bigr)
+  \ge 1-\delta.
+\]
+Taking expectation over the calibration data gives
+\[
+\begin{aligned}
+  \Pbb(\mathrm{success})
+  &=\E\bigl[\Pbb(\mathrm{success}\mid \widehat\ell)\bigr] \\
+  &\ge \E\bigl[\Pbb(\mathrm{success}\mid \widehat\ell)\1_G\bigr] \\
+  &\ge (1-\delta)\Pbb(G) \\
+  &\ge (1-\delta)(1-\eta).
+\end{aligned}
+\]
+The failure bound follows by subtracting from one.
+\end{proof}
+
+\begin{remark}
+Only lower confidence bounds are needed for this one-sided recovery guarantee.  If \(\ell_i\le p_i\), then strand \(i\) is at least as likely to be recovered under the true law as under the lower-bound law.  The lower-bound Poisson-binomial tail is therefore a conservative success probability.
+\end{remark}
+
+\section{Nonuniform motif-subset posterior identities}
+
+We now move from hard strand recovery to posterior information in combinatorial motif systems.  The next theorem is the basic nonuniform posterior-flux identity.
+
+\begin{theorem}[Nonuniform posterior identity for motif-subset channels]\label{thm:posterior-identity}
+Let
+\[
+  \mathcal X=\binom{[n]}{k}
+\]
+be the input alphabet of \(k\)-motif symbols.  Let \(X\) be drawn from a prior distribution
+\[
+  \pi=(\pi_x)_{x\in\mathcal X},\qquad \sum_{x\in\mathcal X}\pi_x=1.
+\]
+For each \(x\in\mathcal X\), let
+\[
+  q_x=(q_x(1),\ldots,q_x(n))
+\]
+be a probability distribution on \([n]\).  Conditional on \(X=x\), suppose the observed reads
+\[
+  Y=(Y_1,\ldots,Y_R)\in[n]^R
+\]
+are independent with common law \(q_x\).  Thus
+\[
+  \Pbb(Y=y\mid X=x)=L_x(y):=\prod_{r=1}^R q_x(y_r).
+\]
+Define the output law
+\[
+  P_\pi(y)=\sum_{z\in\mathcal X}\pi_z L_z(y).
+\]
+Then, for every \(y\in[n]^R\) with \(P_\pi(y)>0\),
+\[
+  \Pbb(X=x\mid Y=y)=
+  \frac{\pi_x L_x(y)}{\sum_{z\in\mathcal X}\pi_z L_z(y)}.
+\]
+Consequently,
+\[
+  I_\pi(X;Y)
+  =H(\pi)-\E_Y\left[
+    H\left(
+      \left(
+      \frac{\pi_xL_x(Y)}{\sum_{z\in\mathcal X}\pi_zL_z(Y)}
+      \right)_{x\in\mathcal X}
+    \right)
+  \right].
+\]
+Equivalently,
+\[
+  I_\pi(X;Y)
+  =\E_Y\left[
+    D\left(\Pbb(X\in\cdot\mid Y)\,\middle\|\,\pi\right)
+  \right].
+\]
+In particular, the channel capacity is obtained by maximizing this expression over all priors \(\pi\in\Delta(\mathcal X)\).
+
+If the read sequence is summarized by its count vector
+\[
+  C_i=\#\{r:Y_r=i\},\qquad \sum_i C_i=R,
+\]
+then, for every count vector \(c\) with positive marginal probability,
+\[
+  \Pbb(X=x\mid C=c)=
+  \frac{\pi_x\prod_i q_x(i)^{c_i}}
+       {\sum_{z\in\mathcal X}\pi_z\prod_i q_z(i)^{c_i}}.
+\]
+\end{theorem}
+
+\begin{proof}
+By the product structure of the channel,
+\[
+  \Pbb(X=x,Y=y)=\pi_x L_x(y).
+\]
+Summing over \(x\) gives
+\[
+  \Pbb(Y=y)=\sum_{z\in\mathcal X}\pi_zL_z(y)=P_\pi(y).
+\]
+Bayes' formula therefore gives, whenever \(P_\pi(y)>0\),
+\[
+  \Pbb(X=x\mid Y=y)=
+  \frac{\pi_xL_x(y)}{\sum_{z\in\mathcal X}\pi_zL_z(y)}.
+\]
+
+The entropy-drop identity follows from
+\[
+  I_\pi(X;Y)=H(X)-H(X\mid Y),
+\]
+with \(H(X)=H(\pi)\) and
+\[
+  H(X\mid Y)=\E_Y[H(\Pbb(X\in\cdot\mid Y))].
+\]
+Substitution of the posterior distribution just computed yields the displayed formula.
+
+For the divergence form, let \(\pi_Y\) denote the posterior distribution of \(X\) given \(Y\).  Then
+\[
+\begin{aligned}
+  \E_Y[D(\pi_Y\|\pi)]
+  &=\sum_{x,y}\Pbb(X=x,Y=y)
+    \log\frac{\Pbb(X=x\mid Y=y)}{\Pbb(X=x)} \\
+  &=\sum_{x,y}\Pbb(X=x,Y=y)
+    \log\frac{\Pbb(X=x,Y=y)}{\Pbb(X=x)\Pbb(Y=y)} \\
+  &=I_\pi(X;Y).
+\end{aligned}
+\]
+
+For the count-vector form, conditional on \(X=x\),
+\[
+  \Pbb(C=c\mid X=x)=
+  \frac{R!}{\prod_i c_i!}\prod_i q_x(i)^{c_i}.
+\]
+Bayes' formula gives a common multinomial coefficient in numerator and denominator; this coefficient is independent of \(x\), so it cancels.  The result is
+\[
+  \Pbb(X=x\mid C=c)=
+  \frac{\pi_x\prod_i q_x(i)^{c_i}}
+       {\sum_{z\in\mathcal X}\pi_z\prod_i q_z(i)^{c_i}}.
+\]
+\end{proof}
+
+\begin{remark}[Weighted visibility and interference]
+If motifs have visibility weights \(w_i>0\) and no interference, a natural model is
+\[
+  q_x(i)=\frac{w_i\1_{\{i\in x\}}}{\sum_{j\in x}w_j}.
+\]
+With background interference distribution \(b=(b_1,\ldots,b_n)\) and interference rate \(\rho\), the model becomes
+\[
+  q_x(i)=(1-\rho)\frac{w_i\1_{\{i\in x\}}}{\sum_{j\in x}w_j}+\rho b_i.
+\]
+The theorem gives the exact soft-information posterior in either case.
+\end{remark}
+
+\section{Radial orbit reduction}
+
+The next theorem records the radial reduction that replaces full uniform optimality in symmetric channels by orbit-invariant optimality under residual symmetry.
+
+\begin{theorem}[Radial orbit reduction for equivariant channels]\label{thm:orbit-reduction}
+Let \(\mathcal X\) and \(\mathcal Y\) be finite sets, and let
+\[
+  W(y\mid x),\qquad x\in\mathcal X,
+  \ y\in\mathcal Y,
+\]
+be a discrete channel.  Let a finite group \(G\) act on \(\mathcal X\) and \(\mathcal Y\) by bijections.  Assume the channel is \(G\)-equivariant:
+\[
+  W(gy\mid gx)=W(y\mid x)
+  \qquad\forall g\in G,
+  \ x\in\mathcal X,
+  \ y\in\mathcal Y.
+\]
+Let
+\[
+  \mathcal X=O_1\sqcup\cdots\sqcup O_m
+\]
+be the decomposition of \(\mathcal X\) into \(G\)-orbits.  Then there exists a capacity-achieving input distribution \(P^*\) satisfying
+\[
+  P^*(gx)=P^*(x)\qquad\forall g\in G,
+  \ x\in\mathcal X.
+\]
+Equivalently, capacity is achieved by a distribution of the form
+\[
+  P_\alpha(x)=\frac{\alpha_j}{|O_j|}
+  \qquad\text{for }x\in O_j,
+\]
+where \(\alpha=(\alpha_1,\ldots,\alpha_m)\in\Delta_m\).  Consequently,
+\[
+  C(W)=\max_{\alpha\in\Delta_m} I(P_\alpha;W).
+\]
+If \(G\) acts transitively on \(\mathcal X\), then the uniform distribution on \(\mathcal X\) is capacity-achieving.
+\end{theorem}
+
+\begin{proof}
+For \(g\in G\), define the relabeled input law
+\[
+  P^g(x)=P(g^{-1}x).
+\]
+We first show that relabeling does not change mutual information.  The output law induced by \(P^g\) is
+\[
+\begin{aligned}
+  (P^gW)(y)
+  &=\sum_x P(g^{-1}x)W(y\mid x) \\
+  &=\sum_z P(z)W(y\mid gz) \\
+  &=\sum_z P(z)W(g^{-1}y\mid z) \\
+  &=(PW)(g^{-1}y),
+\end{aligned}
+\]
+where equivariance was used in the third line.  Thus \(P^gW\) is just a relabeling of \(PW\), so
+\[
+  H(P^gW)=H(PW).
+\]
+Also \(W(\cdot\mid gx)\) is a relabeling of \(W(\cdot\mid x)\), so
+\[
+  H(W(\cdot\mid gx))=H(W(\cdot\mid x)).
+\]
+It follows from
+\[
+  I(P;W)=H(PW)-\sum_x P(x)H(W(\cdot\mid x))
+\]
+that
+\[
+  I(P^g;W)=I(P;W).
+\]
+
+Now average \(P\) over its group orbit:
+\[
+  \overline P=\frac1{|G|}\sum_{g\in G}P^g.
+\]
+Mutual information is concave in the input law, since \(H(PW)\) is concave in \(P\) and the conditional entropy term is linear in \(P\).  Therefore
+\[
+  I(\overline P;W)
+  \ge \frac1{|G|}\sum_{g\in G}I(P^g;W)
+  =I(P;W).
+\]
+Because the input alphabet is finite, a capacity-achieving law exists.  If \(P\) is capacity-achieving, then \(\overline P\) is also capacity-achieving.
+
+Finally, \(\overline P\) is \(G\)-invariant.  Indeed, for any \(h\in G\),
+\[
+  (\overline P)^h
+  =\frac1{|G|}\sum_{g\in G}(P^g)^h
+  =\frac1{|G|}\sum_{g\in G}P^{hg}
+  =\overline P,
+\]
+since \(hg\) ranges over \(G\) as \(g\) ranges over \(G\).  Thus \(\overline P(hx)=\overline P(x)\) for all \(h\in G\) and \(x\in\mathcal X\).
+
+A \(G\)-invariant law is constant on each orbit \(O_j\), so it has the form
+\[
+  P_\alpha(x)=\frac{\alpha_j}{|O_j|}\qquad x\in O_j,
+\]
+where \(\alpha_j=P_\alpha(O_j)\).  Conversely, every law of this form is \(G\)-invariant.  This proves the orbit reduction.  If \(G\) is transitive, there is only one orbit, so the orbit-uniform law is the uniform distribution on \(\mathcal X\).
+\end{proof}
+
+\begin{corollary}[Class-structured nonuniform motif channels]\label{cor:class-structured}
+Let
+\[
+  \mathcal X=\binom{[n]}{k}.
+\]
+Suppose the motifs are partitioned into classes
+\[
+  [n]=C_1\sqcup\cdots\sqcup C_d,
+\]
+and the channel is invariant under arbitrary permutations inside each class.  Then capacity is achieved by an input distribution depending only on the type vector
+\[
+  a(x)=\bigl(|x\cap C_1|,\ldots,|x\cap C_d|\bigr).
+\]
+More precisely, for each feasible type vector \(a=(a_1,\ldots,a_d)\), define
+\[
+  O_a=\{x\in\binom{[n]}{k}: |x\cap C_j|=a_j\text{ for all }j\}.
+\]
+Then
+\[
+  |O_a|=\prod_{j=1}^d \binom{|C_j|}{a_j},
+\]
+and there is a capacity-achieving prior of the form
+\[
+  P^*(x)=
+  \frac{\alpha_a}{\prod_{j=1}^d\binom{|C_j|}{a_j}}
+  \qquad\text{for }x\in O_a.
+\]
+\end{corollary}
+
+\begin{proof}
+The residual symmetry group is
+\[
+  G=S_{C_1}\times\cdots\times S_{C_d},
+\]
+the product of the symmetric groups on the classes.  Two \(k\)-subsets are in the same \(G\)-orbit if and only if they contain the same number of motifs from each class.  Hence the orbits are precisely the type classes \(O_a\).  The cardinality formula follows by choosing \(a_j\) motifs independently from each class \(C_j\).  The result is Theorem \ref{thm:orbit-reduction} applied to these orbits.
+\end{proof}
+
+
+\section{Orbit-level optimality certificates}
+
+The orbit reduction tells us what variables remain after symmetry has been used.  The next lemma is the standard finite-channel optimality certificate; it is included to make the orbit-level KKT theorem completely self-contained.
+
+\begin{lemma}[Finite-channel KKT certificate]\label{lem:finite-channel-kkt}
+Let \(W\) be a finite channel with input alphabet \(\mathcal X\) and output alphabet \(\mathcal Y\).  Let \(P\) be an input distribution, let \(Q=PW\) be the corresponding output law, and set \(C=I(P;W)\).  Then \(P\) is capacity-achieving if and only if
+\[
+  D(W(\cdot\mid x)\|Q)\le C
+  \qquad\text{for every }x\in\mathcal X,
+\]
+with equality for every \(x\) such that \(P(x)>0\).  If \(D(W(\cdot\mid x)\|Q)=+\infty\) for some \(x\), the displayed inequality is understood to fail.
+\end{lemma}
+
+\begin{proof}
+First suppose the displayed inequalities hold.  Let \(R\) be any other input law, with output law \(Q_R=RW\).  The identity
+\[
+  \sum_x R(x)D(W(\cdot\mid x)\|Q)=I(R;W)+D(Q_R\|Q)
+\]
+holds whenever the left side is finite; if the left side is infinite, the desired upper bound is trivial only when the inequalities fail, so under the stated inequalities the left side is finite and at most \(C\).  Hence
+\[
+  I(R;W)+D(Q_R\|Q)\le \sum_x R(x)C=C.
+\]
+Since \(D(Q_R\|Q)\ge0\), it follows that \(I(R;W)\le C\).  Thus \(P\) is capacity-achieving.
+
+Conversely, assume \(P\) is capacity-achieving.  Fix an input symbol \(x_0\), and write \(W_0=W(\cdot\mid x_0)\).  We first show that \(W_0\ll Q\).  Suppose not.  Then there is a set
+\[
+  A=\{y\in\mathcal Y:Q(y)=0,\; W_0(y)>0\}
+\]
+with \(a=W_0(A)>0\).  For \(0<\varepsilon<1\), set
+\[
+  P_\varepsilon=(1-\varepsilon)P+\varepsilon\delta_{x_0},
+  \qquad
+  Q_\varepsilon=(1-\varepsilon)Q+\varepsilon W_0.
+\]
+Every input in the support of \(P\) assigns zero mass to \(A\), because \(Q(A)=0\).  On \(\mathcal Y\setminus A\), \(Q_\varepsilon\to Q\), so the contribution of the old input mass to \(I(P_\varepsilon;W)\) is
+\[
+  (1-\varepsilon)I(P;W)+O(\varepsilon)
+\]
+as \(\varepsilon\downarrow0\), since the alphabets are finite and all relevant probabilities are bounded on the support of \(Q\).  The new input \(x_0\) contributes at least
+\[
+  \varepsilon\sum_{y\in A}W_0(y)\log\frac{W_0(y)}{\varepsilon W_0(y)} + O(\varepsilon)
+  =\varepsilon a\log(1/\varepsilon)+O(\varepsilon).
+\]
+Therefore
+\[
+  I(P_\varepsilon;W)=I(P;W)+\varepsilon a\log(1/\varepsilon)+O(\varepsilon)>I(P;W)
+\]
+for all sufficiently small \(\varepsilon\), contradicting optimality.  Hence \(W_0\ll Q\) for every \(x_0\).
+
+Now \(D(W_0\|Q)<\infty\).  Consider again
+\[
+  P_\varepsilon=(1-\varepsilon)P+\varepsilon\delta_{x_0}.
+\]
+A direct differentiation of
+\[
+  I(P_\varepsilon;W)=
+  \sum_{x,y}P_\varepsilon(x)W(y\mid x)
+  \log\frac{W(y\mid x)}{Q_\varepsilon(y)}
+\]
+at \(\varepsilon=0+\) gives
+\[
+  \left.\frac{d}{d\varepsilon}I(P_\varepsilon;W)\right|_{\varepsilon=0+}
+  =D(W(\cdot\mid x_0)\|Q)-I(P;W).
+\]
+The differentiation is justified because \(W(\cdot\mid x_0)\ll Q\) and the alphabets are finite.  Since \(P\) is optimal, this one-sided derivative is at most zero.  Thus
+\[
+  D(W(\cdot\mid x_0)\|Q)
+  \le I(P;W)=C.
+\]
+This holds for every \(x_0\).  Finally,
+\[
+  C=I(P;W)=\sum_x P(x)D(W(\cdot\mid x)\|Q).
+\]
+Since every term in this average is at most \(C\), equality must hold for every \(x\) with \(P(x)>0\).  This proves the lemma.
+\end{proof}
+
+\begin{theorem}[Orbit-level KKT certificate and tied Blahut--Arimoto equations]\label{thm:orbit-kkt}
+Assume the setting of Theorem \ref{thm:orbit-reduction}.  Let
+\[
+  \mathcal X=O_1\sqcup\cdots\sqcup O_m
+\]
+be the input-orbit decomposition, and let
+\[
+  P_\alpha(x)=\frac{\alpha_j}{|O_j|}\qquad x\in O_j.
+\]
+Let
+\[
+  Q_\alpha(y)=\sum_{x\in\mathcal X}P_\alpha(x)W(y\mid x)
+\]
+be the output law induced by \(P_\alpha\).  Define the orbit divergence
+\[
+  d_j(\alpha)=\frac1{|O_j|}\sum_{x\in O_j}
+    D\left(W(\cdot\mid x)\,\middle\|\,Q_\alpha\right).
+\]
+Then
+\[
+  I(P_\alpha;W)=\sum_{j=1}^m \alpha_j d_j(\alpha).
+\]
+A vector \(\alpha^*\in\Delta_m\) is capacity-achieving if and only if, with
+\[
+  C=I(P_{\alpha^*};W),
+\]
+one has
+\[
+  d_j(\alpha^*)\le C\qquad\text{for all }j,
+\]
+and
+\[
+  d_j(\alpha^*)=C\qquad\text{for every }j\text{ with }\alpha_j^*>0.
+\]
+Thus every active orbit has equal orbit divergence \(C\), and every inactive orbit has orbit divergence at most \(C\).
+
+If \(\alpha^*\) lies in the relative interior of \(\Delta_m\), then it is capacity-achieving if and only if
+\[
+  d_1(\alpha^*)=\cdots=d_m(\alpha^*).
+\]
+Equivalently, an interior optimum is a fixed point of the tied Blahut--Arimoto equation
+\[
+  \alpha_j^*=
+  \frac{\alpha_j^*\exp(d_j(\alpha^*))}
+       {\sum_{\ell=1}^m\alpha_\ell^*\exp(d_\ell(\alpha^*))},
+  \qquad j=1,\ldots,m.
+\]
+\end{theorem}
+
+\begin{proof}
+Since \(P_\alpha\) is orbit-invariant and the channel is equivariant, \(Q_\alpha\) is invariant under the action of \(G\) on \(\mathcal Y\).  If \(x'=gx\), then \(W(\cdot\mid x')\) is a relabeling of \(W(\cdot\mid x)\), while \(Q_\alpha\) is unchanged by the same relabeling.  Therefore
+\[
+  D(W(\cdot\mid x')\|Q_\alpha)=D(W(\cdot\mid x)\|Q_\alpha).
+\]
+Thus the divergence is constant on each input orbit.
+
+The mutual-information identity follows from the divergence representation:
+\[
+\begin{aligned}
+  I(P_\alpha;W)
+  &=\sum_{x\in\mathcal X}P_\alpha(x)D(W(\cdot\mid x)\|Q_\alpha) \\
+  &=\sum_{j=1}^m \sum_{x\in O_j}
+    \frac{\alpha_j}{|O_j|}D(W(\cdot\mid x)\|Q_\alpha) \\
+  &=\sum_{j=1}^m \alpha_j d_j(\alpha).
+\end{aligned}
+\]
+
+By Theorem \ref{thm:orbit-reduction}, full capacity is attained among orbit-invariant input laws.  Applying Lemma \ref{lem:finite-channel-kkt} to \(P_{\alpha^*}\) gives exactly
+\[
+  d_j(\alpha^*)\le C\quad\text{for all }j,
+\]
+with equality for each orbit carrying positive mass \(\alpha_j^*>0\).  This proves the orbit-level KKT certificate.
+
+If \(\alpha^*\) is interior, every orbit is active, so the certificate is equivalent to
+\[
+  d_1(\alpha^*)=\cdots=d_m(\alpha^*)=C.
+\]
+In that case the tied Blahut--Arimoto fixed-point equation follows immediately:
+\[
+  \frac{\alpha_j^*\exp(d_j(\alpha^*))}
+       {\sum_\ell\alpha_\ell^*\exp(d_\ell(\alpha^*))}
+  =\frac{\alpha_j^*e^C}{\sum_\ell\alpha_\ell^*e^C}
+  =\alpha_j^*.
+\]
+Conversely, if an interior point satisfies the tied fixed-point equation, then cancellation of the positive factors \(\alpha_j^*\) gives
+\[
+  \exp(d_j(\alpha^*))=\sum_{\ell=1}^m\alpha_\ell^*\exp(d_\ell(\alpha^*))
+\]
+for every \(j\).  Hence all \(d_j(\alpha^*)\) are equal.  Their common value equals \(I(P_{\alpha^*};W)\), because \(I(P_{\alpha^*};W)=\sum_j\alpha_j^*d_j(\alpha^*)\).  The KKT certificate therefore applies, and \(\alpha^*\) is capacity-achieving.
+\end{proof}
+
+\begin{remark}
+The theorem proves the optimality certificate and the tied Blahut--Arimoto fixed-point equations \cite{Blahut1972,Arimoto1972}.  It does not assert convergence of the iteration
+\[
+  \alpha_j^{(r+1)}=
+  \frac{\alpha_j^{(r)}\exp(d_j(\alpha^{(r)}))}
+       {\sum_\ell \alpha_\ell^{(r)}\exp(d_\ell(\alpha^{(r)}))}.
+\]
+Convergence is a numerical-analysis question.  The present theorem supplies the reduced variables and a certificate for any proposed optimum.
+\end{remark}
+
+
+\section{Recovery families and general recovery curves}
+
+The MDS assumption can be replaced by an arbitrary upward-closed family of recoverable strand sets.  This section records the corresponding hard-threshold and general recovery-curve extensions.
+
+\begin{theorem}[Recovery-family extension beyond MDS codes]\label{thm:recovery-family}
+Let \(\mathcal R\subseteq 2^{[n]}\) be an upward-closed family of recoverable strand sets:
+\[
+  A\in\mathcal R,\quad A\subseteq A'\subseteq[n]
+  \qquad\Longrightarrow\qquad A'\in\mathcal R.
+\]
+Work in the Poissonized fixed-\(p\) hard-threshold model.  Thus
+\[
+  N_i\sim\Poisson(Mp_i),\qquad i=1,\ldots,n,
+\]
+independently, and strand \(i\) is recovered if and only if \(N_i\ge t\).  Define
+\[
+  \theta_i(M)=\phi_t(Mp_i)
+  =1-e^{-Mp_i}\sum_{r=0}^{t-1}\frac{(Mp_i)^r}{r!}.
+\]
+Let
+\[
+  B_i=\1_{\{N_i\ge t\}},
+  \qquad
+  S_M=\{i\in[n]:B_i=1\}.
+\]
+Then \(B_1,\ldots,B_n\) are independent Bernoulli random variables with
+\[
+  B_i\sim\Bernoulli(\theta_i(M)).
+\]
+The decoding success probability for the recovery family \(\mathcal R\) is
+\[
+  P_{\mathcal R}(M;p)
+  =\Pbb(S_M\in\mathcal R)
+  =\sum_{A\subseteq[n]}\1_{\{A\in\mathcal R\}}
+    \prod_{i\in A}\theta_i(M)
+    \prod_{i\notin A}(1-\theta_i(M)).
+\]
+Equivalently, if \(\mathcal M\) is the set of inclusion-minimal elements of \(\mathcal R\), then
+\[
+  P_{\mathcal R}(M;p)
+  =\Pbb\left(\bigcup_{A\in\mathcal M}\{A\subseteq S_M\}\right),
+\]
+and the exact inclusion-exclusion formula is
+\[
+  P_{\mathcal R}(M;p)
+  =\sum_{\varnothing\ne \mathcal J\subseteq\mathcal M}
+    (-1)^{|\mathcal J|+1}
+    \prod_{i\in\bigcup_{A\in\mathcal J}A}\theta_i(M).
+\]
+The MDS case is recovered by taking
+\[
+  \mathcal R_{\mathrm{MDS}}=\{A\subseteq[n]: |A|\ge k\}.
+\]
+Then
+\[
+  P_{\mathcal R_{\mathrm{MDS}}}(M;p)
+  =\Pbb\left(\sum_{i=1}^n B_i\ge k\right),
+\]
+the Poisson-binomial expression from Theorem \ref{thm:poissonized-identity}.
+
+Moreover, \(P_{\mathcal R}\) is monotone in the coordinatewise recovery probabilities: if
+\[
+  0\le \theta_i\le\theta_i'\qquad\text{for all }i,
+\]
+then
+\[
+  P_{\mathcal R}(\theta_1,\ldots,\theta_n)
+  \le
+  P_{\mathcal R}(\theta_1',\ldots,\theta_n').
+\]
+Consequently, in the hard-threshold model, \(P_{\mathcal R}(M;p)\) is nondecreasing in \(M\).
+
+Finally, the fixed-read de-Poissonization sandwich of Theorem \ref{thm:depoissonization} applies to every such recovery family.  If, for an integer fixed-read count \(m\),
+\[
+  P_{m,\mathcal R}^{\mathrm{fix}}
+  =\Pbb(\{i:C_i^{(m)}\ge t\}\in\mathcal R)
+\]
+denotes the fixed-read success probability and
+\[
+  \Pi_{\lambda,\mathcal R}=P_{\mathcal R}(\lambda;p)
+\]
+denotes the Poissonized success probability at mean \(\lambda\), then for every \(0<\varepsilon<1\),
+\[
+  \Pi_{(1-\varepsilon)m,\mathcal R}
+  -e^{-m[-\log(1-\varepsilon)-\varepsilon]}
+  \le
+  P_{m,\mathcal R}^{\mathrm{fix}},
+\]
+and
+\[
+  P_{m,\mathcal R}^{\mathrm{fix}}
+  \le
+  \Pi_{(1+\varepsilon)m,\mathcal R}
+  +e^{-m[\varepsilon-\log(1+\varepsilon)]}.
+\]
+\end{theorem}
+
+\begin{proof}
+Since the counts \(N_i\) are independent, the indicators
+\[
+  B_i=\1_{\{N_i\ge t\}}
+\]
+are independent Bernoulli variables with
+\[
+  \Pbb(B_i=1)=\Pbb(N_i\ge t)=\phi_t(Mp_i)=\theta_i(M).
+\]
+For a fixed subset \(A\subseteq[n]\),
+\[
+  \{S_M=A\}=\bigcap_{i\in A}\{B_i=1\}
+  \cap\bigcap_{i\notin A}\{B_i=0\},
+\]
+and therefore
+\[
+  \Pbb(S_M=A)=
+  \prod_{i\in A}\theta_i(M)\prod_{i\notin A}(1-\theta_i(M)).
+\]
+Decoding succeeds exactly when \(S_M\in\mathcal R\).  Summing over all \(A\subseteq[n]\) proves the reliability-polynomial formula.
+
+Let \(\mathcal M\) be the set of minimal elements of \(\mathcal R\).  Because \(\mathcal R\) is upward closed and \([n]\) is finite, a set \(S\subseteq[n]\) belongs to \(\mathcal R\) if and only if it contains at least one member of \(\mathcal M\).  Hence
+\[
+  \{S_M\in\mathcal R\}
+  =\bigcup_{A\in\mathcal M}\{A\subseteq S_M\}.
+\]
+For \(A\in\mathcal M\), let \(E_A=\{A\subseteq S_M\}\).  For a nonempty subcollection \(\mathcal J\subseteq\mathcal M\),
+\[
+  \bigcap_{A\in\mathcal J}E_A
+  =\left\{\bigcup_{A\in\mathcal J}A\subseteq S_M\right\}.
+\]
+By independence of the \(B_i\)'s,
+\[
+  \Pbb\left(\bigcap_{A\in\mathcal J}E_A\right)
+  =\prod_{i\in\bigcup_{A\in\mathcal J}A}\theta_i(M).
+\]
+Finite inclusion-exclusion over the union \(\bigcup_{A\in\mathcal M}E_A\) gives the displayed formula.
+
+For an \([n,k]\) MDS code, the recoverable sets are precisely the subsets of size at least \(k\), so the MDS specialization is immediate.
+
+We now prove monotonicity.  Let \(0\le\theta_i\le\theta_i'\le1\) for all \(i\).  Let \(U_1,\ldots,U_n\) be independent uniform random variables on \([0,1]\), and define
+\[
+  B_i=\1_{\{U_i\le\theta_i\}},
+  \qquad
+  B_i'=\1_{\{U_i\le\theta_i'\}}.
+\]
+Then \(B_i\le B_i'\) almost surely for every \(i\).  If
+\[
+  S=\{i:B_i=1\},
+  \qquad
+  S'=\{i:B_i'=1\},
+\]
+then \(S\subseteq S'\) almost surely.  Since \(\mathcal R\) is upward closed,
+\[
+  S\in\mathcal R\quad\Longrightarrow\quad S'\in\mathcal R.
+\]
+Taking expectations proves coordinatewise monotonicity.  Since \(\phi_t\) is nondecreasing, \(\theta_i(M)=\phi_t(Mp_i)\) is nondecreasing in \(M\), and therefore \(P_{\mathcal R}(M;p)\) is nondecreasing in \(M\).
+
+It remains to prove the fixed-read sandwich.  Define the count event
+\[
+  A_{\mathcal R,t}=\{c\in\N^n:\{i:c_i\ge t\}\in\mathcal R\}.
+\]
+This event is increasing.  Indeed, if \(c\le c'\) coordinatewise, then
+\[
+  \{i:c_i\ge t\}\subseteq\{i:c_i'\ge t\},
+\]
+and upward closure of \(\mathcal R\) preserves recoverability.  The result is now Theorem \ref{thm:depoissonization} applied to \(A_{\mathcal R,t}\).  Under fixed reads, \(P_m(A_{\mathcal R,t})=P_{m,\mathcal R}^{\mathrm{fix}}\); under Poissonization with mean \(\lambda\), \(\Pi_\lambda(A_{\mathcal R,t})=\Pi_{\lambda,\mathcal R}\).  This gives the two displayed bounds.
+\end{proof}
+
+\begin{remark}
+The MDS assumption is not essential for the basic nonuniform coverage calculus.  It enters only through the special recovery family \(\mathcal R_{\mathrm{MDS}}=\{A:|A|\ge k\}\).  For an arbitrary outer code, the same Poissonized and fixed-read machinery applies once the recoverable sets are encoded by an upward-closed family \(\mathcal R\).  The computational difficulty then shifts from Poisson-binomial tails to evaluating the reliability polynomial of the monotone Boolean function \(\1_{\mathcal R}\).
+\end{remark}
+
+\begin{example}[A non-MDS recovery family]
+Suppose a toy outer code can recover the desired information either from strands \(\{1,2\}\) or from strands \(\{3,4,5\}\).  The upward-closed recovery family is
+\[
+  \mathcal R=\{S\subseteq[5]:\{1,2\}\subseteq S\ \text{or}\ \{3,4,5\}\subseteq S\}.
+\]
+Its minimal recovery sets are
+\[
+  \mathcal M=\bigl\{\{1,2\},\{3,4,5\}\bigr\}.
+\]
+Writing \(\theta_i=\phi_t(Mp_i)\), Theorem \ref{thm:recovery-family} gives
+\[
+  P_{\mathcal R}(M;p)
+  =\theta_1\theta_2+\theta_3\theta_4\theta_5
+   -\theta_1\theta_2\theta_3\theta_4\theta_5.
+\]
+This is the reliability polynomial of the monotone recovery event
+\[
+  \{1,2\}\subseteq S_M\quad\text{or}\quad \{3,4,5\}\subseteq S_M.
+\]
+The example illustrates how the MDS condition \(|S_M|\ge k\) is replaced by a more structured recovery criterion.
+\end{example}
+
+\begin{theorem}[General recovery curves and arbitrary recovery families]\label{thm:general-recovery-curves}
+Let \(\mathcal R\subseteq 2^{[n]}\) be an upward-closed recovery family.  Fix a sampling distribution \(p=(p_1,\ldots,p_n)\).  For each strand \(i\), let
+\[
+  s_i:\N\to[0,1]
+\]
+be a strand-recovery curve: if strand \(i\) receives \(r\) reads, then it is successfully reconstructed with probability \(s_i(r)\).  Assume that, conditional on the read counts, the reconstruction decisions for distinct strands are independent.
+
+In the Poissonized model with mean read depth \(M\), let
+\[
+  N_i\sim\Poisson(Mp_i),\qquad i=1,\ldots,n,
+\]
+independently, and define
+\[
+  \theta_i(M)=\E[s_i(N_i)]
+  =\sum_{r=0}^{\infty}s_i(r)e^{-Mp_i}\frac{(Mp_i)^r}{r!}.
+\]
+Let \(B_i\) be the indicator that strand \(i\) is successfully reconstructed, and let
+\[
+  S_M=\{i\in[n]:B_i=1\}.
+\]
+Then \(B_1,\ldots,B_n\) are independent Bernoulli random variables with
+\[
+  B_i\sim\Bernoulli(\theta_i(M)).
+\]
+Consequently, the Poissonized success probability for \(\mathcal R\) is
+\[
+  P_{\mathcal R}^{s}(M;p)
+  =\Pbb(S_M\in\mathcal R)
+  =\sum_{A\subseteq[n]}\1_{\{A\in\mathcal R\}}
+    \prod_{i\in A}\theta_i(M)
+    \prod_{i\notin A}(1-\theta_i(M)).
+\]
+Equivalently, if \(\mathcal M\) is the set of inclusion-minimal elements of \(\mathcal R\), then
+\[
+  P_{\mathcal R}^{s}(M;p)
+  =\sum_{\varnothing\ne\mathcal J\subseteq\mathcal M}
+    (-1)^{|\mathcal J|+1}
+    \prod_{i\in\bigcup_{A\in\mathcal J}A}\theta_i(M).
+\]
+If each \(s_i\) is nondecreasing, then \(P_{\mathcal R}^{s}(M;p)\) is nondecreasing in \(M\).  Moreover, in that case the fixed-read de-Poissonization sandwich holds: if \(P_{m,\mathcal R}^{s,\mathrm{fix}}\) is the success probability for exactly an integer \(m\) reads and \(\Pi_{\lambda,\mathcal R}^{s}=P_{\mathcal R}^{s}(\lambda;p)\), then for every \(0<\varepsilon<1\),
+\[
+  \Pi_{(1-\varepsilon)m,\mathcal R}^{s}
+  -e^{-m[-\log(1-\varepsilon)-\varepsilon]}
+  \le
+  P_{m,\mathcal R}^{s,\mathrm{fix}},
+\]
+and
+\[
+  P_{m,\mathcal R}^{s,\mathrm{fix}}
+  \le
+  \Pi_{(1+\varepsilon)m,\mathcal R}^{s}
+  +e^{-m[\varepsilon-\log(1+\varepsilon)]}.
+\]
+The hard-threshold model is recovered by taking \(s_i(r)=\1_{\{r\ge t\}}\), and the MDS model is recovered by taking \(\mathcal R=\{A\subseteq[n]: |A|\ge k\}\).
+\end{theorem}
+
+\begin{proof}
+To make the reconstruction randomness explicit, let \(U_1,\ldots,U_n\) be independent uniform random variables on \([0,1]\), independent of the counts, and set
+\[
+  B_i=\1_{\{U_i\le s_i(N_i)\}}.
+\]
+Then
+\[
+  \Pbb(B_i=1\mid N_i=r)=s_i(r).
+\]
+Since each \(B_i\) depends only on the independent pair \((N_i,U_i)\), the variables \(B_1,\ldots,B_n\) are independent.  Moreover,
+\[
+\begin{aligned}
+  \Pbb(B_i=1)
+  &=\sum_{r=0}^{\infty}\Pbb(B_i=1\mid N_i=r)\Pbb(N_i=r) \\
+  &=\sum_{r=0}^{\infty}s_i(r)e^{-Mp_i}\frac{(Mp_i)^r}{r!}
+  =\theta_i(M).
+\end{aligned}
+\]
+Thus the recovered set \(S_M=\{i:B_i=1\}\) has independent Bernoulli coordinates with parameters \(\theta_i(M)\).  The reliability-polynomial formula and the minimal-recovery-set inclusion-exclusion formula now follow exactly as in the proof of Theorem \ref{thm:recovery-family}, with \(\theta_i(M)\) in place of the hard-threshold recovery probabilities.
+
+Assume next that each \(s_i\) is nondecreasing.  If \(M_1\le M_2\), couple the Poisson counts by
+\[
+  N_i(M_2)=N_i(M_1)+N_i',
+\]
+where \(N_i'\sim\Poisson((M_2-M_1)p_i)\) independently.  Then \(N_i(M_1)\le N_i(M_2)\) almost surely.  Using the same auxiliary uniform \(U_i\),
+\[
+  \1_{\{U_i\le s_i(N_i(M_1))\}}
+  \le
+  \1_{\{U_i\le s_i(N_i(M_2))\}}
+\]
+almost surely.  Therefore the recovered set at \(M_1\) is contained in the recovered set at \(M_2\), and upward closure of \(\mathcal R\) gives monotonicity of \(P_{\mathcal R}^{s}(M;p)\).
+
+For the fixed-read sandwich, construct all fixed-prefix count vectors from one infinite iid read sequence, and use the same auxiliary uniforms \(U_1,\ldots,U_n\).  For a count vector \(c\) and uniform vector \(u\), define
+\[
+  F(c,u)=\1\{\{i:u_i\le s_i(c_i)\}\in\mathcal R\}.
+\]
+Because each \(s_i\) is nondecreasing and \(\mathcal R\) is upward closed, \(F(c,u)\) is increasing in \(c\) coordinatewise.  The coupling proof of Theorem \ref{thm:depoissonization} applies verbatim to the increasing functional \(F\), giving the displayed sandwich bounds.
+
+The hard-threshold and MDS specializations are immediate from the definitions.
+\end{proof}
+
+\begin{remark}
+This theorem simultaneously relaxes two idealizations: the outer code need not be MDS, and strand reconstruction need not obey a deterministic threshold.  The probability model remains exact whenever reconstruction decisions are conditionally independent given the strand counts.  For arbitrary codes, evaluating the reliability polynomial of \(\mathcal R\) may be hard, but the representation itself remains valid.
+\end{remark}
+
+\begin{remark}[Why monotonicity is essential]
+The fixed-read sandwich in Theorem \ref{thm:general-recovery-curves} uses the fact that, for each fixed auxiliary uniform vector \(u\), the functional
+\[
+  F(c,u)=\1\{\{i:u_i\le s_i(c_i)\}\in\mathcal R\}
+\]
+is increasing in the count vector \(c\).  This follows from two hypotheses: each \(s_i\) is nondecreasing, and \(\mathcal R\) is upward closed.  If some recovery curve is nonmonotone, then adding reads can lower \(s_i(c_i)\), and the coupling comparison between a Poisson-stopped prefix and a fixed prefix may fail.  Such nonmonotone models require a different de-Poissonization argument.
+\end{remark}
+
+\section{Nonuniform likelihoods for motif-subset decoding}
+
+The posterior identities above also determine how nonuniform motif readout should enter sum-product decoding \cite{KschischangFreyLoeliger2001}.  We use QSPA to mean the \emph{\(q\)-ary sum-product algorithm}, namely the standard sum-product algorithm applied to a nonbinary alphabet of size \(q\).  Nonuniformity changes the local evidence vectors; it does not change the algebraic check-node rules.
+
+\begin{theorem}[Nonuniform likelihood initialization for motif-subset sum-product decoding]\label{thm:qspa-init}
+Let \(\mathcal A\) be a finite symbol alphabet.  Let \(\mathcal C\subseteq\mathcal A^m\) be a code represented by a factor graph with variable nodes \(1,\ldots,m\), factor nodes \(h\in\mathcal H\), and constraint indicators
+\[
+  \psi_h(x_{\partial h})\in\{0,1\}.
+\]
+Thus
+\[
+  x=(x_1,\ldots,x_m)\in\mathcal C
+  \quad\Longleftrightarrow\quad
+  \prod_{h\in\mathcal H}\psi_h(x_{\partial h})=1.
+\]
+Allow coordinate-wise symbol-shaping weights \(\omega_j(a)\ge0\).  The prior on codewords is
+\[
+  \Pbb(X=x)=\frac1{Z_0}
+  \left(\prod_{j=1}^m \omega_j(x_j)\right)
+  \left(\prod_{h\in\mathcal H}\psi_h(x_{\partial h})\right),
+\]
+where \(Z_0\) normalizes the distribution.
+Conditional on \(X=x\), suppose the observations are independent.  At coordinate \(j\), the likelihood is
+\[
+  W_j(y_j\mid x_j).
+\]
+Define the local evidence
+\[
+  \lambda_j(a;y_j)=\omega_j(a)W_j(y_j\mid a),
+  \qquad a\in\mathcal A.
+\]
+Then the posterior distribution of \(X\) given \(Y=y\) factors as
+\[
+  \Pbb(X=x\mid Y=y)=\frac1{Z(y)}
+  \left(\prod_{j=1}^m \lambda_j(x_j;y_j)\right)
+  \left(\prod_{h\in\mathcal H}\psi_h(x_{\partial h})\right).
+\]
+Consequently, for sum-product or QSPA decoding on this factor graph, the correct variable-node initialization is the nonuniform likelihood vector
+\[
+  \lambda_j(\cdot;y_j)=\bigl(\omega_j(a)W_j(y_j\mid a)\bigr)_{a\in\mathcal A}.
+\]
+If the factor graph is cycle-free, then the sum-product algorithm with these initial likelihoods returns the exact posterior marginals
+\[
+  \Pbb(X_j=a\mid Y=y),
+  \qquad j=1,\ldots,m,
+  \ a\in\mathcal A.
+\]
+In particular, the check-node update rules are unchanged by nonuniform sampling; only the local likelihood vectors change.
+
+For motif-subset channels, take \(\mathcal A=\binom{[n]}k\).  At coordinate \(j\), if symbol \(x\in\mathcal A\) is transmitted and reads \(Y_{j,1},\ldots,Y_{j,R_j}\) are conditionally independent with law
+\[
+  q_{j,x}(i)=\Pbb(Y_{j,r}=i\mid X_j=x),
+\]
+then, for counts \(c_{j,i}=\#\{r:Y_{j,r}=i\}\), the correct initialization is
+\[
+  \lambda_j(x)\propto
+  \omega_j(x)\prod_{i=1}^n q_{j,x}(i)^{c_{j,i}}.
+\]
+For the nonuniform visibility/interference model
+\[
+  q_{j,x}(i)=
+  (1-\rho)\frac{w_{j,i}\1_{\{i\in x\}}}{\sum_{r\in x}w_{j,r}}
+  +\rho b_{j,i},
+\]
+this becomes
+\[
+  \lambda_j(x)\propto
+  \omega_j(x)
+  \prod_{i=1}^n
+  \left[
+  (1-\rho)\frac{w_{j,i}\1_{\{i\in x\}}}{\sum_{r\in x}w_{j,r}}
+  +\rho b_{j,i}
+  \right]^{c_{j,i}}.
+\]
+\end{theorem}
+
+\begin{proof}
+By the assumed prior,
+\[
+  \Pbb(X=x)=\frac1{Z_0}
+  \left(\prod_{j=1}^m \omega_j(x_j)\right)
+  \left(\prod_{h\in\mathcal H}\psi_h(x_{\partial h})\right).
+\]
+By conditional independence of the observations,
+\[
+  \Pbb(Y=y\mid X=x)=\prod_{j=1}^m W_j(y_j\mid x_j).
+\]
+Hence
+\[
+\begin{aligned}
+  \Pbb(X=x,Y=y)
+  &=\frac1{Z_0}
+    \left(\prod_{j=1}^m \omega_j(x_j)W_j(y_j\mid x_j)\right)
+    \left(\prod_{h\in\mathcal H}\psi_h(x_{\partial h})\right) \\
+  &=\frac1{Z_0}
+    \left(\prod_{j=1}^m \lambda_j(x_j;y_j)\right)
+    \left(\prod_{h\in\mathcal H}\psi_h(x_{\partial h})\right).
+\end{aligned}
+\]
+Dividing by the marginal probability of \(Y=y\) gives the posterior factorization, with the normalizing constant
+\[
+  Z(y)=\sum_{x\in\mathcal A^m}
+  \left(\prod_{j=1}^m \lambda_j(x_j;y_j)\right)
+  \left(\prod_{h\in\mathcal H}\psi_h(x_{\partial h})\right).
+\]
+This proves the local-evidence claim.
+
+For a cycle-free factor graph, the standard sum-product induction applies.  Remove an edge between a variable node and a factor node.  The two directed messages across that edge are the conditional partition functions of the two resulting components, with the boundary variable fixed.  The variable-to-factor recursion multiplies the local evidence and incoming component partition functions, while the factor-to-variable recursion sums the constraint indicator against the incoming component partition functions.  Induction from the leaves proves this interpretation for every directed edge.  Therefore the product of incoming factor-to-variable messages at variable node \(j\), multiplied by \(\lambda_j(a;y_j)\), is the unnormalized posterior marginal for \(X_j=a\).  Normalizing gives the exact posterior marginal.
+
+It remains only to compute the motif likelihood.  Conditional on \(X_j=x\), the reads at coordinate \(j\) are independent with law \(q_{j,x}\), so
+\[
+  W_j(y_j\mid x)=\prod_{r=1}^{R_j}q_{j,x}(Y_{j,r}).
+\]
+Writing this in terms of the count vector gives
+\[
+  W_j(y_j\mid x)=\prod_{i=1}^n q_{j,x}(i)^{c_{j,i}}.
+\]
+If one uses unordered counts rather than ordered reads, the multinomial coefficient is independent of \(x\) and cancels from posterior likelihood ratios.  Hence the initialization is proportional to
+\[
+  \omega_j(x)\prod_{i=1}^n q_{j,x}(i)^{c_{j,i}}.
+\]
+Substituting the displayed visibility/interference model gives the final formula.
+\end{proof}
+
+\begin{remark}
+The theorem does not assert that loopy QSPA always converges or is exact.  Its claim is the probabilistic one: under a nonuniform motif readout model, the posterior over codewords factors with the same code constraints and with local evidence vectors given by the nonuniform likelihoods.  On trees, sum-product is exact.  On loopy LDPC-style graphs, the same equations are the standard belief-propagation approximation to this exact posterior.
+\end{remark}
+
+\section{Further directions}
+
+The results above establish the fixed-\(p\) foundation, fixed-read transfer, random-environment extensions, expected-cloud and full-MDS active-uniform optimization, recovery-family generalizations, orbit-level capacity reduction, and nonuniform likelihood initialization for motif-subset decoding.  Several natural directions remain:
+\begin{enumerate}[label=(\arabic*)]
+  \item uniqueness and stability of the optimal active support size \(q\), including phase boundaries where two support sizes tie;
+  \item elementary-symmetric and dynamic-programming algorithms for posterior normalizers;
+  \item asymptotic or perturbative results for class-structured nonuniform motif channels;
+  \item simulations comparing uniform, active-uniform, fixed biased, and random-environment sampling laws;
+  \item empirical calibration procedures for estimating lower confidence bounds \(\widehat\ell_i\) from sequencing data;
+  \item convergence or approximation analysis for orbit-level and loopy belief-propagation algorithms;
+  \item extensions of the fixed-read transfer to explicitly nonmonotone recovery mechanisms, where additional reads may sometimes degrade reconstruction.
+\end{enumerate}
+
+
+\begin{thebibliography}{99}
+
+\bibitem{Arimoto1972}
+S. Arimoto,
+``An algorithm for computing the capacity of arbitrary discrete memoryless channels,''
+\emph{IEEE Transactions on Information Theory}, vol. 18, no. 1, pp. 14--20, 1972.
+
+\bibitem{BarLevSabaryGabrysYaakobi2025}
+D. Bar-Lev, O. Sabary, R. Gabrys, and E. Yaakobi,
+``Cover your bases: How to minimize the sequencing coverage in DNA storage systems,''
+\emph{IEEE Transactions on Information Theory}, 2025.
+Available as arXiv:2305.05656.
+
+\bibitem{Blahut1972}
+R. E. Blahut,
+``Computation of channel capacity and rate-distortion functions,''
+\emph{IEEE Transactions on Information Theory}, vol. 18, no. 4, pp. 460--473, 1972.
+
+\bibitem{BoucheronLugosiMassart2013}
+S. Boucheron, G. Lugosi, and P. Massart,
+\emph{Concentration Inequalities: A Nonasymptotic Theory of Independence}.
+Oxford University Press, 2013.
+
+\bibitem{ChurchGaoKosuri2012}
+G. M. Church, Y. Gao, and S. Kosuri,
+``Next-generation digital information storage in DNA,''
+\emph{Science}, vol. 337, no. 6102, p. 1628, 2012.
+
+\bibitem{Goldman2013}
+N. Goldman, P. Bertone, S. Chen, C. Dessimoz, E. M. LeProust, B. Sipos, and E. Birney,
+``Towards practical, high-capacity, low-maintenance information storage in synthesized DNA,''
+\emph{Nature}, vol. 494, pp. 77--80, 2013.
+
+\bibitem{Hoggar1974}
+S. G. Hoggar,
+``Chromatic polynomials and logarithmic concavity,''
+\emph{Journal of Combinatorial Theory, Series B}, vol. 16, pp. 248--254, 1974.
+
+\bibitem{KschischangFreyLoeliger2001}
+F. R. Kschischang, B. J. Frey, and H.-A. Loeliger,
+``Factor graphs and the sum-product algorithm,''
+\emph{IEEE Transactions on Information Theory}, vol. 47, no. 2, pp. 498--519, 2001.
+
+\bibitem{Liggett1997}
+T. M. Liggett,
+``Ultra logconcave sequences and negative dependence,''
+\emph{Journal of Combinatorial Theory, Series A}, vol. 79, no. 2, pp. 315--325, 1997.
+
+\bibitem{MacWilliamsSloane1977}
+F. J. MacWilliams and N. J. A. Sloane,
+\emph{The Theory of Error-Correcting Codes}.
+North-Holland, 1977.
+
+\bibitem{Organick2018}
+L. Organick et al.,
+``Random access in large-scale DNA data storage,''
+\emph{Nature Biotechnology}, vol. 36, pp. 242--248, 2018.
+
+\bibitem{Prekopa1973}
+A. Pr\'ekopa,
+``On logarithmic concave measures and functions,''
+\emph{Acta Scientiarum Mathematicarum}, vol. 34, pp. 335--343, 1973.
+
+\bibitem{YazdiGabrysMilenkovic2017}
+S. M. H. T. Yazdi, R. Gabrys, and O. Milenkovic,
+``Portable and error-free DNA-based data storage,''
+\emph{Scientific Reports}, vol. 7, Article 5011, 2017.
+
+\end{thebibliography}
+
+\end{document}

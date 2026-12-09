@@ -1,0 +1,3789 @@
+--- nonuniform_coverage_theorem_notes_v29.tex
++++ nonuniform_coverage_theorem_notes_v30.tex
+@@ -1,13 +1,16 @@
+ \documentclass[11pt]{article}
+ 
++\usepackage[T1]{fontenc}
++\usepackage{lmodern,microtype}
+ \usepackage[margin=1.1in]{geometry}
+ \usepackage{amsmath,amssymb,amsthm,mathtools}
+ \usepackage{enumitem}
+ \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+ 
+-\title{Active-Uniform Laws for Nonuniform Coverage Depth in DNA Storage}
++\title{Active-Uniform Laws for Coverage and Gamma Completion}
+ \author{Christopher D. Long}
+-\date{}
++\date{Version 30\\October 11, 2026}
++\hypersetup{pdftitle={Active-Uniform Laws for Coverage and Gamma Completion},pdfauthor={Christopher D. Long}}
+ 
+ \newtheorem{theorem}{Theorem}
+ \newtheorem{lemma}{Lemma}
+@@ -24,6 +27,7 @@
+ \DeclareMathOperator{\Bernoulli}{Bernoulli}
+ \DeclareMathOperator{\Multinomial}{Multinomial}
+ \DeclareMathOperator{\Var}{Var}
++\DeclareMathOperator{\Cov}{Cov}
+ \DeclareMathOperator{\Bin}{Bin}
+ \DeclareMathOperator{\supp}{supp}
+ 
+@@ -37,44 +41,68 @@
+ \maketitle
+ 
+ \begin{abstract}
+-This paper develops a nonuniform coverage-depth calculus for DNA storage systems with hard-threshold strand recovery and MDS outer codes.  We first analyze a fixed nonuniform sampling distribution, prove Poissonized and fixed-read identities, give an exact Poisson-binomial dynamic program, and derive concentration bounds.  We then isolate the terminal low-count cloud as the governing object, prove that uniform sampling uniquely minimizes the missing cloud in the one-read threshold case, characterize the active-uniform minimizers of the expected terminal cloud for higher thresholds, and prove that the optimal active support size has an exact staircase phase diagram.  The main result proves the full active-uniform theorem for the MDS success probability: among all sampling laws with fixed total Poissonized read depth, an optimal law is uniform on some active support, and the remaining optimization is the one-dimensional discrete search over the active support size.  The later sections add random-environment and empirical plug-in guarantees, arbitrary upward-closed recovery families, general monotone recovery curves, nonuniform posterior identities for motif-subset channels, radial orbit reductions, orbit-level optimality certificates, and nonuniform likelihood initialization for sum-product decoding.
++We study how a fixed sampling budget should be allocated among independently recoverable types. For Poisson read counts with a common integer recovery threshold, the probability of recovering at least \(k\) of \(n\) types is maximized by an allocation that is uniform on its positive support. Our main theorem extends this principle to independent Gamma completion requirements of every positive common shape and classifies all maximizers. For shape greater than one, every maximizer is active-uniform; for shape below one, full uniformity is uniquely optimal. At shape one, full uniformity is uniquely optimal when \(k\ge2\), while every allocation ties when \(k=1\). The proof combines Poisson-binomial shadow equations with a real-parameter Gamma tail-ratio inequality and a direct second variation. We also prove an exact support staircase for the expected low-count cloud in the integer-threshold model, derive small- and large-budget support laws and local stability criteria for the success objective, and give a sufficient criterion for other common recovery curves. A separate crossing argument orders the rate mass of the first completed clocks in general exchangeable scale families. The coverage framework further includes fixed-read transfer bounds, random molecular environments, empirical guarantees, general recovery families, and nonuniform motif-subset decoding.
++
+ \end{abstract}
+ 
++\clearpage
++\begingroup\small
+ \tableofcontents
++\endgroup
++\clearpage
+ 
+ \section{Introduction}
+ 
+-DNA storage systems encode digital information into synthetic DNA strands and retrieve it by sequencing a sample of molecules.  The basic architecture has been demonstrated in several foundational works, including Church, Gao and Kosuri \cite{ChurchGaoKosuri2012}, Goldman et al. \cite{Goldman2013}, Yazdi, Gabrys and Milenkovic \cite{YazdiGabrysMilenkovic2017}, and Organick et al. \cite{Organick2018}.  One of the resulting mathematical problems is a coverage-depth problem: given a read budget, a nonuniform sampling distribution over strands, a strand-recovery rule, and an outer error-correcting code, what allocation of read intensity maximizes the probability of recovering the stored information?  The coverage-depth viewpoint was developed explicitly by Bar-Lev, Sabary, Gabrys and Yaakobi \cite{BarLevSabaryGabrysYaakobi2025}; the present paper studies the nonuniform optimization problem that arises when the read allocation itself is variable.
+-
+-We use a Poissonized read model.  If strand \(i\) receives independent Poisson read count \(N_i\) with mean \(\lambda_i\), then hard-threshold recovery at depth \(t\) has probability
+-\[
+-  \phi_t(\lambda_i)=\Pbb(\Poisson(\lambda_i)\ge t).
+-\]
+-For an outer \([n,k]\) MDS code, recovery succeeds exactly when at least \(k\) strands are recovered; background on MDS codes and classical coding theory may be found in MacWilliams and Sloane \cite{MacWilliamsSloane1977}.  Thus, after Poissonization, the central success probability is the Poisson-binomial tail
+-\[
+-  \Pbb\left(\sum_{i=1}^n B_i\ge k\right),
+-  \qquad B_i\sim \Bernoulli(\phi_t(\lambda_i))
+-\]
+-with independent Bernoulli variables and fixed total intensity \(\sum_i\lambda_i=M\).
+-
+-The paper has two main optimization results.  The first concerns the expected terminal low-count cloud
+-\[
+-  \Lambda_t(M;\lambda)=\sum_i \psi_t(\lambda_i),
+-  \qquad \psi_t(\lambda)=\Pbb(\Poisson(\lambda)<t).
+-\]
+-For \(t=1\), Jensen's inequality gives full uniformity.  For \(t\ge2\), \(\psi_t\) is not globally convex, and the optimal law may deliberately leave some strands inactive.  We prove a two-point radial-collapse theorem and show that every global minimizer is active-uniform: for some support size \(q\), exactly \(q\) coordinates equal \(M/q\) and all others are zero.  We then solve the remaining support-size problem: the optimizer is a nondecreasing staircase in \(M\), with explicit adjacent phase boundaries determined by one scalar crossing equation.
+-
+-The second and principal result treats the full MDS success probability, which is nonseparable and substantially harder.  We prove that the same active-uniform principle still holds:
+-\[
+-  \max_{\lambda_i\ge0,\ \sum_i\lambda_i=M}
+-  \Pbb\left(\sum_i B_i\ge k\right)
+-  =
+-  \max_{q=k,\ldots,n}
+-  \Pbb\left(\Bin(q,\phi_t(M/q))\ge k\right).
+-\]
+-The proof combines support-shadow KKT equations, pair-shadow reductions of Poisson-binomial tails, log-concavity of Poisson-binomial mass sequences, a marginal-ratio unimodality theorem, a second-variation exclusion of two-level local maxima, and a one-dimensional root-curve monotonicity argument.  Standard log-concavity tools used along the way include Pr\'ekopa's theorem for marginals of log-concave functions \cite{Prekopa1973} and Newton-inequality consequences for real-rooted probability generating functions; see also Liggett \cite{Liggett1997} for ultra-log-concavity of Bernoulli convolutions.
+-
+-The remaining sections record fixed-read transfer bounds, concentration guarantees, random-environment and empirical plug-in extensions, general upward-closed recovery families, and posterior and capacity identities for motif-subset channels.  These extensions are included to make the coverage calculus usable beyond the idealized fixed-distribution MDS model, while the two active-uniform theorems form the main mathematical core of the paper.
++DNA storage systems encode information into synthetic strands and retrieve it by sequencing a sample of molecules. Foundational implementations include \cite{ChurchGaoKosuri2012,Goldman2013,YazdiGabrysMilenkovic2017,Organick2018}. A basic allocation question is how to distribute read intensity among the strands when a prescribed number of successfully reconstructed strands suffices for decoding. This problem connects DNA coverage depth with nonuniform coupon collection and the completion of independent random requirements.
++
++In the Poissonized model, strand \(i\) receives an independent read count \(N_i\) of mean \(\lambda_i\). For an integer threshold \(t\ge1\), its recovery probability is
++\[
++ \phi_t(\lambda_i)=\Pbb(\Poisson(\lambda_i)\ge t).
++\]
++An outer \([n,k]\) MDS code succeeds when at least \(k\) strands recover. Thus, under a total intensity constraint \(\sum_i\lambda_i=M\), the objective is the Poisson-binomial tail
++\[
++ \Pbb\!\left(\sum_{i=1}^n B_i\ge k\right),
++ \qquad B_i\sim\Bernoulli(\phi_t(\lambda_i))
++ \quad\text{independently}.
++\]
++An allocation is \emph{active-uniform} if its positive coordinates are equal. Theorem \ref{thm:full-mds-active-uniform} proves
++\[
++ \max_{\lambda_i\ge0,\ \sum_i\lambda_i=M}
++ \Pbb\!\left(\sum_i B_i\ge k\right)
++ =\max_{q=k,\ldots,n}
++ \Pbb\!\left(\Bin(q,\phi_t(M/q))\ge k\right).
++\]
++For \(t\ge2\), every maximizer has this form, with a support size attaining the finite maximum. For \(t=1,k\ge2\), full uniformity is uniquely optimal; for \(t=k=1\), every allocation has the same value.
++
++\subsection{The Gamma completion theorem}
++The principal result is the more general Theorem \ref{thm:gamma-active-uniform}. Let \(Y_1,\ldots,Y_n\) be independent unit-rate Gamma requirements with a common shape \(\tau>0\). If \(p_i\) is the rate assigned to type \(i\), its completion time is \(Y_i/p_i\), with value \(\infty\) when \(p_i=0\). Writing \(F_\tau\) for the Gamma distribution function, the deadline success probability is
++\[
++ \Pbb(T_{(k)}\le M)
++ =\Pbb\!\left(\sum_i\Bernoulli(F_\tau(Mp_i))\ge k\right),
++ \qquad \sum_i p_i=1,
++\]
++where the Bernoulli variables are independent. For \(\tau>1\), every optimizer is active-uniform. For \(0<\tau<1\), full uniformity is uniquely optimal; the shape-one cases are as above. Integer shapes recover the Poisson threshold model because \(F_t=\phi_t\). Noninteger shapes describe continuous random requirements, independently of a read-count interpretation.
++
++The proof first conditions on all but two recovery indicators. Two adjacent masses of the remaining Poisson-binomial sum determine the pair-shadow stationarity equation. Log-concavity of Bernoulli convolutions \cite{Liggett1997} and a marginal-ratio calculation restrict an asymmetric local maximum to one small coordinate and equal larger coordinates. A Gamma tail-ratio inequality, proved for all real \(\tau>1\) by a Riccati minimum argument, then gives a strictly positive second variation in a feasible direction. This excludes the final asymmetric pattern. The proof also yields the common-recovery-curve criterion in Proposition \ref{prop:common-recovery-active-uniform}.
++
++\subsection{Expected clouds, support selection, and completed labels}
++A second allocation problem minimizes the expected number of types below the integer threshold:
++\[
++ \Lambda_t(\lambda)=\sum_i\psi_t(\lambda_i),
++ \qquad \psi_t(\lambda)=\Pbb(\Poisson(\lambda)<t).
++\]
++This objective is separable. Theorem \ref{thm:active-uniform-terminal-cloud} gives active-uniform minimizers, and Theorem \ref{thm:terminal-cloud-staircase} proves an exact nondecreasing staircase for their support sizes. The MDS success objective is nonseparable and can select a different support. Section \ref{sec:mds-support} proves its small-budget and large-budget laws and an exact local stability test. The global crossing and support-phase structure of that objective remains a separate question.
++
++Section \ref{sec:completion-races} considers a different observable of the same clock construction: the total rate mass carried by the first \(C\) completed labels. Along rays from the uniform rate vector, this mass increases in increasing-convex order for general exchangeable positive requirements with atomless pairwise ratios. This extension of the crossing method for residual-mass order connects Gamma completion to size-biased permutations and caching while retaining the distinction between completed-label composition and deadline success.
++
++\subsection{Related work and scope}
++Flajolet, Gardy and Thimonier \cite{FGT1992} developed a common framework for coupon collection, caching, and self-organizing search under nonuniform sampling. Anceaume, Busnel, Schulte-Geers and Sericola \cite{Anceaume2015} proved stochastic optimality of equal non-null drawing probabilities for collecting a prescribed number of distinct types. Their result supplies the first-copy benchmark, including fixed-read optimality. Bar-Lev, Sabary, Gabrys and Yaakobi \cite{BarLevSabaryGabrysYaakobi2025} study the DNA coverage model directly; the uniform-allocation theorem in their arXiv version is explicitly for the first-copy case. Abraham, Feldman and Yaakobi \cite{Abraham2026} give computational methods for collecting \(t\) copies of any \(k\) among \(n\) types under arbitrary sampling probabilities.
++
++The equal-positive-coordinates geometry also occurs in the MISO outage theorem of Abbe, Huang and Telatar \cite{Abbe2013}. Their objective is a weighted-exponential sum tail, whereas ours counts completed Gamma requirements. Gamma order-statistic comparisons \cite{SunZhang2004}, Mills-ratio inequalities \cite{Baricz2012}, and differential-equation bounds for incomplete Gamma functions \cite{Segura2014} provide related background. The mixed tail-ratio estimate used here is proved directly in Section \ref{sec:mds-success-modules}.
++
++The clock perspective connects with radial LRU extremality and residual-mass transform order \cite{LongLRU2026,LongRank2026}, as well as siblings' coupon-collector deficits and transforms \cite{Doumas2026,LongSiblings2026,LongTransforms2026}. Weighted-threshold collection \cite{Muller2026} is another natural recovery-family model. These objectives have distinct symmetry and stopping-time structures. In particular, the active-uniform theorem concerns a common recovery curve and an unweighted budget; general recovery-family identities do not by themselves imply the same optimizer classification.
++
++The remaining sections develop fixed-law coverage identities, concentration and fixed-read transfer, random molecular environments, empirical plug-in guarantees, and motif-subset posterior and decoding formulae. These extensions preserve the broader coverage calculus while keeping the allocation theorems and their hypotheses explicit.
+ 
+ \section{Model and notation}
+ 
+@@ -87,7 +115,7 @@
+   p=(p_1,\ldots,p_n),\qquad p_i\ge 0,
+   \qquad \sum_{i=1}^n p_i=1.
+ \]
+-The distribution \(p\) is allowed to be nonuniform.  Throughout the first part of the paper, \(p\) is fixed.  Later, in Section \ref{sec:random-environments}, \(p\) is replaced by a random molecular environment.
++The distribution \(p\) is allowed to be nonuniform. The fixed-law coverage identities take \(p\) as given; the allocation theorems optimize over \(p\), equivalently over \(\lambda_i=Mp_i\). Section \ref{sec:random-environments} treats a random molecular environment.
+ 
+ We use two read-count models.
+ 
+@@ -126,7 +154,7 @@
+ 
+ An outer \([n,k]\) MDS code is assumed.  Hence the stored information is recoverable if and only if at least \(k\) of the \(n\) strands are recovered; see \cite{MacWilliamsSloane1977} for standard background on MDS codes.
+ 
+-For \(t\ge1\), define the Poisson upper-tail and lower-tail functions
++For an integer \(t\ge1\), define the Poisson upper-tail and lower-tail functions
+ \[
+   \phi_t(\lambda)
+   =\Pbb(\Poisson(\lambda)\ge t)
+@@ -140,12 +168,14 @@
+ 
+ Thus \(\phi_t(\lambda)+\psi_t(\lambda)=1\).
+ 
++The continuous-shape extension in Section \ref{sec:mds-success-modules} uses a separate parameter \(\tau>0\), with Gamma distribution and density \(F_\tau,g_\tau\). The equality \(F_t=\phi_t\) identifies the integer-shape case. Unless a Gamma shape is explicitly introduced, the read-count, terminal-cloud, and de-Poissonization statements retain the integer threshold \(t\). A general intensity response \(F(\lambda)\) also differs from a count-based reconstruction curve \(s_i(r)\): the latter induces the Poisson transform \(\E[s_i(\Poisson(\lambda))]\).
++
+ \begin{remark}[Scope of the model]
+ The first results below deliberately analyze a clean \emph{quenched} coverage-depth model.  Conditional on a fixed sampling law \(p\), reads are independent draws from \(p\), reads are assumed to be assigned to their originating strands without ambiguity, and an outer \([n,k]\) MDS code is used, so that any \(k\) recovered strands suffice.  Synthesis bias, PCR stochasticity, storage dilution, and other molecular effects enter this first layer only through the sampling law \(p\).  Section \ref{sec:random-environments} then allows \(p\) itself to be random.
+ 
+ The hard-threshold rule \(N_i\ge t\) is the main deterministic recovery model.  It matches the standard coverage-depth idealization in which a cluster is usable once it has enough reads.  A more realistic strand-recovery curve \(s_i(r)\) can be incorporated in Theorem \ref{thm:poissonized-identity} and Theorem \ref{thm:dp}; however, the de-Poissonization sandwich in Theorem \ref{thm:depoissonization} is stated for increasing count events, and therefore applies most directly to deterministic monotone recovery rules such as \(N_i\ge t\).
+ 
+-This paper does not model barcode misassignment, clustering errors, or joint reconstruction failures explicitly.  Such effects can be folded into empirical recovery functions or treated in a more detailed readout kernel.  The purpose here is to isolate the nonuniform coverage-depth component and the terminal low-count cloud that it creates.
++This paper does not model barcode misassignment or clustering errors explicitly. Strandwise effects can be represented by empirical recovery functions when the stated conditional-independence assumptions hold. Joint reconstruction failures require a joint readout kernel; marginal recovery functions alone need not describe their success probability. The purpose here is to isolate the nonuniform coverage-depth component and the terminal low-count cloud that it creates.
+ 
+ The monotonicity assumptions used below are intentional.  The fixed-read de-Poissonization arguments rely on success being an increasing function of the count vector, either through the hard threshold \(N_i\ge t\) or through nondecreasing recovery curves \(s_i(r)\).  If additional reads can degrade reconstruction, for example through interference, decoder saturation, or an explicitly nonmonotone consensus procedure, then the monotone coupling used in Theorems \ref{thm:depoissonization} and \ref{thm:general-recovery-curves} does not apply without further modification.
+ 
+@@ -158,7 +188,12 @@
+ \[
+   s_i:\N\to[0,1],\qquad i=1,\ldots,n.
+ \]
+-In the Poissonized model, assume that strand \(i\), given \(r\) reads, is successfully reconstructed with probability \(s_i(r)\), and that conditional on the read counts the strand-reconstruction decisions are independent across \(i\).  Define
++In the Poissonized model, let \(B_i\) indicate successful reconstruction of strand \(i\). Assume that, conditional on the entire count vector, the indicators are independent and
++\[
++ \Pbb(B_i=1\mid N_1,\ldots,N_n)=s_i(N_i)
++ \quad\text{almost surely}.
++\]
++Define
+ \[
+   \theta_i(M)
+   =\sum_{r=0}^{\infty}s_i(r)e^{-Mp_i}\frac{(Mp_i)^r}{r!}.
+@@ -346,7 +381,12 @@
+ 
+ 
+ \begin{remark}[Fixed-read optimization versus fixed-read transfer]
+-The preceding result is a transfer theorem, not an exact fixed-read optimizer classification.  In the Poissonized model the strand-recovery indicators are independent, and this independence is essential in the active-uniform MDS proof below.  With exactly \(m\) reads the count vector is multinomial, so the strand events are coupled.  An exact fixed-read active-uniform theorem would therefore require a separate multinomial KKT--Hessian argument rather than a direct de-Poissonization of the optimizer.
++The preceding result transfers read-depth guarantees. In the Poissonized model the strand-recovery indicators are independent, and this independence is essential in the active-uniform MDS proof below. With exactly \(m\) reads the count vector is multinomial, so the strand events are coupled. Exact fixed-read optimization requires a separate argument; a multinomial KKT--Hessian analysis is one possible approach. For the hard-threshold success probabilities \(S_\ell(p)\) after exactly \(\ell\) reads,
++\[
++ \Pbb_{p,M}(\mathrm{success})
++ =e^{-M}\sum_{\ell\ge0}\frac{M^\ell}{\ell!}S_\ell(p).
++\]
++A maximum statement for this generating function does not imply coefficientwise maxima. The first-copy case \(t=1\) has its own stochastic optimization theorem \cite{Anceaume2015}; the higher-threshold fixed-read allocation question remains separate.
+ \end{remark}
+ 
+ \begin{theorem}[Poisson-binomial dynamic program]\label{thm:dp}
+@@ -373,7 +413,7 @@
+ \[
+   P_{\mathrm{succ}}(M)=1-\sum_{j=0}^{k-1}d_n(j).
+ \]
+-If each \(s_i(r)\) is nondecreasing in \(r\), then \(P_{\mathrm{succ}}(M)\) is nondecreasing in \(M\).  Since each \(\theta_i(M)\) is continuous in \(M\) and the Poisson-binomial tail is a polynomial in the \(\theta_i(M)\)'s, \(P_{\mathrm{succ}}(M)\) is continuous.  Hence a desired Poissonized read depth can be found to any prescribed accuracy by bisection.
++If each \(s_i(r)\) is nondecreasing in \(r\), then \(P_{\mathrm{succ}}(M)\) is nondecreasing in \(M\). Since each \(\theta_i(M)\) is continuous in \(M\) and the Poisson-binomial tail is a polynomial in the \(\theta_i(M)\)'s, \(P_{\mathrm{succ}}(M)\) is continuous. For a target \(\rho\), bisection applies once a finite bracket \([M_-,M_+]\) with \(P_{\mathrm{succ}}(M_-)<\rho\le P_{\mathrm{succ}}(M_+)\) is available. Attainability must be checked: limited support or recovery curves bounded away from one can prevent a target from being reached.
+ \end{theorem}
+ 
+ \begin{proof}
+@@ -873,20 +913,20 @@
+ \]
+ For \(x>0\), define
+ \[
+-  g_t(x)=\frac{\phi_t(x)}{x}.
++  a_t(x)=\frac{\phi_t(x)}{x}.
+ \]
+ Then
+ \[
+-  A_q(M)=M g_t(M/q).
++  A_q(M)=M a_t(M/q).
+ \]
+ 
+ For \(t=1\),
+ \[
+-  g_1(x)=\frac{1-e^{-x}}{x},
+-\]
+-which is strictly decreasing on \((0,\infty)\).  Since \(M/q\) is strictly decreasing as \(q\) increases, \(A_q(M)=M g_1(M/q)\) is strictly increasing in \(q\).  Hence \(q=n\) is the unique maximizer of \(A_q(M)\), equivalently the unique minimizer of \(\mathcal L_q(M)\).
+-
+-Now assume \(t\ge2\).  We first prove that \(g_t\) has a single peak.  Since
++  a_1(x)=\frac{1-e^{-x}}{x},
++\]
++which is strictly decreasing on \((0,\infty)\).  Since \(M/q\) is strictly decreasing as \(q\) increases, \(A_q(M)=M a_1(M/q)\) is strictly increasing in \(q\).  Hence \(q=n\) is the unique maximizer of \(A_q(M)\), equivalently the unique minimizer of \(\mathcal L_q(M)\).
++
++Now assume \(t\ge2\).  We first prove that \(a_t\) has a single peak.  Since
+ \[
+   \phi_t'(x)=e^{-x}\frac{x^{t-1}}{(t-1)!},
+ \]
+@@ -918,16 +958,16 @@
+ 
+ Furthermore,
+ \[
+-  \frac{d}{d\log x}\log g_t(x)
++  \frac{d}{d\log x}\log a_t(x)
+   =
+   x\frac{d}{dx}\log\frac{\phi_t(x)}{x}
+   =s_t(x)-1.
+ \]
+-Therefore \(g_t\) is strictly increasing on \((0,\rho_t)\) and strictly decreasing on \((\rho_t,\infty)\).
++Therefore \(a_t\) is strictly increasing on \((0,\rho_t)\) and strictly decreasing on \((\rho_t,\infty)\).
+ 
+ We next prove that adjacent support sizes cross exactly once.  Fix \(0<c<1\), and define
+ \[
+-  D_c(x)=\log g_t(x)-\log g_t(cx).
++  D_c(x)=\log a_t(x)-\log a_t(cx).
+ \]
+ Then
+ \[
+@@ -935,7 +975,7 @@
+   =\frac{s_t(x)-1}{x}-c\frac{s_t(cx)-1}{cx}
+   =\frac{s_t(x)-s_t(cx)}{x}<0,
+ \]
+-because \(s_t\) is strictly decreasing and \(cx<x\).  Thus \(D_c\) is strictly decreasing.  Since \(g_t\) is maximized at \(\rho_t\),
++because \(s_t\) is strictly decreasing and \(cx<x\).  Thus \(D_c\) is strictly decreasing.  Since \(a_t\) is maximized at \(\rho_t\),
+ \[
+   D_c(\rho_t)>0,
+   \qquad
+@@ -949,9 +989,9 @@
+ \]
+ is equivalent to
+ \[
+-  g_t(M/q)=g_t(M/(q+1)).
+-\]
+-Writing \(x=M/q\), this becomes \(g_t(x)=g_t(cx)\).  Hence the unique crossing is
++  a_t(M/q)=a_t(M/(q+1)).
++\]
++Writing \(x=M/q\), this becomes \(a_t(x)=a_t(cx)\).  Hence the unique crossing is
+ \[
+   \beta_q=q\xi\!\left(\frac{q}{q+1}\right).
+ \]
+@@ -1104,1230 +1144,1841 @@
+ \section{MDS success-probability optimization}
+ \label{sec:mds-success-modules}
+ 
+-The active-uniform theorem for the expected terminal cloud is a separable optimization result.  The actual MDS success probability is not separable.  In this section we prove the corresponding active-uniform theorem for the full MDS tail objective.
+-
+-\begin{remark}[Crossing and structured perturbations]
+-The proof below can be viewed as a nonseparable analogue of a crossing-plus-structured-perturbation principle.  In separable simplex objectives, KKT crossing equations control the possible active levels, and balanced pair perturbations rule out repeated values in unstable curvature branches.  For the MDS tail, the support-shadow KKT equations and pair-shadow reductions play the same role: crossings restrict the possible active patterns, while structured second-variation and root-curve arguments exclude the remaining asymmetric local maxima.
+-\end{remark}
+-
+-For a fixed active support, write
+-\[
+-  \mathcal S_{q,k,t}(\lambda_1,\ldots,\lambda_q)
++The expected terminal cloud is a separable objective, whereas MDS success depends on the entire distribution of the number of recovered strands. Nevertheless, its maximum is attained by an active-uniform allocation. We prove this assertion together with a complete description of the maximizing allocations, including the constant-objective exception. The argument applies to a common Gamma recovery curve of any positive shape; the Poisson threshold model is its integer-shape specialization.
++
++For \(\tau>0\), define
++\[
++  g_\tau(x)=\frac{x^{\tau-1}e^{-x}}{\Gamma(\tau)},
++  \qquad
++  F_\tau(x)=\frac{1}{\Gamma(\tau)}
++       \int_0^x s^{\tau-1}e^{-s}\,ds
++  \quad(x>0),
++\]
++and set \(F_\tau(0)=0\).  Thus \(F_\tau\) is the distribution function of a unit-rate Gamma random variable with shape \(\tau\).  For every integer \(t\ge1\), integration by parts gives
++\[
++  F_t(x)=1-e^{-x}\sum_{j=0}^{t-1}\frac{x^j}{j!}
++        =\phi_t(x).
++\]
++For a \(q\)-coordinate allocation, write
++\[
++  \mathcal S_{q,k,\tau}(\lambda_1,\ldots,\lambda_q)
+   =\Pbb\left(\sum_{i=1}^q B_i\ge k\right),
+-  \qquad
+-  B_i\sim\Bernoulli(\phi_t(\lambda_i))
+-\]
+-independently, where
+-\[
+-  \lambda_i\ge0,
+-  \qquad \sum_{i=1}^q\lambda_i=M.
+-\]
+-The main theorem is the following.
+-
+-\begin{theorem}[Active-uniform MDS success theorem]
++  \qquad B_i\sim\Bernoulli(F_\tau(\lambda_i))
++\]
++with independent Bernoulli variables.  The constraint is
++\(\lambda_i\ge0\), \(\sum_i\lambda_i=M\).  In particular, when \(\tau=t\) is an integer, this notation agrees with the Poissonized MDS success objective.
++
++\begin{theorem}[Gamma active-uniform theorem]
++\label{thm:gamma-active-uniform}
++Fix \(n\ge1\), \(1\le k\le n\), \(\tau>0\), and \(M>0\).  Then
++\[
++  \max_{\lambda_i\ge0,\ \sum_{i=1}^n\lambda_i=M}
++       \mathcal S_{n,k,\tau}(\lambda)
++  =\max_{q=k,\ldots,n}
++       \Pbb\left(\Bin(q,F_\tau(M/q))\ge k\right).
++\]
++The maximizing allocations are classified as follows.
++\begin{enumerate}
++\item If \(\tau>1\), every maximizer is uniform on its positive support.  More precisely, the complete set of maximizers consists of the permutations of
++\[
++  (\underbrace{M/q,\ldots,M/q}_{q\text{ coordinates}},0,\ldots,0)
++\]
++for support sizes \(q\) attaining the finite maximum above.
++\item If \(0<\tau<1\), the unique maximizing vector is
++\(\lambda_1=\cdots=\lambda_n=M/n\), for every \(k\).
++\item If \(\tau=1\) and \(k\ge2\), the unique maximizing vector is again full uniformity.
++\item If \(\tau=1\) and \(k=1\), every allocation has success probability \(1-e^{-M}\).
++\end{enumerate}
++For \(\tau>1\) and \(k=1\), the maximizing support has size one.  For \(k=n\), full uniformity is the unique maximizer for every \(\tau>0\).
++\end{theorem}
++
++\begin{theorem}[Poissonized active-uniform MDS success theorem]
+ \label{thm:full-mds-active-uniform}
+-Fix integers
+-\[
+-  n\ge1,
+-  \qquad 1\le k\le n,
+-  \qquad t\ge1,
+-\]
+-and a total Poissonized read depth $M>0$.  For
+-\[
+-  \lambda_i\ge0,
+-  \qquad
+-  \sum_{i=1}^n\lambda_i=M,
+-\]
+-let $B_1,\ldots,B_n$ be independent Bernoulli variables with
+-\[
+-  B_i\sim\Bernoulli(\phi_t(\lambda_i)).
+-\]
+-Then
++Fix integers \(n\ge1\), \(1\le k\le n\), and \(t\ge1\), and let \(M>0\).  For independent
++\(B_i\sim\Bernoulli(\phi_t(\lambda_i))\),
+ \[
+   \boxed{
+   \max_{\lambda_i\ge0,\ \sum_{i=1}^n\lambda_i=M}
+-  \Pbb\left(\sum_{i=1}^n B_i\ge k\right)
+-  =
+-  \max_{q=k,\ldots,n}
+-  \Pbb\left(\Bin(q,\phi_t(M/q))\ge k\right).
++       \Pbb\left(\sum_{i=1}^n B_i\ge k\right)
++  =\max_{q=k,\ldots,n}
++       \Pbb\left(\Bin(q,\phi_t(M/q))\ge k\right).
+   }
+ \]
+-Consequently, if $q$ attains the maximum on the right-hand side, then every allocation obtained by choosing $q$ coordinates, assigning each of them mass $M/q$, and assigning mass $0$ to the remaining coordinates is a maximizer.  Equivalently, in the original sampling variables, at least one optimal law is uniform on an active support and zero off that support.
++If \(t\ge2\), every maximizing allocation is active-uniform, and its support size attains the maximum on the right.  Conversely, every active-uniform allocation with such a support size is a maximizer.  If \(t=1\) and \(k\ge2\), full uniformity is the unique maximizer.  If \(t=k=1\), every allocation is a maximizer.
+ \end{theorem}
+ 
+-The proof is given at the end of the section.  The intermediate modules are stated for fixed active faces and then assembled by induction over the support size.
+-
+-\subsection{Endpoint faces}
++The Poissonized theorem follows from Theorem \ref{thm:gamma-active-uniform} by taking \(\tau=t\).  We prove the Gamma theorem below.  The proof uses pivotal probabilities to control the possible active levels and then excludes asymmetric local maxima by two feasible second variations.
++
++\begin{remark}[Gamma completion times]
++Let \(Y_1,\ldots,Y_n\) be independent unit-rate Gamma variables of common shape \(\tau\), and let \(p_i\ge0\), \(\sum_i p_i=1\).  Define \(T_i=Y_i/p_i\) when \(p_i>0\), and \(T_i=\infty\) otherwise.  For the \(k\)-th order statistic,
++\[
++  \Pbb(T_{(k)}\le M)=\mathcal S_{n,k,\tau}(Mp).
++\]
++Thus Theorem \ref{thm:gamma-active-uniform} also optimizes the probability of completing at least \(k\) independent Gamma requirements by a fixed deadline.  Integer shapes recover the Poisson threshold model.  Noninteger shapes describe a Gamma requirement rather than a fractional number of required reads.
++\end{remark}
++
++\subsection{Gamma tail-to-density ratios}
++
++Fix \(\tau>0\), put \(m=\tau-1\), and temporarily write \(F=F_\tau\), \(g=g_\tau\).  Define
++\[
++  P(z)=\frac{1-F(z)}{g(z)},
++  \qquad Q(z)=\frac{F(z)}{g(z)}.
++\]
++Changes of variables in the two Gamma integrals give, for every \(m>-1\),
++\begin{align}
++  P(z)&=\int_0^\infty e^{-u}
++                  \left(1+\frac uz\right)^m\,du,
++       \label{eq:mds-gamma-P-integral}\\
++  Q(z)&=z\int_0^1 e^{zv}(1-v)^m\,dv.
++       \label{eq:mds-gamma-Q-integral}
++\end{align}
++In particular, \(P,Q>0\) and \(Q',Q''>0\).  When \(m>0\), also \(P'<0\) and \(P''>0\), since
++\[
++  \frac{d^2}{dz^2}\left(1+\frac uz\right)^m
++  =\frac{mu}{z^3}\left(1+\frac uz\right)^{m-2}
++      \left(2+(m+1)\frac uz\right)>0
++  \qquad(u>0).
++\]
++Differentiation under these integrals is justified locally on \(z>0\) by an integrable dominating function.
++
++For \(m>0\), set
++\[
++  \eta(z)=-\frac{zP'(z)}{P(z)},
++  \qquad
++  \zeta(z)=\frac{zQ'(z)}{Q(z)}.
++\]
++Both functions are positive.  Since \(g'/g=m/z-1\),
++\[
++  zP'=(z-m)P-z,
++  \qquad
++  zQ'=(z-m)Q+z.
++\]
++Writing \(h=z-m+1\), differentiation yields
++\begin{equation}
++\label{eq:mds-gamma-riccati}
++  z\eta'=\eta^2+h\eta-m,
++  \qquad
++  z\zeta'=-\zeta^2+h\zeta+m.
++\end{equation}
++
++\begin{lemma}[Mixed Gamma tail-ratio bound]
++\label{lem:gamma-tail-ratio-bound}
++For every real \(m>0\) and \(z>0\),
++\[
++  \frac{3m}{5}<\eta(z)\zeta(z)<m.
++\]
++\end{lemma}
++
++\begin{proof}
++Put \(W=\eta\zeta\) and \(\Delta=\zeta-\eta\).  From \eqref{eq:mds-gamma-riccati},
++\[
++  zW'=2hW-(W+m)\Delta,
++  \qquad
++  z\Delta'=-\Delta^2-2W+h\Delta+2m.
++\]
++At a critical point of \(W\), the first identity gives
++\(\Delta=2hW/(W+m)\).  Differentiating the first identity and substituting this expression into the second gives
++\begin{equation}
++\label{eq:mds-gamma-critical-second-derivative}
++  \frac{z^2W''}{2W}
++  =z-\left(\frac{m^2}{W}-W\right)
++     -\frac{m-W}{m+W}(z-m+1)^2.
++\end{equation}
++If \(0<W\le3m/5\), then
++\[
++  \frac{m^2}{W}-W\ge\frac{16m}{15},
++  \qquad
++  \frac{m-W}{m+W}\ge\frac14.
++\]
++Consequently, at any critical point with \(W\le3m/5\),
++\[
++  \frac{z^2W''}{2W}
++  \le z-\frac{16m}{15}-\frac{(z-m+1)^2}{4}
++  =-\frac{(z-m-1)^2}{4}-\frac m{15}<0.
++\]
++On the other hand, the endpoint expansions of the Gamma integrals give
++\[
++  \eta(z)\longrightarrow m,
++  \qquad \zeta(z)\longrightarrow1
++  \quad(z\downarrow0),
++\]
++and
++\[
++  \eta(z)=\frac mz+O(z^{-2}),
++  \qquad \zeta(z)=z-m+o(1)
++  \quad(z\to\infty).
++\]
++For example, at zero one has
++\(P(z)\sim\Gamma(m+1)z^{-m}\) and \(Q(z)\sim z/(m+1)\); at infinity, \eqref{eq:mds-gamma-P-integral} gives \(P(z)=1+m/z+O(z^{-2})\).  Thus \(W(z)\to m\) at both ends.  If \(W\) reached \(3m/5\) or a smaller value, it would attain an interior minimum at or below that level.  This contradicts \eqref{eq:mds-gamma-critical-second-derivative}, proving the lower bound.
++
++For the upper bound, use the probability density on \((0,\infty)\) proportional to \(e^{-u}(1+u/z)^m\), and let \(V=u/(z+u)\).  Then
++\[
++  \eta=m\E[V],
++  \qquad
++  z\eta'=-m\E[V(1-V)]-m^2\Var(V)<0.
++\]
++Under the probability density on \((0,1)\) proportional to \(e^{zv}(1-v)^m\), one similarly has
++\[
++  \zeta=1+z\E[v],
++  \qquad
++  \zeta'=\E[v]+z\Var(v)>0.
++\]
++Equation \eqref{eq:mds-gamma-riccati} therefore implies
++\[
++  h<\frac m\eta-\eta,
++  \qquad
++  h>\zeta-\frac m\zeta.
++\]
++Combining these inequalities gives
++\(\eta+\zeta<m(1/\eta+1/\zeta)\), which is equivalent to \(\eta\zeta<m\).
++\end{proof}
++
++\begin{lemma}[Two slope monotonicities]
++\label{lem:scaled-tail-auxiliary-monotonicity}
++For \(\tau>1\), the functions
++\[
++  L_1(z)=\frac{-P'(z)}{Q'(z)},
++  \qquad
++  L_2(z)=\frac{(-P'(z))Q(z)^2}{Q'(z)P(z)^2}
++\]
++are respectively strictly decreasing and strictly increasing on \((0,\infty)\).
++\end{lemma}
++
++\begin{proof}
++The signs \(P'<0,P''>0,Q'>0,Q''>0\) show that \(L_1\) is strictly decreasing.  Also
++\[
++  L_2=\frac{\eta}{\zeta}\frac QP.
++\]
++Using \eqref{eq:mds-gamma-riccati} and Lemma \ref{lem:gamma-tail-ratio-bound},
++\[
++  z\frac{d}{dz}\log L_2
++  =(\eta+\zeta)\left(2-\frac m{\eta\zeta}\right)
++  >\frac{\eta+\zeta}{3}>0.
++\]
++This proves the second assertion.
++\end{proof}
++
++\subsection{Endpoint faces and pivotal probabilities}
+ 
+ \begin{lemma}[Endpoint cases]
+ \label{lem:mds-endpoint-cases}
+-On the closed $q$-coordinate simplex
+-\[
+-  \lambda_i\ge0,
+-  \qquad
+-  \sum_{i=1}^q\lambda_i=M,
+-\]
+-the active-uniform theorem holds in the endpoint cases $k=1$ and $k=q$.  For $k=1$, a maximizer is the one-point active-uniform allocation.  For $k=q$, the maximizer is the $q$-point barycenter.
++On the closed \(q\)-coordinate simplex with total mass \(M>0\), the following statements hold.
++\begin{enumerate}
++\item For \(\tau>1\) and \(k=1\), the maximizers are exactly the one-point allocations \((M,0,\ldots,0)\) and their permutations.
++\item For every \(\tau>0\) and \(k=q\), the unique maximizer is the barycenter \(\lambda_i=M/q\).
++\end{enumerate}
+ \end{lemma}
+ 
+ \begin{proof}
+-First let $k=1$.  Write $m=t-1$ and
+-\[
+-  \psi_t(x)=e^{-x}A_m(x),
+-  \qquad
+-  A_m(x)=\sum_{j=0}^m\frac{x^j}{j!}.
+-\]
+-For $x,y\ge0$,
+-\[
+-  A_m(x+y)
+-  =\sum_{r=0}^m\frac{(x+y)^r}{r!}
+-  =\sum_{i+j\le m}\frac{x^i y^j}{i!j!}
+-  \le
+-  \sum_{i=0}^m\sum_{j=0}^m\frac{x^i y^j}{i!j!}
+-  =A_m(x)A_m(y).
+-\]
+-Thus
+-\[
+-  \psi_t(x+y)\le \psi_t(x)\psi_t(y).
+-\]
+-By induction, for every point of the closed simplex,
+-\[
+-  \psi_t(M)\le \prod_{i=1}^q\psi_t(\lambda_i).
+-\]
+-Therefore
+-\[
+-  \mathcal S_{q,1,t}(\lambda)
+-  =1-\prod_{i=1}^q\psi_t(\lambda_i)
+-  \le 1-\psi_t(M)=\phi_t(M).
+-\]
+-The upper bound is attained at $(M,0,\ldots,0)$ and its permutations.  Thus a one-point active-uniform allocation is optimal.  When $t=1$, equality holds for every allocation because $\psi_1(x)=e^{-x}$; this harmless degeneracy does not affect the existence of an active-uniform optimizer.
+-
+-Now let $k=q$.  Then
+-\[
+-  \mathcal S_{q,q,t}(\lambda)=\prod_{i=1}^q\phi_t(\lambda_i).
+-\]
+-The density of $\Gamma(t,1)$ is log-concave, and the distribution function
+-\[
+-  \phi_t(x)=\Pbb(\Gamma(t,1)\le x)
+-\]
+-is log-concave on $(0,\infty)$ by Pr\'ekopa's theorem on marginals of log-concave functions \cite{Prekopa1973}.  Jensen's inequality applied to $\log\phi_t$ gives, first for positive $\lambda_i$ and then by continuity on the closed simplex,
+-\[
+-  \prod_{i=1}^q\phi_t(\lambda_i)
+-  \le \phi_t(M/q)^q.
+-\]
+-Thus the $q$-point barycenter maximizes the all-active-must-succeed face.
+-\end{proof}
+-
+-\subsection{Support-shadow and pair-shadow equations}
++If \(\tau>1\), \(P\) is strictly decreasing, so the hazard \(g/(1-F)=1/P\) is strictly increasing.  Since \(F(0)=0\), integration of the hazard gives, for \(x,y>0\),
++\[
++  1-F(x+y)<(1-F(x))(1-F(y)).
++\]
++Indeed, the integral of the hazard on \([x,x+y]\) is strictly larger than its integral on \([0,y]\).  Iterating the inequality shows that
++\[
++  \mathcal S_{q,1,\tau}(\lambda)
++  =1-\prod_i(1-F(\lambda_i))\le F(M),
++\]
++with equality exactly when only one coordinate is positive.
++
++For \(k=q\), the objective is \(\prod_iF(\lambda_i)\).  Formula \eqref{eq:mds-gamma-Q-integral} gives \(Q'>0\) for every \(\tau>0\), so
++\[
++  (\log F)'=\frac gF=\frac1Q
++\]
++is strictly decreasing.  Strict Jensen's inequality therefore gives
++\[
++  \prod_{i=1}^qF(\lambda_i)\le F(M/q)^q,
++\]
++with equality only at the barycenter.  Boundary allocations have zero product, whereas the barycenter has positive product.
++\end{proof}
+ 
+ \begin{lemma}[Support-shadow KKT equations]
+ \label{lem:support-shadow-kkt-general}
+-Fix integers $q\ge1$, $1\le k\le q$, $t\ge1$, and $M>0$.  Let
+-\[
+-  \mathcal S_{q,k,t}(\lambda)
+-  =\Pbb\left(\sum_{i=1}^q B_i\ge k\right),
+-  \qquad
+-  B_i\sim\Bernoulli(\phi_t(\lambda_i))
+-\]
+-independently, and define
++Let \(\tau>0\), \(1\le k\le q\), and \(\lambda_i>0\).  Set
+ \[
+   R_i(\lambda)=\Pbb\left(\sum_{j\ne i}B_j=k-1\right).
+ \]
+-At any interior stationary point of $\mathcal S_{q,k,t}$ on the face
+-\[
+-  \lambda_i>0,
+-  \qquad
+-  \sum_i\lambda_i=M,
+-\]
+-there is a constant $\mu$ such that
+-\[
+-  \phi_t'(\lambda_i)R_i(\lambda)=\mu
+-  \qquad(i=1,\ldots,q).
+-\]
+-Equivalently, since
+-\[
+-  \phi_t'(x)=e^{-x}\frac{x^{t-1}}{(t-1)!},
+-\]
+-all active support-shadow derivatives are equal.
++Then
++\[
++  \frac{\partial\mathcal S_{q,k,\tau}}{\partial\lambda_i}
++  =g_\tau(\lambda_i)R_i(\lambda)>0.
++\]
++At an interior stationary point under \(\sum_i\lambda_i=M\), these derivatives are equal for all active coordinates.
+ \end{lemma}
+ 
+ \begin{proof}
+-Write $\theta_i=\phi_t(\lambda_i)$ and
+-\[
+-  Z_{-i}=\sum_{j\ne i}B_j.
+-\]
+-Since $B_i$ is independent of $Z_{-i}$, conditioning on $B_i$ gives
+-\[
+-\begin{aligned}
+-  \mathcal S_{q,k,t}
+-  &=\theta_i\Pbb(Z_{-i}\ge k-1)
++Write \(\theta_i=F_\tau(\lambda_i)\) and \(Z_{-i}=\sum_{j\ne i}B_j\).  Conditioning on \(B_i\),
++\[
++  \mathcal S_{q,k,\tau}
++  =\theta_i\Pbb(Z_{-i}\ge k-1)
+     +(1-\theta_i)\Pbb(Z_{-i}\ge k).
+-\end{aligned}
+-\]
+-The probabilities involving $Z_{-i}$ are independent of $\theta_i$.  Hence
+-\[
+-\begin{aligned}
+-  \frac{\partial \mathcal S_{q,k,t}}{\partial\theta_i}
+-  &=\Pbb(Z_{-i}\ge k-1)-\Pbb(Z_{-i}\ge k) \\
+-  &=\Pbb(Z_{-i}=k-1)
+-  =R_i(\lambda).
+-\end{aligned}
+-\]
+-By the chain rule,
+-\[
+-  \frac{\partial \mathcal S_{q,k,t}}{\partial\lambda_i}
+-  =\phi_t'(\lambda_i)R_i(\lambda).
+-\]
+-At an interior stationary point under the single constraint $\sum_i\lambda_i=M$, the gradient is parallel to $(1,\ldots,1)$.  Thus these partial derivatives are all equal, proving the displayed equations.
+-\end{proof}
+-
++\]
++Hence \(\partial\mathcal S/\partial\theta_i=\Pbb(Z_{-i}=k-1)\).  The chain rule gives the asserted derivative.  Every active Bernoulli parameter lies in \((0,1)\), so the pivotal probability is positive.  The equality at a constrained stationary point is the Lagrange multiplier equation.
++\end{proof}
+ 
+ \begin{lemma}[Pair-shadow reduction]
+ \label{lem:pair-shadow-reduction}
+-Fix $q\ge3$, $2\le k\le q-1$, and work on a $q$-coordinate active face with all $\lambda_h>0$.  Fix distinct indices $i,j$, and let
+-\[
+-  Z_{ij}=\sum_{\ell\ne i,j}B_\ell.
+-\]
+-Set
+-\[
++Let \(q\ge3\), \(2\le k\le q-1\), and \(\tau>0\), and work on a positive \(q\)-coordinate face.  For distinct \(i,j\), define
++\[
++  Z_{ij}=\sum_{\ell\ne i,j}B_\ell,
++  \quad
+   \beta_{ij}=\Pbb(Z_{ij}=k-1),
+-  \qquad
++  \quad
+   \gamma_{ij}=\Pbb(Z_{ij}=k-2),
+-\]
+-and
+-\[
++  \quad
+   \alpha_{ij}=1-\frac{\gamma_{ij}}{\beta_{ij}}.
+ \]
+-Then $\beta_{ij}>0$, $\gamma_{ij}>0$, and hence $\alpha_{ij}<1$.  With all other coordinates held fixed, the dependence of $\mathcal S_{q,k,t}$ on the pair $(\lambda_i,\lambda_j)$ is a positive multiple of
+-\[
+-  \phi_t(\lambda_i)+\phi_t(\lambda_j)
+-  -\alpha_{ij}\phi_t(\lambda_i)\phi_t(\lambda_j),
+-\]
+-up to an additive constant.  Moreover, at an interior stationary point,
++Then \(\beta_{ij},\gamma_{ij}>0\) and \(\alpha_{ij}<1\).  With all other coordinates fixed, the pair contribution to the objective, up to an additive constant, is
++\[
++  \beta_{ij}\bigl(F_\tau(\lambda_i)+F_\tau(\lambda_j)
++                -\alpha_{ij}F_\tau(\lambda_i)F_\tau(\lambda_j)\bigr).
++\]
++At an interior stationary point,
+ \[
+   L_{\alpha_{ij}}(\lambda_i)=L_{\alpha_{ij}}(\lambda_j),
+-\]
+-where
+-\[
+-  L_\alpha(x)=\frac{\phi_t'(x)}{1-\alpha\phi_t(x)}.
++  \qquad
++  L_\alpha(x)=\frac{g_\tau(x)}{1-\alpha F_\tau(x)}.
+ \]
+ \end{lemma}
+ 
+ \begin{proof}
+-Write
+-\[
+-  \theta_h=\phi_t(\lambda_h).
+-\]
+-Because every active coordinate is positive, $0<\theta_h<1$ for each $h$.  The variable $Z_{ij}$ is a sum of $q-2$ independent Bernoulli variables with parameters in $(0,1)$.  Hence it assigns positive mass to every value $0,1,\ldots,q-2$.  Since $2\le k\le q-1$, both values $k-2$ and $k-1$ lie in this range, so
+-\[
+-  \beta_{ij}>0,
+-  \qquad
+-  \gamma_{ij}>0.
+-\]
+-Therefore $\alpha_{ij}=1-\gamma_{ij}/\beta_{ij}<1$.  In particular,
+-\[
+-  1-\alpha_{ij}\phi_t(\lambda_h)>0
+-\]
+-for every active coordinate $h$.
+-
+-We now condition on the pair shadow $Z_{ij}$.  If $Z_{ij}\ge k$, success is already forced, independently of $B_i$ and $B_j$.  If $Z_{ij}\le k-3$, the pair cannot rescue the event.  If $Z_{ij}=k-1$, success requires at least one of $B_i,B_j$ to equal one, which has probability
+-\[
+-  \theta_i+\theta_j-\theta_i\theta_j.
+-\]
+-If $Z_{ij}=k-2$, success requires both $B_i=B_j=1$, which has probability $\theta_i\theta_j$.  Thus the nonconstant pair contribution is
+-\[
+-  \beta_{ij}\bigl(\theta_i+\theta_j-\theta_i\theta_j\bigr)
+-  +\gamma_{ij}\theta_i\theta_j.
+-\]
+-This equals
+-\[
+-  \beta_{ij}\bigl(\theta_i+\theta_j-\alpha_{ij}\theta_i\theta_j\bigr),
+-\]
+-which proves the pair-contribution formula.
+-
+-When the other coordinates are held fixed, $\alpha_{ij}$ is fixed.  Differentiating the pair contribution gives
+-\[
+-  \frac{\partial \mathcal S_{q,k,t}}{\partial\lambda_i}
+-  =\beta_{ij}\phi_t'(\lambda_i)(1-\alpha_{ij}\phi_t(\lambda_j)),
+-\]
+-and similarly
+-\[
+-  \frac{\partial \mathcal S_{q,k,t}}{\partial\lambda_j}
+-  =\beta_{ij}\phi_t'(\lambda_j)(1-\alpha_{ij}\phi_t(\lambda_i)).
+-\]
+-At an interior stationary point, Lemma \ref{lem:support-shadow-kkt-general} gives equality of these two active partial derivatives.  Since the displayed denominators are positive, this equality is equivalent to
+-\[
+-  \frac{\phi_t'(\lambda_i)}{1-\alpha_{ij}\phi_t(\lambda_i)}
+-  =
+-  \frac{\phi_t'(\lambda_j)}{1-\alpha_{ij}\phi_t(\lambda_j)},
+-\]
+-which is the asserted identity for $L_{\alpha_{ij}}$.
++The shadow \(Z_{ij}\) assigns positive probability to every integer from \(0\) through \(q-2\), proving the positivity assertions.  If \(Z_{ij}\ge k\), the pair does not affect success; if \(Z_{ij}\le k-3\), the pair cannot produce success.  When \(Z_{ij}=k-1\), at least one of the pair must succeed, and when \(Z_{ij}=k-2\), both must succeed.  Writing \(\theta_h=F_\tau(\lambda_h)\), the nonconstant contribution is therefore
++\[
++  \beta_{ij}(\theta_i+\theta_j-\theta_i\theta_j)
++  +\gamma_{ij}\theta_i\theta_j,
++\]
++which is the claimed expression.  The two active partial derivatives are
++\[
++  \beta_{ij}g_\tau(\lambda_i)(1-\alpha_{ij}\theta_j),
++  \qquad
++  \beta_{ij}g_\tau(\lambda_j)(1-\alpha_{ij}\theta_i).
++\]
++Their equality is equivalent to the marginal-ratio equation, since
++\(1-\alpha_{ij}\theta_h>0\).
+ \end{proof}
+ 
+ \subsection{Marginal-ratio and shadow monotonicity}
+ 
+ \begin{lemma}[Marginal-ratio shape]
+ \label{lem:general-marginal-ratio-shape}
+-Let $\alpha<1$.  For $x>0$, set
+-\[
+-  L_\alpha(x)=\frac{\phi_t'(x)}{1-\alpha\phi_t(x)}.
+-\]
+-Then the denominator is positive throughout $(0,\infty)$.
+-
+-If $t=1$, then $L_\alpha$ is strictly decreasing on $(0,\infty)$.
+-
+-If $t\ge2$ and $m=t-1$, then $L_\alpha$ is strictly unimodal on $(0,\infty)$.  Its unique maximizer $x_*(\alpha)$ is strictly increasing as a function of $\alpha$.  More precisely,
+-\[
+-  x_*(\alpha)<m \quad(\alpha<0),
+-  \qquad
+-  x_*(0)=m,
+-  \qquad
+-  x_*(\alpha)>m \quad(0<\alpha<1).
++Let \(\tau>1\), put \(m=\tau-1\), and fix \(\alpha<1\).  Then
++\[
++  L_\alpha(x)=\frac{g_\tau(x)}{1-\alpha F_\tau(x)}
++\]
++is strictly unimodal on \((0,\infty)\).  Its unique maximizer \(x_*(\alpha)\) is strictly increasing in \(\alpha\), and
++\[
++  x_*(\alpha)<m\quad(\alpha<0),\qquad
++  x_*(0)=m,\qquad
++  x_*(\alpha)>m\quad(0<\alpha<1).
+ \]
+ \end{lemma}
+ 
+ \begin{proof}
+-For $x>0$ one has $0<\phi_t(x)<1$.  Since $\alpha<1$, this implies
+-\[
+-  1-\alpha\phi_t(x)>0.
+-\]
+-Indeed, if $\alpha\le0$ the denominator is at least $1$, while if $0<\alpha<1$ it is larger than $1-\phi_t(x)$.
+-
+-For $t=1$,
+-\[
+-  \phi_1(x)=1-e^{-x},
+-  \qquad
+-  \phi_1'(x)=e^{-x},
+-\]
+-so
+-\[
+-  L_\alpha(x)=\frac{e^{-x}}{1-\alpha+\alpha e^{-x}}.
+-\]
+-A direct differentiation gives
+-\[
+-  L_\alpha'(x)
+-  =-\frac{(1-\alpha)e^{-x}}{(1-\alpha+\alpha e^{-x})^2}<0,
+-\]
+-because $\alpha<1$.  Thus $L_\alpha$ is strictly decreasing when $t=1$.
+-
+-Now assume $t\ge2$ and put $m=t-1\ge1$.  Write
+-\[
+-  g(x)=\phi_t'(x)=e^{-x}\frac{x^m}{m!}.
+-\]
+-Then
+-\[
+-  L_\alpha(x)=\frac{g(x)}{1-\alpha\phi_t(x)}
+-\]
+-and
+-\[
+-  \frac{d}{dx}\log L_\alpha(x)
+-  =\frac{m}{x}-1+\frac{\alpha g(x)}{1-\alpha\phi_t(x)}.
+-\tag{1}
+-\]
+-
+-First suppose $0<\alpha<1$.  A critical point must satisfy $x>m$, since both terms in (1) are positive when $0<x\le m$.  For $x>m$, put
+-\[
+-  h(x)=1-\frac{m}{x}>0.
+-\]
+-The critical equation is equivalent to
+-\[
+-  \alpha=\frac{h(x)}{g(x)+h(x)\phi_t(x)}=:A_+(x).
+-\]
+-Since $g'/g=-h$ on $x>m$, differentiation gives
+-\[
+-  A_+'(x)=\frac{h'(x)g(x)}{(g(x)+h(x)\phi_t(x))^2}>0.
+-\]
+-Also $A_+(m+)=0$ and $A_+(\infty)=1$.  Hence for each $0<\alpha<1$ there is a unique critical point $x_*(\alpha)>m$, and it is strictly increasing in $\alpha$.  Moreover, the logarithmic derivative in (1) is positive for $x<x_*(\alpha)$ and negative for $x>x_*(\alpha)$: equivalently, $A_+(x)<\alpha$ before the crossing and $A_+(x)>\alpha$ after it.  Thus this critical point is the unique maximizer.
+-
+-Next suppose $\alpha<0$.  A critical point must satisfy $x<m$, since both terms in (1) are negative when $x\ge m$.  For $0<x<m$, put
+-\[
+-  h(x)=\frac{m}{x}-1>0.
+-\]
+-The critical equation becomes
+-\[
+-  \alpha=-\frac{h(x)}{g(x)-h(x)\phi_t(x)}=:A_-(x).
+-\]
+-The denominator is positive.  Indeed, for $0<s<x<m$,
+-\[
+-  \frac{g'(s)}{g(s)}=\frac{m}{s}-1>\frac{m}{x}-1=h(x),
+-\]
+-so $g'(s)>h(x)g(s)$.  Since $m\ge1$, $g(0)=0$.  Integrating from $0$ to $x$ gives
+-\[
+-  g(x)>h(x)\int_0^x g(s)\,ds=h(x)\phi_t(x).
+-\]
+-Thus $g(x)-h(x)\phi_t(x)>0$.  Since now $g'/g=h$ and $h'(x)<0$, differentiation gives
+-\[
+-  A_-'(x)=\frac{-h'(x)g(x)}{(g(x)-h(x)\phi_t(x))^2}>0.
+-\]
+-Moreover $A_-(0+)=-\infty$ and $A_-(m-)=0$.  Thus for each $\alpha<0$ there is a unique critical point $x_*(\alpha)<m$, again strictly increasing in $\alpha$.  As in the positive case, the logarithmic derivative in (1) is positive before this critical point and negative after it, so the critical point is the unique maximizer.
+-
+-Finally, when $\alpha=0$, $L_0=g$, whose unique maximum is at $x=m$.  The three cases together prove the stated strict unimodality and the strict increase of $x_*(\alpha)$ on the whole interval $\alpha<1$.
++Write \(g=g_\tau\), \(F=F_\tau\), \(u=g'/g=m/x-1\), and \(D=1-\alpha F>0\).  The derivative of \(L_\alpha\) has the sign of
++\[
++  N_\alpha=uD+\alpha g.
++\]
++The terms involving \(g'\) cancel when this expression is differentiated:
++\[
++  N_\alpha'=u'D=-\frac m{x^2}D<0.
++\]
++Moreover, \(N_\alpha(0+)=+\infty\) and
++\(N_\alpha(\infty)=-(1-\alpha)<0\).  Thus there is exactly one zero, with \(L_\alpha\) strictly increasing before it and strictly decreasing after it.
++
++At the zero of \(N_\alpha\),
++\[
++  \partial_\alpha N_\alpha=g-uF=\frac gD>0.
++\]
++Since \(N_\alpha'<0\), implicit differentiation shows that \(x_*(\alpha)\) is strictly increasing.  Finally, \(N_\alpha(m)=\alpha g(m)\), giving the stated comparison with \(m\).
+ \end{proof}
+ 
+ \begin{lemma}[Pair-shadow monotonicity]
+ \label{lem:pair-shadow-monotonicity}
+-Let $W$ be a Poisson-binomial random variable with mass function
+-\[
+-  p_j=\Pbb(W=j),
+-\]
+-where $p_j=0$ outside the support of $W$.  For $0<\theta<1$, define
++Let \(W\) be a Poisson-binomial random variable with masses \(p_j\), extended by zero outside its support.  For \(0<\theta<1\), put
+ \[
+   \beta(\theta)=(1-\theta)p_{k-1}+\theta p_{k-2},
+-\]
+-\[
+-  \gamma(\theta)=(1-\theta)p_{k-2}+\theta p_{k-3},
+-\]
+-and, wherever $\beta(\theta)>0$,
+-\[
+-  \alpha(\theta)=1-\frac{\gamma(\theta)}{\beta(\theta)}.
+-\]
+-Then $\alpha(\theta)$ is nondecreasing on every interval where it is defined.
++  \qquad
++  \gamma(\theta)=(1-\theta)p_{k-2}+\theta p_{k-3}.
++\]
++Wherever \(\beta(\theta)>0\), the function
++\(\alpha(\theta)=1-\gamma(\theta)/\beta(\theta)\)
++is nondecreasing.
+ \end{lemma}
+ 
+ \begin{proof}
+-A direct calculation gives
+-\[
+-  \frac{d}{d\theta}\frac{\gamma(\theta)}{\beta(\theta)}
+-  =\frac{p_{k-1}p_{k-3}-p_{k-2}^2}{\beta(\theta)^2}.
+-\]
+-It remains to use log-concavity of the Poisson-binomial mass sequence.  If
+-\[
+-  \E z^W=\prod_\ell(1-\eta_\ell+\eta_\ell z),
+-\]
+-then this probability generating polynomial has only real nonpositive zeros.  Newton's inequalities therefore imply that its coefficient sequence $(p_j)$ is log-concave.  Hence
+-\[
+-  p_{k-2}^2\ge p_{k-1}p_{k-3}.
+-\]
+-Thus $(\gamma/\beta)'\le0$, and consequently
+-\[
+-  \alpha'=-(\gamma/\beta)'\ge0.
+-\]
++Direct differentiation gives
++\[
++  \alpha'(\theta)
++  =\frac{p_{k-2}^2-p_{k-1}p_{k-3}}{\beta(\theta)^2}\ge0.
++\]
++The last inequality is log-concavity of the Poisson-binomial mass sequence.  Its probability generating polynomial is a product of linear factors with nonpositive real zeros, so Newton's inequalities give the required coefficient inequality; see also \cite{Liggett1997}.
+ \end{proof}
+ 
+ \subsection{Exclusion of asymmetric critical patterns}
++
++Throughout this subsection, assume \(\tau>1\) and \(2\le k\le q-1\).
+ 
+ \begin{proposition}[No three active levels]
+ \label{prop:no-three-active-levels}
+-Assume $t\ge2$ and $2\le k\le q-1$.  At an interior stationary point of $\mathcal S_{q,k,t}$ on a $q$-coordinate active face, the active coordinates take at most two distinct values.
++At an interior stationary point of \(\mathcal S_{q,k,\tau}\), the active coordinates take at most two distinct values.
+ \end{proposition}
+ 
+ \begin{proof}
+-Suppose, toward a contradiction, that three active coordinates satisfy
+-\[
+-  \lambda_1<\lambda_2<\lambda_3.
+-\]
+-Since $\phi_t$ is strictly increasing on $(0,\infty)$,
+-\[
+-  \theta_1<\theta_2<\theta_3,
+-  \qquad
+-  \theta_i=\phi_t(\lambda_i).
+-\]
+-For the pair $(1,2)$, let the pair-shadow parameter be $\alpha_{12}$.  By Lemma \ref{lem:pair-shadow-reduction}, $\alpha_{12}<1$ and
+-\[
+-  L_{\alpha_{12}}(\lambda_1)=L_{\alpha_{12}}(\lambda_2).
+-\]
+-By Lemma \ref{lem:general-marginal-ratio-shape}, $L_{\alpha_{12}}$ is strictly increasing before its unique maximizer and strictly decreasing after it.  Equality at the two distinct points $\lambda_1<\lambda_2$ therefore forces this maximizer to lie between them:
+-\[
+-  \lambda_1<x_*(\alpha_{12})<\lambda_2.
+-\]
+-Similarly, for the pair $(2,3)$, Lemma \ref{lem:pair-shadow-reduction} gives $\alpha_{23}<1$ and
+-\[
+-  L_{\alpha_{23}}(\lambda_2)=L_{\alpha_{23}}(\lambda_3),
+-\]
+-so
+-\[
+-  \lambda_2<x_*(\alpha_{23})<\lambda_3.
+-\]
+-It remains to compare the two shadow parameters.  Let
+-\[
+-  W=\sum_{\ell\notin\{1,2,3\}}B_\ell .
+-\]
+-The pair shadow for $(1,2)$ is $W+B_3$, while the pair shadow for $(2,3)$ is $W+B_1$.  Since $\theta_3>\theta_1$, Lemma \ref{lem:pair-shadow-monotonicity} gives
+-\[
+-  \alpha_{12}\ge \alpha_{23}.
+-\]
+-By Lemma \ref{lem:general-marginal-ratio-shape}, $x_*(\alpha)$ is increasing in $\alpha$, and therefore
+-\[
+-  x_*(\alpha_{12})\ge x_*(\alpha_{23}).
+-\]
+-This contradicts
+-\[
+-  x_*(\alpha_{12})<\lambda_2<x_*(\alpha_{23}).
+-\]
+-Thus three distinct active levels are impossible.
++Suppose that three coordinates satisfy \(x_1<x_2<x_3\).  For the pairs \(12\) and \(23\), Lemmas \ref{lem:pair-shadow-reduction} and \ref{lem:general-marginal-ratio-shape} imply
++\[
++  x_1<x_*(\alpha_{12})<x_2
++  <x_*(\alpha_{23})<x_3.
++\]
++After removing these three coordinates, let the remaining Bernoulli sum be \(W\).  The \(12\)-shadow is \(W+B_3\), whereas the \(23\)-shadow is \(W+B_1\).  Since \(F_\tau(x_3)>F_\tau(x_1)\), Lemma \ref{lem:pair-shadow-monotonicity} gives
++\(\alpha_{12}\ge\alpha_{23}\).  The increasing peak location then gives
++\(x_*(\alpha_{12})\ge x_*(\alpha_{23})\), a contradiction.
+ \end{proof}
+ 
+ \begin{proposition}[Two-level local maxima are one-small]
+ \label{prop:two-level-one-small}
+-Assume $t\ge2$ and $2\le k\le q-1$.  Let an interior local maximum have two active levels
+-\[
+-  \underbrace{x,\ldots,x}_{a\text{ times}},
+-  \underbrace{y,\ldots,y}_{b\text{ times}},
+-  \qquad
+-  0<x<y,
+-  \qquad
+-  a+b=q.
+-\]
+-Then $a=1$.
++If an interior local maximum has two distinct active values \(x<y\), then the smaller value occurs exactly once.
+ \end{proposition}
+ 
+ \begin{proof}
+-Let $\alpha_{xy}$ be the pair-shadow parameter for a pair consisting of one $x$-coordinate and one $y$-coordinate.  By the pair-shadow reduction, the support-shadow KKT equations give
+-\[
+-  L_{\alpha_{xy}}(x)=L_{\alpha_{xy}}(y).
+-\]
+-Since $L_{\alpha_{xy}}$ is strictly unimodal and $x<y$, equality at the two distinct points forces the unique maximizer to lie between them:
++For a pair consisting of one small and one large coordinate, the stationary equation gives
++\(L_{\alpha_{xy}}(x)=L_{\alpha_{xy}}(y)\), so
+ \[
+   x<x_*(\alpha_{xy})<y.
+ \]
+-Assume, toward a contradiction, that $a\ge2$.  Let $\alpha_{xx}$ be the pair-shadow parameter for a pair of two $x$-coordinates.  For an $xy$-pair, the shadow contains $a-1$ small coordinates and $b-1$ large coordinates.  For an $xx$-pair, the shadow contains $a-2$ small coordinates and $b$ large coordinates.  Thus the $xx$-shadow is obtained from the $xy$-shadow by replacing one small Bernoulli variable by one large Bernoulli variable.  Since $\phi_t(y)>\phi_t(x)$, Lemma \ref{lem:pair-shadow-monotonicity} gives
+-\[
+-  \alpha_{xx}\ge\alpha_{xy}.
+-\]
+-By Lemma \ref{lem:general-marginal-ratio-shape}, $x_*(\alpha)$ is increasing in $\alpha$, and hence
+-\[
+-  x_*(\alpha_{xx})\ge x_*(\alpha_{xy})>x.
+-\]
+-Therefore $L_{\alpha_{xx}}'(x)>0$.
+-
+-Now split two equal small coordinates as $x+\varepsilon$ and $x-\varepsilon$, holding all other coordinates fixed.  For sufficiently small $|\varepsilon|<x$, this is a feasible variation inside the active face.  Up to the positive multiplier $\beta_{xx}$ from the pair-shadow reduction and an additive constant, the relevant pair contribution is
+-\[
+-  F(\varepsilon)
+-  =\phi_t(x+\varepsilon)+\phi_t(x-\varepsilon)
+-  -\alpha_{xx}\phi_t(x+\varepsilon)\phi_t(x-\varepsilon).
+-\]
+-A direct differentiation gives
+-\[
+-  F''(0)
+-  =2\left[
+-  \phi_t''(x)(1-\alpha_{xx}\phi_t(x))
+-  +\alpha_{xx}(\phi_t'(x))^2
+-  \right].
+-\]
+-Since
+-\[
+-  L_{\alpha_{xx}}'(x)
+-  =\frac{\phi_t''(x)(1-\alpha_{xx}\phi_t(x))
+-        +\alpha_{xx}(\phi_t'(x))^2}
+-       {(1-\alpha_{xx}\phi_t(x))^2},
+-\]
+-and the denominator is positive, $F''(0)$ has the same sign as $L_{\alpha_{xx}}'(x)$.  This sign is positive.  Hence the split direction increases $\mathcal S_{q,k,t}$ to second order, contradicting local maximality.  Therefore $a=1$.
+-\end{proof}
+-
+-\subsection{The one-small branch}
+-
+-Assume from now through Theorem \ref{thm:one-small-root-monotonicity} that
+-\[
+-  t\ge2,
+-  \qquad
+-  m=t-1,
+-  \qquad
+-  2\le k\le q-1.
+-\]
+-Let
+-\[
+-  c=q-1,
+-  \qquad
+-  s=k-1,
+-\]
+-so that $1\le s\le c-1$.  The possible asymmetric local maxima have the one-small form
+-\[
+-  (x,y,\ldots,y),
+-  \qquad
+-  0<x<y.
+-\]
+-
++Suppose that two small coordinates exist.  The shadow of an \(xx\)-pair is obtained from the shadow of an \(xy\)-pair by replacing one small Bernoulli parameter by a large one.  Hence
++\[
++  \alpha_{xx}\ge\alpha_{xy},
++  \qquad x_*(\alpha_{xx})\ge x_*(\alpha_{xy})>x,
++\]
++and therefore \(L_{\alpha_{xx}}'(x)>0\).
++
++Split the two small coordinates into \(x+\varepsilon,x-\varepsilon\), holding all others fixed.  This is a feasible variation for \(|\varepsilon|<x\).  By the pair-shadow formula, its second derivative at zero is
++\[
++  2\beta_{xx}\bigl[
++       g_\tau'(x)(1-\alpha_{xx}F_\tau(x))
++       +\alpha_{xx}g_\tau(x)^2\bigr].
++\]
++The bracket equals
++\((1-\alpha_{xx}F_\tau(x))^2L_{\alpha_{xx}}'(x)>0\).
++The feasible variation thus increases the objective to second order, contradicting local maximality.
++\end{proof}
+ 
+ \begin{lemma}[One-small critical equation]
+ \label{lem:one-small-critical-equation}
+-Set
+-\[
+-  A_m(z)=\sum_{j=0}^m\frac{z^j}{j!},
+-  \qquad
+-  R_m(z)=e^z-A_m(z).
+-\]
+-Let
+-\[
+-  x=ry,
+-  \qquad
+-  0<r<1.
+-\]
+-Then the KKT equation for a one-small interior stationary point is
+-\[
+-  H_{m,q,k}(r,y)=0,
+-\]
+-where
+-\[
+-  H_{m,q,k}(r,y)
+-  =\frac{q-k}{q-1}\frac{A_m(ry)}{A_m(y)}
+-  +\frac{k-1}{q-1}\frac{R_m(ry)}{R_m(y)}
+-  -r^m.
+-\]
+-For fixed $0<r<1$, the function $y\mapsto H_{m,q,k}(r,y)$ is strictly decreasing.  Hence there is at most one positive root.  Moreover, with
+-\[
+-  a=\frac{q-k}{q-1},
+-  \qquad
++At a point \((x,y,\ldots,y)\) with \(0<x<y\), set
++\[
++  c=q-1,\qquad
++  a=\frac{q-k}{q-1},\qquad
+   b=\frac{k-1}{q-1},
+ \]
+-a root exists if and only if
+-\[
+-  a+b r^{m+1}-r^m>0.
+-\]
+-The set of such $r$ is an interval of the form $(0,r_0)$, with $0<r_0\le1$.
++and let \(D_x,D_y\) be the partial derivatives with respect to the small coordinate and one large coordinate.  Then
++\[
++  \frac{D_y}{D_x}
++  =a\frac{P(x)}{P(y)}+b\frac{Q(x)}{Q(y)}.
++\]
++In particular, the stationary equation is \(K(x,y)=0\), where
++\[
++  K(x,y)=a\frac{P(x)}{P(y)}+b\frac{Q(x)}{Q(y)}-1.
++\]
+ \end{lemma}
+ 
+ \begin{proof}
+-Write
+-\[
+-  \theta_x=\phi_t(x),
+-  \qquad
+-  \theta_y=\phi_t(y),
+-\]
+-and recall that $c=q-1$.  For the small coordinate, the pivotal probability is
+-\[
+-  R_x=\Pbb(\Bin(c,\theta_y)=k-1).
+-\]
+-For a large coordinate, the other coordinates consist of one small coordinate and $c-1$ large coordinates, so the pivotal probability is
++Write \(\theta_x=F_\tau(x)\), \(\theta_y=F_\tau(y)\).  The two pivotal probabilities are
++\[
++  R_x=\Pbb(\Bin(c,\theta_y)=k-1)
++\]
++and
+ \[
+   R_y=(1-\theta_x)\Pbb(\Bin(c-1,\theta_y)=k-1)
+-  +\theta_x\Pbb(\Bin(c-1,\theta_y)=k-2).
+-\]
+-The support-shadow KKT equation gives
+-\[
+-  \phi_t'(x)R_x=\phi_t'(y)R_y.
+-\]
+-Dividing by $R_x$ and using
+-\[
+-  \frac{\binom{c-1}{k-1}}{\binom{c}{k-1}}
+-  =\frac{c-k+1}{c}=\frac{q-k}{q-1},
+-  \qquad
+-  \frac{\binom{c-1}{k-2}}{\binom{c}{k-1}}
+-  =\frac{k-1}{c}=\frac{k-1}{q-1},
+-\]
+-gives
++      +\theta_x\Pbb(\Bin(c-1,\theta_y)=k-2).
++\]
++The binomial coefficient ratios give
+ \[
+   \frac{R_y}{R_x}
+-  =\frac{q-k}{q-1}\frac{1-\theta_x}{1-\theta_y}
+-  +\frac{k-1}{q-1}\frac{\theta_x}{\theta_y}.
+-\]
+-Therefore
+-\[
+-  \frac{\phi_t'(x)}{\phi_t'(y)}
+-  =\frac{q-k}{q-1}\frac{1-\phi_t(x)}{1-\phi_t(y)}
+-  +\frac{k-1}{q-1}\frac{\phi_t(x)}{\phi_t(y)}.
+-\]
+-Using
+-\[
+-  \phi_t'(z)=e^{-z}\frac{z^m}{m!},
+-  \qquad
+-  1-\phi_t(z)=e^{-z}A_m(z),
+-  \qquad
+-  \phi_t(z)=e^{-z}R_m(z),
+-\]
+-and substituting $x=ry$, all three terms contain the common factor $e^{(1-r)y}$.  Cancelling this factor gives exactly $H_{m,q,k}(r,y)=0$.
+-
+-It remains to prove the monotonicity and root criterion.  Fix $0<r<1$.  First,
+-\[
+-  \frac{A_m(ry)}{A_m(y)}
+-  =\E[r^{J_y}],
+-  \qquad
+-  \Pbb(J_y=j)=\frac{y^j/j!}{A_m(y)},
+-  \quad 0\le j\le m.
+-\]
+-If $y_2>y_1$, then
+-\[
+-  \frac{\Pbb(J_{y_2}=j)}{\Pbb(J_{y_1}=j)}
+-\]
+-is proportional to $(y_2/y_1)^j$, and hence is strictly increasing in $j$.  Thus $J_y$ increases in monotone-likelihood-ratio order as $y$ increases.  Since $j\mapsto r^j$ is strictly decreasing, $y\mapsto A_m(ry)/A_m(y)$ is strictly decreasing.  Similarly,
+-\[
+-  \frac{R_m(ry)}{R_m(y)}
+-  =\E[r^{K_y}],
+-  \qquad
+-  \Pbb(K_y=j)=\frac{y^j/j!}{R_m(y)},
+-  \quad j\ge m+1,
+-\]
+-and the same monotone-likelihood-ratio argument shows that $y\mapsto R_m(ry)/R_m(y)$ is strictly decreasing.  Since the coefficients $(q-k)/(q-1)$ and $(k-1)/(q-1)$ are positive, $H_{m,q,k}(r,\cdot)$ is strictly decreasing.
+-
+-The endpoint limits are
+-\[
+-  \lim_{y\downarrow0}\frac{A_m(ry)}{A_m(y)}=1,
+-  \qquad
+-  \lim_{y\downarrow0}\frac{R_m(ry)}{R_m(y)}=r^{m+1},
+-\]
+-and
+-\[
+-  \lim_{y\to\infty}\frac{A_m(ry)}{A_m(y)}=r^m,
+-  \qquad
+-  \lim_{y\to\infty}\frac{R_m(ry)}{R_m(y)}=0.
+-\]
+-Therefore
+-\[
+-  \lim_{y\downarrow0}H_{m,q,k}(r,y)=a+b r^{m+1}-r^m,
+-  \qquad
+-  \lim_{y\to\infty}H_{m,q,k}(r,y)=-b r^m<0.
+-\]
+-Because $H_{m,q,k}(r,\cdot)$ is strictly decreasing, a positive root exists exactly when the first limit is positive.
+-
+-Finally,
+-\[
+-  a+b r^{m+1}-r^m=r^m(a r^{-m}+br-1).
+-\]
+-Let
+-\[
+-  f(r)=a r^{-m}+br-1.
+-\]
+-Then $f$ is strictly convex on $(0,1)$, tends to $+\infty$ as $r\downarrow0$, and satisfies $f(1)=0$.  If $f(r_1)\le0$ for some $r_1\in(0,1)$, then convexity and $f(1)=0$ imply
+-\[
+-  f(r)\le \frac{1-r}{1-r_1}f(r_1)+\frac{r-r_1}{1-r_1}f(1)\le0
+-  \qquad(r_1\le r\le1).
+-\]
+-Thus $f$ cannot become positive again after first becoming nonpositive.  Hence the positivity set in $(0,1)$ is an initial interval $(0,r_0)$, with $0<r_0\le1$.
+-\end{proof}
+-
+-
+-
+-\begin{lemma}[Scaled-tail coefficient positivity]
+-\label{lem:scaled-tail-coefficient-positivity}
+-Let $m\ge1$ and define
+-\[
+-  P(z)=\frac{A_m(z)}{z^m},
+-  \qquad
+-  Q(z)=\frac{R_m(z)}{z^m},
+-\]
+-and
+-\[
+-  \eta(z)=-\frac{zP'(z)}{P(z)},
+-  \qquad
+-  \zeta(z)=\frac{zQ'(z)}{Q(z)}.
+-\]
+-Then, for every $z>0$,
+-\[
+-  2\eta(z)\zeta(z)>m.
+-\]
+-\end{lemma}
+-
+-\begin{proof}
+-The series representations
+-\[
+-  P(z)=\sum_{\ell=0}^{m}\frac{z^{-\ell}}{(m-\ell)!},
+-  \qquad
+-  Q(z)=\sum_{\ell=1}^{\infty}\frac{z^\ell}{(m+\ell)!}
+-\]
+-show that $P(z)>0$, $Q(z)>0$, $-P'(z)>0$, and $Q'(z)>0$ for $z>0$.  In particular $\eta(z)>0$ and $\zeta(z)>0$.  Since
+-\[
+-  P(z)Q(z)\bigl(2\eta(z)\zeta(z)-m\bigr)
+-  =2(-zP'(z))(zQ'(z))-mP(z)Q(z),
+-\]
+-the preceding series expansions give
+-\[
+-  z^mP(z)Q(z)\bigl(2\eta(z)\zeta(z)-m\bigr)
+-  =\sum_{n=1}^{\infty} C_{m,n}z^n,
+-\]
+-where
+-\[
+-  C_{m,n}
+-  =\sum_{\ell=0}^{\min(m,n-1)}
+-    \frac{2(n-\ell)(m-\ell)-m}{\ell!(m+n-\ell)!}.
+-\]
+-It remains to show that these coefficients are nonnegative and not all zero.
+-
+-Put $N=m+n$ and $L=\min(m,n-1)$.  Multiplying $C_{m,n}$ by $N!$ gives
+-\[
+-  S_{m,n}
+-  =\sum_{\ell=0}^{L}
+-   \bigl(2(n-\ell)(m-\ell)-m\bigr)\binom{N}{\ell}.
+-\]
+-Let $d=m-n$ and $r=L$.  The identity
+-\[
+-  2(n-\ell)(m-\ell)-m
+-  =\frac12\bigl((N-2\ell)^2-N-d(d+1)\bigr)
+-\]
+-gives
+-\[
+-  S_{m,n}=\frac12 B_r-\frac12 d(d+1)T_r,
+-\]
+-where
+-\[
+-  T_r=\sum_{\ell=0}^{r}\binom{N}{\ell}
+-\]
+-and
+-\[
+-  B_r=\sum_{\ell=0}^{r}\bigl((N-2\ell)^2-N\bigr)\binom{N}{\ell}.
+-\]
+-We compute $B_r$ explicitly.  First note that
+-\[
+-  (N-2\ell)^2-N
+-  =N(N-1)-4(N-1)\ell+4\ell(\ell-1).
+-\]
+-Using
+-\[
+-  \ell\binom{N}{\ell}=N\binom{N-1}{\ell-1},
+-  \qquad
+-  \ell(\ell-1)\binom{N}{\ell}=N(N-1)\binom{N-2}{\ell-2},
+-\]
+-and interpreting empty sums as zero, we get
+-\[
+-\begin{aligned}
+-  B_r
+-  &=N(N-1)\sum_{\ell=0}^{r}\binom{N}{\ell}
+-    -4N(N-1)\sum_{\ell=0}^{r-1}\binom{N-1}{\ell}  \\
+-  &\qquad
+-    +4N(N-1)\sum_{\ell=0}^{r-2}\binom{N-2}{\ell}.
+-\end{aligned}
+-\]
+-Writing the first two cumulative sums in terms of binomial coefficients of order $N-2$ and cancelling the common partial sums gives the cumulative Krawtchouk identity
+-\[
+-  B_r=N(N-1)
+-  \left(\binom{N-2}{r}-\binom{N-2}{r-1}\right),
+-\]
+-with the convention that out-of-range binomial coefficients are zero.
+-
+-We now prove the coefficient sign.  If $d\ge0$, then $r=n-1$ and
+-\[
+-  B_r=(d+1)n\binom{N}{n}.
+-\]
+-For $d=0$ this already gives $S_{m,n}>0$.  For $d>0$, the estimate
+-\[
+-  \sum_{\ell=0}^{n-1}\binom{N}{\ell}
+-  =\sum_{h=1}^{n}\binom{N}{n-h}
+-  <\binom{N}{n}\sum_{h=1}^{\infty}
+-       \left(\frac{n}{m+1}\right)^h
+-  =\binom{N}{n}\frac{n}{d+1}
+-\]
+-implies $S_{m,n}>0$.
+-
+-If $d=-1$, then $n=m+1$, $r=m$, and the two binomial coefficients in $B_r$ are equal; hence $B_r=0$ and $d(d+1)=0$.  Thus $S_{m,n}=0$.
+-
+-Finally suppose $d\le -2$.  Write $e=-d-1=n-m-1>0$.  Then $r=m$ and
+-\[
+-  B_r=e(m+1)\binom{N}{m+1}.
+-\]
+-Moreover,
+-\[
+-  T_r=\sum_{\ell=0}^{m}\binom{N}{\ell}
+-  <\binom{N}{m}\sum_{h=0}^{\infty}
+-     \left(\frac{m}{N-m+1}\right)^h
+-  =\binom{N}{m}\frac{N-m+1}{N-2m+1}.
+-\]
+-Since $N=2m+e+1$, this becomes
+-\[
+-  T_r
+-  <\binom{N}{m+1}
+-    \frac{(m+1)(m+e+2)}{(m+e+1)(e+2)}
+-  <\binom{N}{m+1}\frac{m+1}{e+1}.
+-\]
+-Therefore
+-\[
+-  B_r-e(e+1)T_r>0,
+-\]
+-and again $S_{m,n}>0$.
+-
+-Thus $C_{m,n}>0$ for every $n\ne m+1$, while $C_{m,m+1}=0$.  The power series is therefore strictly positive for every $z>0$.  Since $P(z)Q(z)>0$, this proves $2\eta(z)\zeta(z)>m$.
+-\end{proof}
+-
+-\begin{lemma}[Scaled-tail auxiliary monotonicity]
+-\label{lem:scaled-tail-auxiliary-monotonicity}
+-Let $m\ge1$ and define
+-\[
+-  P(z)=\frac{A_m(z)}{z^m},
+-  \qquad
+-  Q(z)=\frac{R_m(z)}{z^m}.
+-\]
+-Then $P$ is strictly decreasing and $Q$ is strictly increasing on $(0,\infty)$.  The two functions
+-\[
+-  L_1(z)=\frac{-P'(z)}{Q'(z)}
+-\]
+-and
+-\[
+-  L_2(z)=\frac{(-P'(z))Q(z)^2}{Q'(z)P(z)^2}
+-\]
+-satisfy: $L_1$ is strictly decreasing and $L_2$ is strictly increasing on $(0,\infty)$.
+-\end{lemma}
+-
+-\begin{proof}
+-The series representations
+-\[
+-  P(z)=\sum_{\ell=0}^{m}\frac{z^{-\ell}}{(m-\ell)!},
+-  \qquad
+-  Q(z)=\sum_{\ell=1}^{\infty}\frac{z^\ell}{(m+\ell)!}
+-\]
+-show immediately that $P$ is strictly decreasing and $Q$ is strictly increasing.  Moreover $P(z)>0$ and $Q(z)>0$ for $z>0$.  They also give
+-\[
+-  -P'(z)=\sum_{\ell=1}^{m}\frac{\ell z^{-\ell-1}}{(m-\ell)!},
+-  \qquad
+-  Q'(z)=\sum_{\ell=1}^{\infty}\frac{\ell z^{\ell-1}}{(m+\ell)!}.
+-\]
+-Thus $-P'(z)>0$, $Q'(z)>0$, $-P'$ is strictly decreasing, and $Q'$ is strictly increasing.  Hence $L_1=(-P')/Q'$ is strictly decreasing.
+-
+-It remains to prove that $L_2$ is increasing.  Define
+-\[
+-  \eta(z)=-\frac{zP'(z)}{P(z)},
+-  \qquad
+-  \zeta(z)=\frac{zQ'(z)}{Q(z)}.
+-\]
+-Then $\eta(z)>0$ and $\zeta(z)>0$.  The differential identities
+-\[
+-  zP'(z)=(z-m)P(z)-\frac{z}{m!},
+-  \qquad
+-  zQ'(z)=(z-m)Q(z)+\frac{z}{m!}
+-\]
+-follow directly from $A_m'=A_{m-1}$ and $R_m'=R_m+z^m/m!$.  A logarithmic differentiation using these identities gives
+-\[
+-  z\frac{d}{dz}\log L_2(z)
+-  =\frac{z(P(z)+Q(z))}{m!P(z)Q(z)\eta(z)\zeta(z)}
+-    \bigl(2\eta(z)\zeta(z)-m\bigr).
+-\]
+-All factors outside the last parenthesis are positive, and Lemma \ref{lem:scaled-tail-coefficient-positivity} gives
+-\[
+-  2\eta(z)\zeta(z)>m.
+-\]
+-Hence $L_2$ is strictly increasing.  The two monotonicities proved here will be used below to compare secant slopes of $P$ and $Q$ with endpoint logarithmic slopes.
+-\end{proof}
+-
+-\begin{theorem}[One-small root-curve monotonicity]
+-\label{thm:one-small-root-monotonicity}
+-Let $m\ge1$, $q\ge3$, and $2\le k\le q-1$.  For $0<r<1$, let $y_*(r)$ denote the positive root, when it exists, of
+-\[
+-  H_{m,q,k}(r,y)=0.
+-\]
+-Define
+-\[
+-  M_*(r)=(q-1+r)y_*(r).
+-\]
+-Then $M_*(r)$ is strictly decreasing on its domain of definition.
+-\end{theorem}
+-
+-\begin{proof}
+-Put
+-\[
+-  c=q-1,
+-  \qquad
+-  a=\frac{q-k}{q-1},
+-  \qquad
+-  b=\frac{k-1}{q-1},
+-\]
+-so that $a,b>0$ and $a+b=1$.  With
+-\[
+-  x=ry,
+-  \qquad
+-  P(z)=\frac{A_m(z)}{z^m},
+-  \qquad
+-  Q(z)=\frac{R_m(z)}{z^m},
+-\]
+-we have
+-\[
+-  \frac{A_m(ry)}{A_m(y)}=r^m\frac{P(x)}{P(y)},
+-  \qquad
+-  \frac{R_m(ry)}{R_m(y)}=r^m\frac{Q(x)}{Q(y)}.
+-\]
+-Hence
+-\[
+-  H_{m,q,k}(r,y)=r^mF(r,y),
+-\]
+-where
+-\[
+-  F(r,y)=a\frac{P(x)}{P(y)}+b\frac{Q(x)}{Q(y)}-1.
+-\]
+-Thus the equations \(H_{m,q,k}(r,y)=0\) and \(F(r,y)=0\) are equivalent.
+-Set
+-\[
+-  U=\frac{P(x)}{P(y)},
+-  \qquad
+-  V=\frac{Q(x)}{Q(y)}.
+-\]
+-Since $0<x<y$, Lemma \ref{lem:scaled-tail-auxiliary-monotonicity} gives
+-\[
+-  U>1,
+-  \qquad
+-  0<V<1.
+-\]
+-The root equation is
+-\[
+-  aU+bV=1,
+-\]
+-or equivalently
+-\[
+-  \tau:=\frac{b}{a}=\frac{U-1}{1-V}.
+-\]
+-
+-By Lemma \ref{lem:one-small-critical-equation}, the set of \(r\in(0,1)\) for which the positive root exists is an open interval.  We work on this root domain.  For fixed \(r\), the same lemma shows that \(F(r,\cdot)\), equivalently \(H_{m,q,k}(r,\cdot)\), is strictly decreasing.  Thus \(F_y<0\) at every root.  The implicit-function theorem applies on the root domain, and
+-\[
+-  y_*'(r)=-\frac{F_r}{F_y}.
+-\]
+-Hence
+-\[
+-  M_*'(r)
+-  =y+(c+r)y_*'(r)
+-  =\frac{yF_y-(c+r)F_r}{F_y}.
+-\]
+-It is therefore enough to prove
+-\[
+-  D:=yF_y-(c+r)F_r>0.
+-\]
+-
+-Define
+-\[
+-  \eta(z)=-\frac{zP'(z)}{P(z)},
+-  \qquad
+-  \zeta(z)=\frac{zQ'(z)}{Q(z)}.
+-\]
+-A direct differentiation gives
+-\[
+-  rF_r=-aU\eta(x)+bV\zeta(x),
+-\]
+-and
+-\[
+-  yF_y=aU(\eta(y)-\eta(x))+bV(\zeta(x)-\zeta(y)).
+-\]
+-Thus
+-\[
+-  D=aU\left(\eta(y)+\frac{c}{r}\eta(x)\right)
+-   -bV\left(\zeta(y)+\frac{c}{r}\zeta(x)\right).
+-\]
+-Since \(b=a\tau\), we can write
+-\[
+-  D=a\left[U\eta(y)-\tau V\zeta(y)
+-      +\frac{c}{r}\bigl(U\eta(x)-\tau V\zeta(x)\bigr)\right].
+-\]
+-It is therefore enough to prove
+-\[
+-  U\eta(x)>\tau V\zeta(x)
+-  \qquad\text{and}\qquad
+-  U\eta(y)>\tau V\zeta(y),
+-\]
+-because these two inequalities make both terms in the preceding bracket strictly positive.
+-
+-Let
+-\[
+-  S(x,y)=\frac{P(x)-P(y)}{Q(y)-Q(x)}.
+-\]
+-Then
+-\[
+-  \tau=S(x,y)\frac{Q(y)}{P(y)}.
+-\]
+-By Cauchy's mean-value theorem there is $\xi\in(x,y)$ such that
+-\[
+-  S(x,y)=\frac{-P'(\xi)}{Q'(\xi)}=L_1(\xi).
+-\]
+-Since $L_1$ is strictly decreasing,
+-\[
+-  S(x,y)<L_1(x).
+-\]
+-Multiplying by $Q(y)/P(y)$ gives
+-\[
+-  \tau<\frac{-P'(x)}{Q'(x)}\frac{Q(y)}{P(y)}
+-  =\frac{U\eta(x)}{V\zeta(x)}.
+-\]
+-This proves the $x$-inequality.
+-
+-For the $y$-inequality, define, for fixed $y$,
+-\[
+-  Y_y(x)=\frac{\eta(y)}{\zeta(y)}
+-       \left(\frac{Q(y)}{Q(x)}-1\right)
+-       -\left(1-\frac{P(y)}{P(x)}\right),
+-  \qquad 0<x<y.
+-\]
+-Then $Y_y(y)=0$.  Differentiation gives
+-\[
+-  Y_y'(x)
+-  =-\frac{\eta(y)}{\zeta(y)}\frac{Q(y)Q'(x)}{Q(x)^2}
+-    -\frac{P(y)P'(x)}{P(x)^2}.
+-\]
+-The inequality $Y_y'(x)<0$ is equivalent to
+-\[
+-  \frac{(-P'(x))Q(x)^2}{Q'(x)P(x)^2}
+-  <
+-  \frac{(-P'(y))Q(y)^2}{Q'(y)P(y)^2},
+-\]
+-which is exactly $L_2(x)<L_2(y)$.  By Lemma \ref{lem:scaled-tail-auxiliary-monotonicity}, $L_2$ is strictly increasing, so $Y_y'(x)<0$.  Since $Y_y(y)=0$, this implies $Y_y(x)>0$ for $0<x<y$.
+-
+-Unwinding the inequality $Y_y(x)>0$ yields
+-\[
+-  S(x,y)<\frac{\eta(y)P(x)}{\zeta(y)Q(x)}.
+-\]
+-Multiplying again by $Q(y)/P(y)$ gives
+-\[
+-  \tau<\frac{U\eta(y)}{V\zeta(y)}.
+-\]
+-This proves the $y$-inequality.  Therefore $D>0$, and since $F_y<0$,
+-\[
+-  M_*'(r)=\frac{D}{F_y}<0.
+-\]
++  =a\frac{1-\theta_x}{1-\theta_y}
++    +b\frac{\theta_x}{\theta_y}.
++\]
++Since \(D_x=g_\tau(x)R_x\), \(D_y=g_\tau(y)R_y\), and
++\(P=(1-F_\tau)/g_\tau\), \(Q=F_\tau/g_\tau\), multiplication by \(g_\tau(y)/g_\tau(x)\) gives the asserted identity.
+ \end{proof}
+ 
+ \begin{proposition}[No asymmetric one-small local maximum]
+ \label{prop:no-one-small-local-max}
+-Assume $t\ge2$ and $2\le k\le q-1$.  On a fixed active $q$-face, no asymmetric one-small point
+-\[
+-  (x,y,\ldots,y),
+-  \qquad
+-  0<x<y,
+-\]
+-can be an interior local maximum of $\mathcal S_{q,k,t}$.
++An asymmetric one-small stationary point is a strict local minimum along the feasible path on which its large coordinates remain equal.  In particular, it cannot be an interior local maximum of \(\mathcal S_{q,k,\tau}\).
+ \end{proposition}
+ 
+ \begin{proof}
+-Write $m=t-1$.  Parametrize the one-small branch at total mass $M$ by
+-\[
+-  y=\frac{M}{q-1+r},
+-  \qquad
+-  x=ry,
+-  \qquad
+-  0<r<1,
+-\]
+-and set
+-\[
+-  G_M(r)=\mathcal S_{q,k,t}(x,y,\ldots,y).
+-\]
+-If a one-small point were an interior local maximum on the active face, then the corresponding point of this one-dimensional branch would be a local maximum of $G_M$.
+-
+-Let
+-\[
+-  D_x=\frac{\partial \mathcal S_{q,k,t}}{\partial x},
+-  \qquad
+-  D_y=\frac{\partial \mathcal S_{q,k,t}}{\partial y},
+-\]
+-where $D_y$ denotes the partial derivative with respect to one of the large coordinates at the point $(x,y,\ldots,y)$.  Along the above parametrization,
+-\[
+-  \frac{dy}{dr}=-\frac{y}{q-1+r},
+-  \qquad
+-  \frac{dx}{dr}=y+r\frac{dy}{dr}
+-  =\frac{(q-1)y}{q-1+r}.
+-\]
+-Since there are $q-1$ large coordinates,
+-\[
+-  G_M'(r)
+-  =D_x\frac{dx}{dr}+(q-1)D_y\frac{dy}{dr}
+-  =\frac{(q-1)y}{q-1+r}(D_x-D_y).
+-\]
+-The prefactor is positive, so the sign of $G_M'(r)$ is the sign of $D_x-D_y$.
+-
+-Put
+-\[
+-  \theta_x=\phi_t(x),
+-  \qquad
+-  \theta_y=\phi_t(y).
+-\]
+-By the support-shadow derivative formula,
+-\[
+-  D_x=\phi_t'(x)R_x,
+-  \qquad
+-  D_y=\phi_t'(y)R_y,
+-\]
+-where the small-coordinate pivotal probability is
+-\[
+-  R_x=\Pbb\left(\Bin(q-1,\theta_y)=k-1\right),
+-\]
+-and the large-coordinate pivotal probability is
+-\[
+-  R_y=(1-\theta_x)\Pbb\left(\Bin(q-2,\theta_y)=k-1\right)
+-      +\theta_x\Pbb\left(\Bin(q-2,\theta_y)=k-2\right).
+-\]
+-The same binomial-ratio calculation used in Lemma \ref{lem:one-small-critical-equation} gives
+-\[
+-  \frac{R_y}{R_x}
+-  =\frac{q-k}{q-1}\frac{1-\theta_x}{1-\theta_y}
+-   +\frac{k-1}{q-1}\frac{\theta_x}{\theta_y}.
+-\]
+-Using
+-\[
+-  1-\phi_t(z)=e^{-z}A_m(z),
+-  \qquad
+-  \phi_t(z)=e^{-z}R_m(z),
+-  \qquad
+-  \phi_t'(z)=e^{-z}\frac{z^m}{m!},
+-\]
+-and $x=ry$, this yields
+-\[
+-  \frac{D_x}{D_y}
+-  =\frac{r^m}
+-  {\displaystyle
+-   \frac{q-k}{q-1}\frac{A_m(ry)}{A_m(y)}
+-   +\frac{k-1}{q-1}\frac{R_m(ry)}{R_m(y)}}.
+-\]
+-The denominator is positive.  Therefore
+-\[
+-  \operatorname{sgn}(D_x-D_y)
+-  =-\operatorname{sgn}H_{m,q,k}(r,y),
+-\]
+-and hence
+-\[
+-  \operatorname{sgn}G_M'(r)
+-  =-\operatorname{sgn}H_{m,q,k}\left(r,\frac{M}{q-1+r}\right).
+-\]
+-
+-For fixed $r$, the function $y\mapsto H_{m,q,k}(r,y)$ is strictly decreasing.  Therefore, whenever the root $y_*(r)$ exists,
+-\[
+-  H_{m,q,k}\left(r,\frac{M}{q-1+r}\right)>0
+-  \quad\Longleftrightarrow\quad
+-  \frac{M}{q-1+r}<y_*(r)
+-  \quad\Longleftrightarrow\quad
+-  M<M_*(r),
+-\]
+-where $M_*(r)=(q-1+r)y_*(r)$.  If the root does not exist, then $H_{m,q,k}(r,y)<0$ for all $y>0$, so $G_M'(r)>0$ throughout that part of the branch.
+-
+-By Theorem \ref{thm:one-small-root-monotonicity}, $M_*(r)$ is strictly decreasing on its domain.  Consequently, as $r$ increases, the sign pattern of $G_M'$ is either always nonnegative or else negative followed by positive.  It can never be positive followed by negative.  Thus any asymmetric stationary point on the one-small branch is a local minimum, not a local maximum, and no asymmetric one-small point can be an interior local maximum.
+-\end{proof}
+-
+-\subsection{Facewise and global active-uniform optimality}
++Use the notation of Lemma \ref{lem:one-small-critical-equation}.  At the stationary point, put
++\[
++  U=\frac{P(x)}{P(y)}>1,
++  \qquad
++  V=\frac{Q(x)}{Q(y)}<1,
++  \qquad
++  S=\frac{P(x)-P(y)}{Q(y)-Q(x)}.
++\]
++The equation \(aU+bV=1\), together with \(a+b=1\), is equivalent to
++\[
++  \frac ba=\frac{U-1}{1-V}
++          =S\frac{Q(y)}{P(y)}.
++\]
++Cauchy's mean-value theorem and the strict decrease of \(L_1\) in Lemma \ref{lem:scaled-tail-auxiliary-monotonicity} give
++\[
++  S=L_1(\xi)<L_1(x)
++  \qquad\text{for some }\xi\in(x,y).
++\]
++Applying the same theorem to \(1/P\) and \(-1/Q\), and using the strict increase of \(L_2\), gives
++\[
++  S\frac{Q(x)Q(y)}{P(x)P(y)}
++  =L_2(\widetilde\xi)<L_2(y)
++  \qquad\text{for some }\widetilde\xi\in(x,y).
++\]
++After substitution of \(b/a\), these inequalities become
++\[
++  aU\eta(x)>bV\zeta(x),
++  \qquad
++  aU\eta(y)>bV\zeta(y).
++\]
++Thus the partial derivatives of \(K\), with \(x,y\) regarded as independent variables, satisfy
++\[
++  K_x=\frac{-aU\eta(x)+bV\zeta(x)}x<0,
++  \qquad
++  K_y=\frac{aU\eta(y)-bV\zeta(y)}y>0.
++\]
++Along the fixed-mass path \(y=(M-x)/c\), define
++\(G(x)=\mathcal S_{q,k,\tau}(x,y,\ldots,y)\).  There are \(c\) large coordinates, so
++\[
++  G'=D_x-D_y=-D_xK.
++\]
++At the stationary point \(K=0\), and hence
++\[
++  G''=-D_x\left(K_x-\frac1cK_y\right)>0.
++\]
++This proves the asserted strict local minimum along the path and excludes an interior local maximum on the face.
++\end{proof}
++
++\subsection{Completion of the proof and shapes at or below one}
++
++\begin{proof}[Proof of Theorem \ref{thm:gamma-active-uniform}]
++The objective is continuous on the compact allocation simplex, so it attains its maximum.  A maximizing allocation has at least \(k\) positive coordinates: a smaller support has success probability zero, whereas the uniform allocation on \(k\) coordinates has positive success probability.
++
++First suppose \(\tau>1\), and let \(q\ge k\) be the positive support size of a maximizer.  The point is an interior local maximum on that face.  The endpoint cases \(k=1\) and \(k=q\) are covered by Lemma \ref{lem:mds-endpoint-cases}.  For \(2\le k\le q-1\), Proposition \ref{prop:no-three-active-levels} allows at most two active values.  If two values occur, Proposition \ref{prop:two-level-one-small} forces a one-small configuration, which Proposition \ref{prop:no-one-small-local-max} excludes.  Therefore all positive coordinates are equal to \(M/q\).
++
++Every active-uniform allocation on \(q\) coordinates has value
++\[
++  \Pbb\left(\Bin(q,F_\tau(M/q))\ge k\right),
++\]
++because its zero coordinates never recover.  Taking the maximum over \(q=k,\ldots,n\) proves the formula and the complete equality classification for \(\tau>1\).  The endpoint lemma also gives the asserted one-point optimum for \(k=1\).
++
++Now suppose \(0<\tau<1\), so \(-1<m<0\).  Formula \eqref{eq:mds-gamma-P-integral} gives \(P'>0\), while \(g'<0\).  Consequently,
++\[
++  g'(1-F)+g^2<0,
++\]
++since the hazard \(g/(1-F)=1/P\) is strictly decreasing.  For \(\alpha<1\),
++\[
++  L_\alpha'
++  =\frac{g'(1-\alpha F)+\alpha g^2}{(1-\alpha F)^2}<0.
++\]
++For \(\alpha\le0\), both terms in the numerator have the required sign.  For \(0<\alpha<1\), write that numerator as
++\[
++  (1-\alpha)g'+\alpha\bigl(g'(1-F)+g^2\bigr)<0.
++\]
++The derivative is also strictly negative at \(\alpha=1\).
++
++Thus, when \(2\le k\le q-1\), the pair-shadow stationary equations force all active coordinates to be equal.  For \(k=1\), the objective is \(1-\prod_i(1-F(\lambda_i))\); equality of its active derivatives is equality of the strictly decreasing hazards \(g(\lambda_i)/(1-F(\lambda_i))\), which again forces equal coordinates.  The case \(k=q\) is already covered by Lemma \ref{lem:mds-endpoint-cases}.
++
++No boundary allocation can maximize in this range of shapes.  Indeed, a boundary allocation with positive success has a positive support of size \(q\ge k\).  Activate a zero coordinate with mass \(\varepsilon\) and subtract this mass from one positive coordinate.  Its new recovery probability is
++\[
++  F_\tau(\varepsilon)
++  =\frac{\varepsilon^\tau}{\Gamma(\tau+1)}(1+O(\varepsilon)).
++\]
++The pivotal probability for the new coordinate tends to the strictly positive probability that exactly \(k-1\) of the original active coordinates recover.  The loss caused by the donor perturbation is \(O(\varepsilon)\), since that coordinate remains bounded away from zero.  Hence the gain is a positive multiple of \(\varepsilon^\tau\), up to \(o(\varepsilon^\tau)\), and it dominates the donor loss.  Every maximizer therefore has full support, and the preceding stationary-point argument proves that full uniformity is the unique maximizer.
++
++Finally, let \(\tau=1\).  For \(k=1\),
++\[
++  \mathcal S_{n,1,1}(\lambda)
++  =1-\prod_i e^{-\lambda_i}=1-e^{-M},
++\]
++so every allocation is optimal.  Suppose \(k\ge2\).  For every \(\alpha<1\),
++\[
++  L_\alpha(x)=\frac{e^{-x}}{1-\alpha+\alpha e^{-x}},
++  \qquad
++  L_\alpha'(x)
++  =-\frac{(1-\alpha)e^{-x}}
++          {(1-\alpha+\alpha e^{-x})^2}<0.
++\]
++The pair-shadow equations, together with the \(k=q\) endpoint, show that any maximizing positive face must be uniform.  If such a face has \(q<n\) coordinates, put \(p=1-e^{-M/q}\).  On activating one zero coordinate and taking the mass from one positive coordinate, the new-coordinate derivative and donor derivative are respectively
++\[
++  \Pbb(\Bin(q,p)=k-1),
++  \qquad
++  (1-p)\Pbb(\Bin(q-1,p)=k-1).
++\]
++Their ratio is
++\[
++  \frac{\binom q{k-1}}{\binom{q-1}{k-1}}
++  =\frac q{q-k+1}>1.
++\]
++The perturbation strictly improves the objective.  Thus a maximizer has full support and is uniquely uniform.
++
++In the cases \(0<\tau\le1\), the established full-uniform optimum is one of the active-uniform candidates, so it also proves the finite-maximum formula.  For \(k=n\), uniqueness for every \(\tau>0\) follows directly from Lemma \ref{lem:mds-endpoint-cases}.  This completes the proof.
++\end{proof}
++
++\begin{proof}[Proof of Theorem \ref{thm:full-mds-active-uniform}]
++Apply Theorem \ref{thm:gamma-active-uniform} with \(\tau=t\), using \(F_t=\phi_t\).
++\end{proof}
+ 
+ \begin{theorem}[Facewise active-uniform maximum]
+ \label{thm:facewise-active-uniform-maximum}
+-Fix $M>0$, $t\ge1$, and integers $1\le k\le q$.  Then
++For \(M>0\), \(\tau>0\), and \(1\le k\le q\),
+ \[
+   \max_{\lambda_i\ge0,\ \sum_{i=1}^q\lambda_i=M}
+-  \mathcal S_{q,k,t}(\lambda)
+-  =
+-  \max_{r=k,\ldots,q}
+-  \Pbb\left(\Bin(r,\phi_t(M/r))\ge k\right).
+-\]
++       \mathcal S_{q,k,\tau}(\lambda)
++  =\max_{r=k,\ldots,q}
++       \Pbb\left(\Bin(r,F_\tau(M/r))\ge k\right).
++\]
++The maximizing allocations have exactly the classification in Theorem \ref{thm:gamma-active-uniform}, with \(n=q\).
+ \end{theorem}
+ 
+ \begin{proof}
+-We argue by induction on $q$, with $k,t,M$ fixed.  The base case $q=k$ is the all-active-must-succeed case of Lemma \ref{lem:mds-endpoint-cases}.  The case $k=1$, for any $q$, is also covered by that lemma.  Hence, for the induction step, we may assume
+-\[
+-  2\le k\le q-1.
+-\]
+-
+-Let $\lambda^*$ be a maximizer on the closed $q$-simplex; such a maximizer exists by compactness and continuity.  If $\lambda^*$ lies on the boundary, then its positive support has size $r<q$.  If $r<k$, its success probability is zero and it cannot be maximal, since a uniform allocation on $k$ coordinates gives positive success probability.  Hence $r\ge k$.  After deleting the zero coordinates, the boundary point is a point of the closed $r$-simplex, and the success probability is unchanged because $\phi_t(0)=0$.  The induction hypothesis therefore applies on that smaller face.  Thus the maximum value is one of the active-uniform values with support size between $k$ and $q-1$.
+-
+-It remains to consider an interior maximizer.  If $t=1$, then for any pair $i,j$, Lemma \ref{lem:pair-shadow-reduction} gives
+-\[
+-  L_{\alpha_{ij}}(\lambda_i)=L_{\alpha_{ij}}(\lambda_j)
+-\]
+-with $\alpha_{ij}<1$.  Lemma \ref{lem:general-marginal-ratio-shape} says that $L_{\alpha_{ij}}$ is strictly decreasing when $t=1$.  Hence $\lambda_i=\lambda_j$.  Since the pair was arbitrary, all active coordinates are equal.
+-
+-If $t\ge2$, Proposition \ref{prop:no-three-active-levels} shows that an interior stationary point has at most two active levels.  If it is not uniform, Proposition \ref{prop:two-level-one-small} shows that an interior local maximum must be one-small, but Proposition \ref{prop:no-one-small-local-max} rules out such a local maximum.  Hence every interior maximizer is the barycenter
+-\[
+-  \lambda_1=\cdots=\lambda_q=M/q.
+-\]
+-Its value is
++Apply Theorem \ref{thm:gamma-active-uniform} with \(n=q\), deleting any coordinates fixed to zero outside the face.
++\end{proof}
++
++\begin{remark}[Comparison with terminal-cloud minimization]
++Theorems \ref{thm:active-uniform-terminal-cloud} and \ref{thm:full-mds-active-uniform} have the same active-uniform form but optimize different objectives.  For the expected terminal cloud, the support size minimizes
++\[
++  (n-q)+q\psi_t(M/q).
++\]
++For MDS success, it maximizes
+ \[
+   \Pbb\left(\Bin(q,\phi_t(M/q))\ge k\right).
+ \]
+-Combining the boundary and interior alternatives proves the induction step.
+-\end{proof}
+-
+-\begin{proof}[Proof of Theorem \ref{thm:full-mds-active-uniform}]
+-Apply Theorem \ref{thm:facewise-active-uniform-maximum} with $q=n$.  A vector with support size smaller than $k$ has success probability zero, while an active-uniform allocation with support size $q\ge k$ has exactly the value
+-\[
+-  \Pbb\left(\Bin(q,\phi_t(M/q))\ge k\right),
+-\]
+-because the $n-q$ inactive coordinates have recovery probability $\phi_t(0)=0$ and the $q$ active coordinates have common recovery probability $\phi_t(M/q)$.  Taking the maximum over $q=k,\ldots,n$ proves the formula.  Since the right-hand side is a maximum over a finite set, any support size attaining it gives the asserted active-uniform maximizers.
+-\end{proof}
+-
+-\begin{remark}[Comparison with terminal-cloud minimization]
+-Theorem \ref{thm:active-uniform-terminal-cloud} and Theorem \ref{thm:full-mds-active-uniform} have the same active-uniform form but optimize different objectives.  For the expected terminal cloud, the support size minimizes
+-\[
+-  (n-q)+q\psi_t(M/q).
+-\]
+-For actual MDS success, the support size maximizes
+-\[
+-  \Pbb\left(\Bin(q,\phi_t(M/q))\ge k\right).
+-\]
+-These support sizes need not agree.  The expected-cloud support size has the exact staircase in Theorem \ref{thm:terminal-cloud-staircase}.  The MDS support size is selected instead by a binomial-tail objective; a comparable no-reentrance or adjacent-transition theorem for that objective is a separate support-phase problem.
++These support sizes need not agree.  The expected-cloud support size has the exact staircase in Theorem \ref{thm:terminal-cloud-staircase}.  A corresponding description of crossings, possible support jumps, and absence of re-entry for the MDS binomial-tail objective is a separate support-phase problem.
+ \end{remark}
+ 
++\section{Support selection and local stability}
++\label{sec:mds-support}
++
++Theorem~\ref{thm:gamma-active-uniform} reduces the allocation problem to
++the finite family
++\begin{equation}\label{eq:mds-support-values}
++  V_q(M)=\Pbb\bigl(\Bin(q,F_\tau(M/q))\ge k\bigr),
++  \qquad k\le q\le n.
++\end{equation}
++The support selected by this binomial tail can differ from the support
++that minimizes the expected terminal cloud.  We give its small- and
++large-depth limits and a local test that eliminates unstable candidates.
++Throughout the asymptotic statements, \(n,k,\tau\) are fixed.
++
++\subsection{Small-depth support selection}
++
++\begin{proposition}[Small-depth expansion and tie-breaking]
++\label{prop:mds-small-depth}
++Let \(n\ge k\ge1\) and \(\tau>1\).  Uniformly over the finite set
++\(q\in\{k,\ldots,n\}\), as \(M\downarrow0\),
++\begin{equation}\label{eq:mds-small-depth}
++  V_q(M)
++  =\frac{\binom qk}{\Gamma(\tau+1)^kq^{\tau k}}M^{\tau k}
++   \left[
++     1-\frac{\tau k}{(\tau+1)q}M
++     +O\bigl(M^{\min\{2,\tau\}}\bigr)
++   \right].
++\end{equation}
++Put
++\begin{equation}\label{eq:mds-leading-coefficient}
++  c_{k,\tau}(q)=\frac{\binom qk}{q^{\tau k}},
++  \qquad
++  q_0=\max\operatorname*{arg\,max}_{k\le q\le n}c_{k,\tau}(q).
++\end{equation}
++There exists \(M_0>0\) such that \(q_0\) is the unique maximizing
++support size in~\eqref{eq:mds-support-values} whenever \(0<M<M_0\).
++Thus a tie between leading coefficients is resolved in favor of the
++larger support.
++\end{proposition}
++
++\begin{proof}
++Expanding the exponential in the defining Gamma integral gives
++\[
++  F_\tau(z)
++  =\frac{z^\tau}{\Gamma(\tau+1)}
++    \left[1-\frac{\tau}{\tau+1}z+O(z^2)\right].
++\]
++For fixed \(q\ge k\), the binomial tail at a small success probability
++\(p\) satisfies
++\[
++  \Pbb(\Bin(q,p)\ge k)=\binom qk p^k\bigl(1+O(p)\bigr).
++\]
++Substitute \(p=F_\tau(M/q)\).  The linear correction comes from
++\(F_\tau(M/q)^k\); the remaining relative errors have orders
++\(M^2\) and \(M^\tau\).  This proves~\eqref{eq:mds-small-depth},
++and finiteness of the set of supports makes the error uniform in \(q\).
++
++Any support with a smaller leading coefficient is eventually inferior
++to every support attaining the largest coefficient.  If two such
++coefficients tie and \(q_1<q_2\), then the linear terms in
++\eqref{eq:mds-small-depth} give
++\[
++  V_{q_2}(M)-V_{q_1}(M)
++  =\frac{c_{k,\tau}(q_1)}{\Gamma(\tau+1)^k}
++    \frac{\tau k}{\tau+1}
++    \left(\frac1{q_1}-\frac1{q_2}\right)M^{\tau k+1}
++    +o(M^{\tau k+1})>0
++\]
++for sufficiently small \(M>0\).  Here
++\(\min\{2,\tau\}>1\) is essential.  A final minimum over the
++finitely many comparison intervals proves the assertion.
++\end{proof}
++
++\begin{proposition}[Continuous localization of the leading support]
++\label{prop:mds-leading-localization}
++Let \(\tau>1\).  If \(k=1\), the coefficient
++\(c_{1,\tau}(q)=q^{1-\tau}\) is strictly decreasing, so \(q_0=1\).
++For \(k\ge2\), write
++\[
++  H_k=\sum_{j=1}^k\frac1j,
++  \qquad
++  \binom{x}{k}=\frac1{k!}\prod_{j=0}^{k-1}(x-j),\quad x\ge k.
++\]
++If \(H_k\le\tau\), the unique leading-coefficient maximizer is
++\(q_0=k\).  If \(H_k>\tau\), there is a unique \(x_{k,\tau}>k\)
++satisfying
++\begin{equation}\label{eq:mds-leading-critical}
++  \sum_{j=0}^{k-1}\frac{x_{k,\tau}}{x_{k,\tau}-j}=\tau k.
++\end{equation}
++Every integer maximizer of \(c_{k,\tau}\) lies in
++\begin{equation}\label{eq:mds-leading-neighbors}
++  \left\{
++    \kappa_{k,n}\bigl(\lfloor x_{k,\tau}\rfloor\bigr),
++    \kappa_{k,n}\bigl(\lceil x_{k,\tau}\rceil\bigr)
++  \right\},
++  \qquad
++  \kappa_{k,n}(r)=\min\{n,\max\{k,r\}\}.
++\end{equation}
++\end{proposition}
++
++\begin{proof}
++For real \(x\ge k\),
++\begin{equation}\label{eq:mds-leading-log-derivative}
++  \frac{d}{d\log x}\log c_{k,\tau}(x)
++  =D_{k,\tau}(x)
++  :=\sum_{j=0}^{k-1}\frac{x}{x-j}-\tau k.
++\end{equation}
++For \(k\ge2\),
++\[
++  D_{k,\tau}'(x)
++  =-\sum_{j=1}^{k-1}\frac{j}{(x-j)^2}<0,
++  \qquad
++  D_{k,\tau}(k)=k(H_k-\tau),
++  \qquad
++  \lim_{x\to\infty}D_{k,\tau}(x)=k(1-\tau)<0.
++\]
++These facts give the asserted monotonicity or the unique continuous
++maximum.  A function that increases up to one point and decreases
++afterward attains its maximum on an integer interval at one of the two
++integers adjacent to that point, with the indicated endpoint clipping.
++\end{proof}
++
++\begin{example}[The small-depth support can exceed the decoding threshold]
++\label{ex:mds-small-depth-twelve}
++Take \(k=10\), \(\tau=2\), and any fixed \(n\ge12\).  Exact evaluation
++of~\eqref{eq:mds-leading-log-derivative} gives
++\[
++  D_{10,2}(11)=\frac{5591}{2520}>0,
++  \qquad
++  D_{10,2}(12)=-\frac{1759}{2310}<0.
++\]
++The only possible integer leading-coefficient maximizers are therefore
++\(11\) and \(12\).  Their exact ratio is
++\[
++  \frac{c_{10,2}(12)}{c_{10,2}(11)}
++  =6\left(\frac{11}{12}\right)^{20}>1,
++\]
++where the last inequality is the integer comparison
++\(6\cdot11^{20}>12^{20}\).  Consequently the unique optimal support
++is \(q=12\) for all sufficiently small positive \(M\).  Relative to
++using only \(k=10\) coordinates, its leading coefficient is larger by
++the factor
++\[
++  \frac{c_{10,2}(12)}{c_{10,2}(10)}
++  =66\left(\frac56\right)^{20}>1.
++\]
++Thus the possibility of sacrificing coordinates does not imply that
++the smallest feasible support is optimal at small depth.
++\end{example}
++
++\subsection{Large-depth support selection}
++
++\begin{proposition}[Eventual full support]
++\label{prop:mds-large-depth}
++Let \(\tau>0\), \(n\ge k\ge1\), and \(k\le q\le n\).  Put
++\(r=q-k+1\).  As \(M\to\infty\),
++\begin{equation}\label{eq:mds-large-depth}
++  1-V_q(M)
++  \sim
++  \binom q{k-1}
++  \frac{(M/q)^{(\tau-1)r}}{\Gamma(\tau)^r}
++  e^{-rM/q}.
++\end{equation}
++If \(k\ge2\), there is \(M_1<\infty\) such that \(q=n\) is the
++unique maximizing support size for every \(M>M_1\).  In that range
++the unique maximizing allocation is \(\lambda_i=M/n\).
++\end{proposition}
++
++\begin{proof}
++The upper Gamma tail satisfies
++\[
++  1-F_\tau(z)\sim\frac{z^{\tau-1}e^{-z}}{\Gamma(\tau)}.
++\]
++For completeness, this follows by applying l'H\^opital's rule to
++\(\int_z^\infty s^{\tau-1}e^{-s}\,ds\) divided by
++\(z^{\tau-1}e^{-z}\); the ratio of their derivatives tends to one.
++Let \(u=1-F_\tau(M/q)\).  Failure on a \(q\)-point support means at
++least \(r\) unsuccessful coordinates, and hence
++\[
++  1-V_q(M)=\Pbb(\Bin(q,u)\ge r)
++  \sim\binom qr u^r.
++\]
++This proves~\eqref{eq:mds-large-depth} because
++\(\binom qr=\binom q{k-1}\).
++
++For \(k\ge2\), the exponential decay rate of failure,
++\[
++  \frac rq=1-\frac{k-1}{q},
++\]
++strictly increases with \(q\).  The failure probability at \(q=n\)
++is therefore smaller than that at every \(q<n\) for sufficiently
++large \(M\), regardless of the fixed polynomial factors in
++\eqref{eq:mds-large-depth}.  There are only finitely many supports.
++The allocation statement now follows from
++Theorem~\ref{thm:gamma-active-uniform}.
++\end{proof}
++
++The restriction \(k\ge2\) in the support conclusion matters.  For
++\(k=1\), Theorem~\ref{thm:gamma-active-uniform} gives one active
++coordinate when \(\tau>1\), full uniformity when \(0<\tau<1\), and
++the allocation-independent value \(1-e^{-M}\) when \(\tau=1\).
++
++\subsection{The constrained Hessian at an active barycenter}
++
++For \(\tau>1\), set \(m=\tau-1\) and define
++\begin{equation}\label{eq:mds-stability-elasticities}
++  \eta_\tau(z)=m-z+\frac{z g_\tau(z)}{1-F_\tau(z)},
++  \qquad
++  \zeta_\tau(z)=z-m+\frac{z g_\tau(z)}{F_\tau(z)}.
++\end{equation}
++These are the logarithmic derivatives
++\(-zP'(z)/P(z)\) and \(zQ'(z)/Q(z)\) of the Gamma tail-to-density
++ratios in Section~\ref{sec:mds-success-modules}.  The proof there gives
++\[
++  \eta_\tau\ \text{strictly decreasing from }m\text{ to }0,
++  \qquad
++  \zeta_\tau\ \text{strictly increasing from }1\text{ to }\infty.
++\]
++
++\begin{proposition}[Barycenter stability and its threshold]
++\label{prop:mds-barycenter-stability}
++Let \(\tau>1\) and \(2\le k\le q-1\).  At the barycenter of a
++positive \(q\)-face, write
++\[
++  z=M/q,\qquad p=F_\tau(z),\qquad
++  R=\Pbb(\Bin(q-1,p)=k-1),
++  \qquad
++  a=\frac{q-k}{q-1},\quad b=\frac{k-1}{q-1}.
++\]
++For every vector \(v\in\R^q\) with \(\sum_i v_i=0\),
++\begin{equation}\label{eq:mds-barycenter-hessian}
++  D^2\mathcal S_{q,k,\tau}(z,\ldots,z)[v,v]
++  =\frac{g_\tau(z)R}{z}
++    \bigl[a\eta_\tau(z)-b\zeta_\tau(z)\bigr]
++    \sum_{i=1}^q v_i^2.
++\end{equation}
++Consequently:
++\begin{enumerate}[label=(\roman*)]
++  \item If \((\tau-1)(q-k)\le k-1\), this barycenter is a strict
++  facewise local maximum for every \(M>0\).
++  \item If \((\tau-1)(q-k)>k-1\), there is a unique \(z_*>0\)
++  satisfying
++  \begin{equation}\label{eq:mds-stability-threshold}
++    (q-k)\eta_\tau(z_*)=(k-1)\zeta_\tau(z_*).
++  \end{equation}
++  The barycenter is a strict facewise local minimum for \(M<qz_*\)
++  and a strict facewise local maximum for \(M>qz_*\).
++\end{enumerate}
++In particular, a candidate with
++\((q-k)\eta_\tau(M/q)>(k-1)\zeta_\tau(M/q)\) cannot maximize
++the full allocation problem.
++\end{proposition}
++
++\begin{proof}
++Write
++\[
++  \beta=\Pbb(\Bin(q-2,p)=k-1),\qquad
++  \gamma=\Pbb(\Bin(q-2,p)=k-2).
++\]
++The pivotal derivative identity gives the diagonal entries of the
++Hessian as \(g_\tau'(z)R\).  Conditioning on a pair gives every
++off-diagonal entry as \(g_\tau(z)^2(\gamma-\beta)\).
++Since \(\sum_i v_i=0\),
++\[
++  D^2\mathcal S_{q,k,\tau}[v,v]
++  =\bigl[g_\tau'(z)R-g_\tau(z)^2(\gamma-\beta)\bigr]
++    \sum_i v_i^2.
++\]
++The elementary binomial ratios are
++\[
++  \frac\beta R=\frac{a}{1-p},\qquad
++  \frac\gamma R=\frac b p.
++\]
++Using \(g_\tau'/g_\tau=m/z-1\) and \(a+b=1\), the coefficient
++of \(\sum_i v_i^2\) becomes
++\[
++  g_\tau(z)R
++  \left[\frac mz-1+\frac{a g_\tau(z)}{1-p}
++                    -\frac{b g_\tau(z)}p\right]
++  =\frac{g_\tau(z)R}{z}
++    \bigl[a\eta_\tau(z)-b\zeta_\tau(z)\bigr],
++\]
++which proves~\eqref{eq:mds-barycenter-hessian}.
++
++The barycenter is stationary by permutation symmetry.  The function
++\[
++  (q-k)\eta_\tau(z)-(k-1)\zeta_\tau(z)
++\]
++is strictly decreasing, has limit
++\(m(q-k)-(k-1)\) at zero, and tends to \(-\infty\) at infinity.
++Its sign gives the alternatives above.  A definite constrained
++Hessian yields a strict local extremum on the positive face by the
++second-order Taylor expansion.  A strict facewise local minimum
++cannot be a global maximizer on the simplex.
++\end{proof}
++
++At \(M=qz_*\), the constrained Hessian vanishes and this test makes
++no local classification.  Nor does facewise local maximality by
++itself compare different support sizes.  The support-phase problem
++at intermediate depth still requires comparisons among the values
++\(V_q(M)\).
++
++\subsection{An obstruction to frozen-pair equalization}
++
++The full stationarity conditions in the active-uniform proof cannot
++be replaced by a rule that equalizes or collapses every unequal
++pair while holding its shadow fixed.
++
++\begin{example}[An unequal pair beats both equalization and collapse]
++\label{ex:mds-frozen-pair}
++Let \(F_2(x)=1-(1+x)e^{-x}\), and put
++\[
++  \alpha=\frac{9999}{10000},\qquad
++  J(x)=F_2(x)+F_2(13-x)-\alpha F_2(x)F_2(13-x).
++\]
++Then
++\begin{equation}\label{eq:mds-frozen-pair-signs}
++  J(3)-J(0)>\frac{12}{10^6},\qquad
++  J(3)-J(13/2)>\frac9{10^6}.
++\end{equation}
++Thus replacing \((3,10)\) by either \((0,13)\), \((13,0)\), or
++\((13/2,13/2)\) decreases this frozen-pair objective.  The shadow
++is realizable in an MDS problem: with \(q=3,k=2\), let the third
++coordinate have recovery probability \(10000/10001\).  Its
++pair-shadow parameter is exactly the displayed \(\alpha\).
++\end{example}
++
++\begin{proof}
++Put \(E=e^{-1/2}\).  Direct substitution gives
++\begin{align*}
++  J(3)-J(0)
++  &=\frac{1-4E^6-11E^{20}}{10000}
++    +(14-44\alpha)E^{26},\\
++  J(3)-J(13/2)
++  &=\frac{-4E^6-11E^{20}+15E^{13}}{10000}
++    +\frac{49\alpha}{4}E^{26}.
++\end{align*}
++Here is a rational certificate of both signs.  Set
++\[
++  L=\frac{6065306597126334}{10^{16}},\qquad
++  U=\frac{6065306597126335}{10^{16}},\qquad
++  S_j=\sum_{r=0}^j\frac{(-1/2)^r}{r!}.
++\]
++The alternating-series bounds and rational comparisons give
++\(L<S_{21}<E<S_{20}<U\).  Since \(14-44\alpha<0\), substitution
++of the appropriate endpoints in each signed term yields
++\begin{align*}
++  J(3)-J(0)
++  &>\frac{1-4U^6-11U^{20}}{10000}
++      +(14-44\alpha)U^{26}
++    >\frac{12}{10^6},\\
++  J(3)-J(13/2)
++  &>\frac{-4U^6-11U^{20}+15L^{13}}{10000}
++      +\frac{49\alpha}{4}L^{26}
++    >\frac9{10^6}.
++\end{align*}
++All quantities in the last comparisons are rational.  Symmetry gives
++\(J(13)=J(0)\).
++
++For the asserted shadow, its two relevant masses are
++\(\beta=10000/10001\) and \(\gamma=1/10001\), so
++\(1-\gamma/\beta=\alpha\).  Because \(F_2\) is continuous and
++strictly increasing from zero to one, this third-coordinate
++probability is realized by a finite positive intensity.
++\end{proof}
++
++This example concerns a single conditional pair comparison.  It does
++not require the fixed third coordinate to satisfy its own
++stationarity equation.  The structured variations in
++Section~\ref{sec:mds-success-modules} use those additional equations
++to exclude asymmetric local maxima of the full objective.
++
++\section{Completion races and completed rate mass}
++\label{sec:completion-races}
++
++The Gamma response has a direct completion-time interpretation.  If
++\(Z_1,\ldots,Z_n\) are independent with law \(\Gamma(\tau,1)\), and
++\(p_i\ge0\) with \(\sum_i p_i=1\), define
++\[
++  T_i=Z_i/p_i,
++  \qquad T_i=\infty\ \hbox{when }p_i=0.
++\]
++For \(p_i>0\), \(T_i\) has shape \(\tau\) and rate \(p_i\), and
++\(\Pbb(T_i\le M)=F_\tau(Mp_i)\).  Independence gives
++\begin{equation}\label{eq:gamma-race-deadline}
++  \Pbb(T_{(k)}\le M)
++  =\Pbb\left(\sum_{i=1}^n
++       \Bernoulli(F_\tau(Mp_i))\ge k\right).
++\end{equation}
++Thus Theorem~\ref{thm:gamma-active-uniform} optimizes a fixed-deadline
++completion probability.  The same race has another observable: the
++total rate assigned to the first \(C\) completed labels.  For that
++observable, a radial order holds for a much broader class of
++requirements.
++
++\subsection{Radial order under exchangeable requirements}
++
++For bounded random variables \(X,Y\) taking values in \([0,1]\),
++write \(X\le_{\mathrm{icx}}Y\) if
++\(\E\varphi(X)\le\E\varphi(Y)\) for every finite increasing convex
++function \(\varphi:[0,1]\to\R\).  This is increasing-convex order.
++The crossing argument for size-biased ranks in~\cite{LongRank2026}
++extends as follows.
++
++\begin{theorem}[Radial order of completed rate mass]
++\label{thm:completed-rate-mass}
++Let \(n\ge2\), \(1\le C<n\), and let
++\((Z_1,\ldots,Z_n)\) be an exchangeable random vector whose
++coordinates are finite and strictly positive almost surely.  Assume
++that for every \(i\ne j\), the ratio \(Z_i/Z_j\) has an atomless
++distribution.  Fix \(h\in\R^n\) with \(\sum_i h_i=0\), and put
++\begin{equation}\label{eq:completed-mass-rate-ray}
++  p_i(\theta)=\frac1n+\theta h_i,
++  \qquad 0\le\theta\le\theta_*.
++\end{equation}
++Assume \(\theta_*>0\) and that every rate is positive throughout
++this closed interval.  Let \(S_C(\theta)\) be the labels of the
++first \(C\) completion times \(Z_i/p_i(\theta)\), and define
++\begin{equation}\label{eq:completed-rate-mass}
++  A_C(\theta)=\sum_{i\in S_C(\theta)}p_i(\theta).
++\end{equation}
++Then for \(0\le\theta_1<\theta_2\le\theta_*\),
++\begin{equation}\label{eq:completed-mass-icx}
++  A_C(\theta_1)\le_{\mathrm{icx}}A_C(\theta_2).
++\end{equation}
++In particular, the conclusion applies to iid positive requirements
++with an atomless distribution, including \(\Gamma(\tau,1)\)
++requirements for every \(\tau>0\).
++
++If the \(Z_i\) are iid and \(-\log Z_i\) has a density positive on
++the whole real line, then for every nonzero \(h\) the comparison is
++strict for every strictly increasing convex \(\varphi\) and every
++\(\theta_1<\theta_2\).  This strictness condition holds for all
++positive Gamma shapes.
++\end{theorem}
++
++\begin{proof}
++\emph{A common ordering and its crossings.}
++Use the same requirements for all \(\theta\), and rank the scores
++\[
++  Y_i(\theta)=\log p_i(\theta)-\log Z_i
++\]
++in decreasing order.  The first \(C\) scores are precisely the
++first \(C\) completion labels.  For every pair,
++\begin{equation}\label{eq:completed-mass-crossing-derivative}
++  \frac d{d\theta}(Y_i-Y_j)
++  =\frac{h_i}{p_i(\theta)}-\frac{h_j}{p_j(\theta)}
++  =\frac{h_i-h_j}{n p_i(\theta)p_j(\theta)}.
++\end{equation}
++Thus two scores cross at most once unless their difference is
++constant.  A crossing always moves the label with larger \(h_i\)
++above the label with smaller \(h_i\).
++
++The ratio hypothesis makes ties at each fixed parameter a null
++event.  It also rules out persistent ties between labels with equal
++\(h_i\).  There are at most \(\binom n2\) crossing parameters for
++each realization outside a null set.  At a crossing, order tied
++scores by decreasing \(h_i\); this is the order immediately to its
++right.  Simultaneous crossings cause no difficulty.  Within a tied
++group the order changes from increasing to decreasing \(h_i\).
++If the group intersects the cutoff at rank \(C\), the selected
++part therefore acquires the larger \(h_i\)'s; groups entirely on
++one side of the cutoff do not change the selected sum.
++Consequently
++\begin{equation}\label{eq:completed-h-mass}
++  H_C(\theta):=\sum_{i\in S_C(\theta)}h_i
++\end{equation}
++is pathwise nondecreasing.  At \(\theta=0\), exchangeability and
++absence of ties make \(S_C(0)\) a uniformly random \(C\)-subset.
++Hence
++\begin{equation}\label{eq:completed-h-mean}
++  \E H_C(0)=\frac Cn\sum_i h_i=0,
++  \qquad \E H_C(\theta)\ge0.
++\end{equation}
++
++\medskip\noindent\emph{Scaling an increasing convex cost.}
++We use an elementary fact.  Suppose \(X\) is bounded,
++\(\E X\ge0\), and \(c+aX\in[0,1]\) almost surely for every
++\(a\in[0,a_*]\).  If \(\varphi\) is increasing and convex on
++\([0,1]\), then
++\[
++  f(a)=\E\varphi(c+aX)
++\]
++is nondecreasing on \([0,a_*]\).  Indeed, it is convex, and Jensen's
++inequality gives
++\[
++  f(a)\ge\varphi(c+a\E X)\ge\varphi(c)=f(0).
++\]
++For \(0\le a<b\le a_*\), convexity now gives
++\[
++  f(a)\le(1-a/b)f(0)+(a/b)f(b)\le f(b).
++\]
++
++Apply this fact with \(c=C/n\) and \(X=H_C(\theta_1)\).
++Its domain condition holds on all of \([0,\theta_*]\): for each
++realized set \(S_C(\theta_1)\),
++\[
++  \frac Cn+aH_C(\theta_1)
++  =\sum_{i\in S_C(\theta_1)}p_i(a)\in[0,1].
++\]
++Since \(A_C(\theta)=C/n+\theta H_C(\theta)\), pathwise
++monotonicity followed by the scaling comparison yields
++\begin{align*}
++  \E\varphi(A_C(\theta_2))
++  &=\E\varphi\bigl(C/n+\theta_2H_C(\theta_2)\bigr)\\
++  &\ge\E\varphi\bigl(C/n+\theta_2H_C(\theta_1)\bigr)\\
++  &\ge\E\varphi\bigl(C/n+\theta_1H_C(\theta_1)\bigr)
++   =\E\varphi(A_C(\theta_1)).
++\end{align*}
++This proves~\eqref{eq:completed-mass-icx}.
++
++If the requirements are iid and atomless, conditioning on \(Z_j\)
++shows that \(\Pbb(Z_i/Z_j=r)=0\) for each fixed \(r>0\).
++They therefore satisfy the ratio hypothesis.
++
++\medskip\noindent\emph{Strictness for requirements with full-density log marks.}
++If \(h\ne0\), choose \(i,j\) with \(h_i>h_j\).  By
++\eqref{eq:completed-mass-crossing-derivative}, an open interval of
++values of \(-\log Z_i+\log Z_j\) produces a crossing strictly
++between \(\theta_1\) and \(\theta_2\).  Choose exactly \(C-1\)
++of the other marks sufficiently large that their scores stay above
++this pair throughout that parameter interval, and all the
++remaining marks sufficiently small that their scores stay below.
++These conditions can be imposed on a nonempty open set of log
++marks.  Independence and positive densities make its probability
++strictly positive.  On this event the crossing passes through rank
++\(C\), so
++\(H_C(\theta_2)>H_C(\theta_1)\).  The first comparison in the
++preceding display is then strict for every strictly increasing
++\(\varphi\).  Finally, if \(Z\sim\Gamma(\tau,1)\), the log mark
++\(W=-\log Z\) has density
++\[
++  \frac1{\Gamma(\tau)}e^{-\tau w-e^{-w}},\qquad w\in\R,
++\]
++which is positive everywhere.
++\end{proof}
++
++\begin{corollary}[A zero-rate endpoint]
++\label{cor:completed-mass-boundary}
++Under the requirement hypotheses of
++Theorem~\ref{thm:completed-rate-mass}, suppose instead that the rates
++in~\eqref{eq:completed-mass-rate-ray} are positive for
++\(0\le\theta<\theta_*\) and nonnegative at \(\theta_*\).  Assign
++completion time \(\infty\) to a zero-rate label.  The completed
++rate mass at \(\theta_*\), defined by any selection of the first
++\(C\) labels among these extended completion times, is independent
++of the choices among infinite-time ties.  Moreover,
++\[
++  A_C(\theta)\longrightarrow A_C(\theta_*)
++  \quad\hbox{almost surely as }\theta\uparrow\theta_*,
++\]
++and the increasing-convex order holds on the entire closed interval
++\([0,\theta_*]\).
++\end{corollary}
++
++\begin{proof}
++Let \(I_+=\{i:p_i(\theta_*)>0\}\).  If \(|I_+|>C\), the first
++\(C\) labels at the endpoint belong to \(I_+\) and have distinct
++finite completion times almost surely.  Their ranks are stable
++near the endpoint, whereas the zero-rate completion times tend to
++infinity.  This proves the asserted convergence in this case.
++If \(|I_+|\le C\), every positive-rate label is included among the
++first \(C\) near the endpoint; all other selected rates tend to
++zero.  The limiting mass is therefore
++\(\sum_{i\in I_+}p_i(\theta_*)=1\), independently of which
++zero-rate labels complete the selected set.
++
++For a continuous increasing convex cost, the order follows by
++bounded convergence from comparisons at positive-rate parameters.
++A finite increasing convex function on \([0,1]\) is continuous
++on \([0,1)\); its only possible endpoint discontinuity is an upward
++jump at \(1\).  Subtracting that jump times \(\1_{\{x=1\}}\)
++leaves a continuous increasing convex function.  At every
++positive-rate parameter, \(A_C<1\) because \(C<n\), so restoring
++the possible jump can only increase the endpoint expectation.
++This proves the statement for all the costs in the definition of
++\(\le_{\mathrm{icx}}\).
++\end{proof}
++
++\subsection{Exponential races, LRU caches, and discovery increments}
++
++For exponential requirements, the completion order is the
++Plackett--Luce size-biased order.  Indeed, the first exponential
++clock has label \(i\) with probability \(p_i\); after deleting a
++completed label, memorylessness gives the same rule on the
++remaining labels with probabilities proportional to their rates.
++Let \(S_C\) be this random prefix, and write
++\begin{equation}\label{eq:race-residual-mass}
++  Q_C=1-\sum_{i\in S_C}p_i=1-A_C.
++\end{equation}
++In an independent-reference request stream with law \(p\), the
++stationary LRU cache of capacity \(C\) has this same set law:
++scanning the request sequence backward from stationarity yields
++the first \(C\) distinct labels in size-biased order.  Equivalently,
++in a stationary Poisson request model, the independent backward
++ages have exponential rates \(p_i\).  The next request is
++independent of the cache state, so
++\begin{equation}\label{eq:lru-residual-mass-identity}
++  \operatorname{Hit}_{\mathrm{LRU}}(C;p)=\E A_C,
++  \qquad
++  \operatorname{MR}_{\mathrm{LRU}}(C;p)=\E Q_C.
++\end{equation}
++These identities connect the completed-mass order to the radial
++LRU extremality results of~\cite{LongLRU2026,LongRank2026}.
++
++The same residual mass governs discovery delays.  Let \(T_{(C)}\)
++be the time of the \(C\)-th distinct discovery in the continuous
++Poisson model, and let \(D_C\) be the draw index of that discovery
++in the discrete iid request sequence.  Set \(T_{(0)}=D_0=0\).
++For positive rates and \(0\le C<n\), memorylessness and the iid
++sampling rule give, conditional on the discovered prefix,
++\begin{align}
++  T_{(C+1)}-T_{(C)}\mid S_C
++     &\sim\operatorname{Exp}(Q_C),
++     \label{eq:race-exponential-gap}\\
++  D_{C+1}-D_C\mid S_C
++     &\sim\operatorname{Geom}(Q_C),
++     \label{eq:race-geometric-gap}
++\end{align}
++where the geometric law is supported on \(\{1,2,\ldots\}\).
++In particular,
++\begin{equation}\label{eq:race-reciprocal-mass-identity}
++  \E(T_{(C+1)}-T_{(C)})
++  =\E(D_{C+1}-D_C)=\E Q_C^{-1}.
++\end{equation}
++For \(C=0\), take \(Q_0=1\).
++
++Along a positive-rate ray, Theorem~\ref{thm:completed-rate-mass}
++equivalently orders all decreasing convex costs of \(Q_C\).
++The uniform positive lower bound on rates over a closed parameter
++interval bounds \(Q_C\) away from zero, so this also applies to
++the costs \(q^{-s}\), \(s>0\).  Their corresponding increasing
++convex costs of \(A_C\) can be extended linearly beyond the compact
++range of \(A_C\), if necessary.  Thus
++\begin{equation}\label{eq:race-residual-transform-orders}
++  \E Q_C\ \hbox{is nonincreasing},\qquad
++  \E Q_C^{-s}\ \hbox{is nondecreasing}\quad(s>0).
++\end{equation}
++In addition, for \(u\ge0\) and integers \(\ell\ge0\),
++\begin{align*}
++  \Pbb(T_{(C+1)}-T_{(C)}>u)&=\E e^{-uQ_C},\\
++  \Pbb(D_{C+1}-D_C>\ell)&=\E(1-Q_C)^\ell.
++\end{align*}
++The costs on the right are decreasing and convex in \(Q_C\).
++Every individual discovery increment is therefore nondecreasing
++in the usual stochastic order along the ray.  The two expectations
++in~\eqref{eq:lru-residual-mass-identity} and
++\eqref{eq:race-reciprocal-mass-identity} are positive and reciprocal
++moment transforms of the same random residual mass; in particular,
++\[
++  \operatorname{MR}_{\mathrm{LRU}}(C;p)
++  \,\E(D_{C+1}-D_C)
++  =\E Q_C\,\E Q_C^{-1}\ge1.
++\]
++For \(1\le C<n\), equality holds precisely at uniform positive
++\(p\).  Indeed, equality in the displayed Cauchy--Schwarz
++inequality requires \(Q_C\) to be constant.  Every \(C\)-subset
++has positive probability under size-biased sampling; equality of
++their masses forces \(p_i=p_j\) by comparing subsets that differ
++only by exchanging \(i\) and \(j\).
++
++\subsection{The distinction between a fixed rank and a fixed deadline}
++
++Theorem~\ref{thm:completed-rate-mass} fixes the number \(C\) of
++completed labels and orders their total assigned rate.  The
++deadline event~\eqref{eq:gamma-race-deadline} fixes elapsed time and
++asks whether the number of completions reaches \(k\).  The deadline
++indicator is not determined by \(A_C\) alone, so the rank-mass
++order does not prove the deadline optimizer theorem.  Its
++exchangeable-requirement generality also does not supply the
++independent Bernoulli representation needed for the MDS tail.
++
++For non-exponential requirements, the unfinished completion times
++retain age information.  Even conditioning on the completed set
++does not make the next completion gap exponential with rate
++\(Q_C\).  With integer Gamma shape \(t>1\), the natural Markov
++state records each unfinished label's current Poisson count in
++\(\{0,\ldots,t-1\}\); the completed prefix alone omits this
++information.  The rank-mass theorem remains valid, but
++\eqref{eq:race-exponential-gap}--\eqref{eq:race-reciprocal-mass-identity}
++are exponential-case identities.  Even in that case, separate
++stochastic comparisons of discovery increments do not by
++themselves compare their dependent sum.  These distinctions locate
++the exact scope of the connection between completion races,
++coupon collection, caching, and fixed-deadline allocation.
++
++\section{Recovery families and general recovery curves}
++
++For the fixed-law probability identities and monotone fixed-read transfer, the MDS recovery condition can be replaced by an arbitrary upward-closed family of recoverable strand sets. This section records those extensions and then gives a separate sufficient criterion for active-uniform optimization with a common intensity response.
++
++\begin{theorem}[Recovery-family extension beyond MDS codes]\label{thm:recovery-family}
++Let \(\mathcal R\subseteq 2^{[n]}\) be an upward-closed family of recoverable strand sets:
++\[
++  A\in\mathcal R,\quad A\subseteq A'\subseteq[n]
++  \qquad\Longrightarrow\qquad A'\in\mathcal R.
++\]
++Work in the Poissonized fixed-\(p\) hard-threshold model.  Thus
++\[
++  N_i\sim\Poisson(Mp_i),\qquad i=1,\ldots,n,
++\]
++independently, and strand \(i\) is recovered if and only if \(N_i\ge t\).  Define
++\[
++  \theta_i(M)=\phi_t(Mp_i)
++  =1-e^{-Mp_i}\sum_{r=0}^{t-1}\frac{(Mp_i)^r}{r!}.
++\]
++Let
++\[
++  B_i=\1_{\{N_i\ge t\}},
++  \qquad
++  S_M=\{i\in[n]:B_i=1\}.
++\]
++Then \(B_1,\ldots,B_n\) are independent Bernoulli random variables with
++\[
++  B_i\sim\Bernoulli(\theta_i(M)).
++\]
++The decoding success probability for the recovery family \(\mathcal R\) is
++\[
++  P_{\mathcal R}(M;p)
++  =\Pbb(S_M\in\mathcal R)
++  =\sum_{A\subseteq[n]}\1_{\{A\in\mathcal R\}}
++    \prod_{i\in A}\theta_i(M)
++    \prod_{i\notin A}(1-\theta_i(M)).
++\]
++Equivalently, if \(\mathcal M\) is the set of inclusion-minimal elements of \(\mathcal R\), then
++\[
++  P_{\mathcal R}(M;p)
++  =\Pbb\left(\bigcup_{A\in\mathcal M}\{A\subseteq S_M\}\right),
++\]
++and the exact inclusion-exclusion formula is
++\[
++  P_{\mathcal R}(M;p)
++  =\sum_{\varnothing\ne \mathcal J\subseteq\mathcal M}
++    (-1)^{|\mathcal J|+1}
++    \prod_{i\in\bigcup_{A\in\mathcal J}A}\theta_i(M).
++\]
++The MDS case is recovered by taking
++\[
++  \mathcal R_{\mathrm{MDS}}=\{A\subseteq[n]: |A|\ge k\}.
++\]
++Then
++\[
++  P_{\mathcal R_{\mathrm{MDS}}}(M;p)
++  =\Pbb\left(\sum_{i=1}^n B_i\ge k\right),
++\]
++the Poisson-binomial expression from Theorem \ref{thm:poissonized-identity}.
++
++Moreover, \(P_{\mathcal R}\) is monotone in the coordinatewise recovery probabilities: if
++\[
++  0\le \theta_i\le\theta_i'\qquad\text{for all }i,
++\]
++then
++\[
++  P_{\mathcal R}(\theta_1,\ldots,\theta_n)
++  \le
++  P_{\mathcal R}(\theta_1',\ldots,\theta_n').
++\]
++Consequently, in the hard-threshold model, \(P_{\mathcal R}(M;p)\) is nondecreasing in \(M\).
++
++Finally, the fixed-read de-Poissonization sandwich of Theorem \ref{thm:depoissonization} applies to every such recovery family.  If, for an integer fixed-read count \(m\),
++\[
++  P_{m,\mathcal R}^{\mathrm{fix}}
++  =\Pbb(\{i:C_i^{(m)}\ge t\}\in\mathcal R)
++\]
++denotes the fixed-read success probability and
++\[
++  \Pi_{\lambda,\mathcal R}=P_{\mathcal R}(\lambda;p)
++\]
++denotes the Poissonized success probability at mean \(\lambda\), then for every \(0<\varepsilon<1\),
++\[
++  \Pi_{(1-\varepsilon)m,\mathcal R}
++  -e^{-m[-\log(1-\varepsilon)-\varepsilon]}
++  \le
++  P_{m,\mathcal R}^{\mathrm{fix}},
++\]
++and
++\[
++  P_{m,\mathcal R}^{\mathrm{fix}}
++  \le
++  \Pi_{(1+\varepsilon)m,\mathcal R}
++  +e^{-m[\varepsilon-\log(1+\varepsilon)]}.
++\]
++\end{theorem}
++
++\begin{proof}
++Since the counts \(N_i\) are independent, the indicators
++\[
++  B_i=\1_{\{N_i\ge t\}}
++\]
++are independent Bernoulli variables with
++\[
++  \Pbb(B_i=1)=\Pbb(N_i\ge t)=\phi_t(Mp_i)=\theta_i(M).
++\]
++For a fixed subset \(A\subseteq[n]\),
++\[
++  \{S_M=A\}=\bigcap_{i\in A}\{B_i=1\}
++  \cap\bigcap_{i\notin A}\{B_i=0\},
++\]
++and therefore
++\[
++  \Pbb(S_M=A)=
++  \prod_{i\in A}\theta_i(M)\prod_{i\notin A}(1-\theta_i(M)).
++\]
++Decoding succeeds exactly when \(S_M\in\mathcal R\).  Summing over all \(A\subseteq[n]\) proves the reliability-polynomial formula.
++
++Let \(\mathcal M\) be the set of minimal elements of \(\mathcal R\).  Because \(\mathcal R\) is upward closed and \([n]\) is finite, a set \(S\subseteq[n]\) belongs to \(\mathcal R\) if and only if it contains at least one member of \(\mathcal M\).  Hence
++\[
++  \{S_M\in\mathcal R\}
++  =\bigcup_{A\in\mathcal M}\{A\subseteq S_M\}.
++\]
++For \(A\in\mathcal M\), let \(E_A=\{A\subseteq S_M\}\).  For a nonempty subcollection \(\mathcal J\subseteq\mathcal M\),
++\[
++  \bigcap_{A\in\mathcal J}E_A
++  =\left\{\bigcup_{A\in\mathcal J}A\subseteq S_M\right\}.
++\]
++By independence of the \(B_i\)'s,
++\[
++  \Pbb\left(\bigcap_{A\in\mathcal J}E_A\right)
++  =\prod_{i\in\bigcup_{A\in\mathcal J}A}\theta_i(M).
++\]
++Finite inclusion-exclusion over the union \(\bigcup_{A\in\mathcal M}E_A\) gives the displayed formula.
++
++For an \([n,k]\) MDS code, the recoverable sets are precisely the subsets of size at least \(k\), so the MDS specialization is immediate.
++
++We now prove monotonicity.  Let \(0\le\theta_i\le\theta_i'\le1\) for all \(i\).  Let \(U_1,\ldots,U_n\) be independent uniform random variables on \([0,1]\), and define
++\[
++  B_i=\1_{\{U_i\le\theta_i\}},
++  \qquad
++  B_i'=\1_{\{U_i\le\theta_i'\}}.
++\]
++Then \(B_i\le B_i'\) almost surely for every \(i\).  If
++\[
++  S=\{i:B_i=1\},
++  \qquad
++  S'=\{i:B_i'=1\},
++\]
++then \(S\subseteq S'\) almost surely.  Since \(\mathcal R\) is upward closed,
++\[
++  S\in\mathcal R\quad\Longrightarrow\quad S'\in\mathcal R.
++\]
++Taking expectations proves coordinatewise monotonicity.  Since \(\phi_t\) is nondecreasing, \(\theta_i(M)=\phi_t(Mp_i)\) is nondecreasing in \(M\), and therefore \(P_{\mathcal R}(M;p)\) is nondecreasing in \(M\).
++
++It remains to prove the fixed-read sandwich.  Define the count event
++\[
++  A_{\mathcal R,t}=\{c\in\N^n:\{i:c_i\ge t\}\in\mathcal R\}.
++\]
++This event is increasing.  Indeed, if \(c\le c'\) coordinatewise, then
++\[
++  \{i:c_i\ge t\}\subseteq\{i:c_i'\ge t\},
++\]
++and upward closure of \(\mathcal R\) preserves recoverability.  The result is now Theorem \ref{thm:depoissonization} applied to \(A_{\mathcal R,t}\).  Under fixed reads, \(P_m(A_{\mathcal R,t})=P_{m,\mathcal R}^{\mathrm{fix}}\); under Poissonization with mean \(\lambda\), \(\Pi_\lambda(A_{\mathcal R,t})=\Pi_{\lambda,\mathcal R}\).  This gives the two displayed bounds.
++\end{proof}
++
++\begin{remark}
++In these fixed-law identities and transfer bounds, the MDS condition enters through the special recovery family \(\mathcal R_{\mathrm{MDS}}=\{A:|A|\ge k\}\). For another outer code, recoverability is encoded by its upward-closed family \(\mathcal R\), and the computational problem becomes evaluation of the corresponding reliability polynomial. The allocation theorems additionally use the symmetry of the cardinality event; they do not follow for an arbitrary recovery family from this representation alone.
++\end{remark}
++
++\begin{example}[A non-MDS recovery family]
++Suppose a toy outer code can recover the desired information either from strands \(\{1,2\}\) or from strands \(\{3,4,5\}\).  The upward-closed recovery family is
++\[
++  \mathcal R=\{S\subseteq[5]:\{1,2\}\subseteq S\ \text{or}\ \{3,4,5\}\subseteq S\}.
++\]
++Its minimal recovery sets are
++\[
++  \mathcal M=\bigl\{\{1,2\},\{3,4,5\}\bigr\}.
++\]
++Writing \(\theta_i=\phi_t(Mp_i)\), Theorem \ref{thm:recovery-family} gives
++\[
++  P_{\mathcal R}(M;p)
++  =\theta_1\theta_2+\theta_3\theta_4\theta_5
++   -\theta_1\theta_2\theta_3\theta_4\theta_5.
++\]
++This is the reliability polynomial of the monotone recovery event
++\[
++  \{1,2\}\subseteq S_M\quad\text{or}\quad \{3,4,5\}\subseteq S_M.
++\]
++The example illustrates how the MDS condition \(|S_M|\ge k\) is replaced by a more structured recovery criterion.
++\end{example}
++
++\begin{theorem}[General recovery curves and arbitrary recovery families]\label{thm:general-recovery-curves}
++Let \(\mathcal R\subseteq 2^{[n]}\) be an upward-closed recovery family.  Fix a sampling distribution \(p=(p_1,\ldots,p_n)\).  For each strand \(i\), let
++\[
++  s_i:\N\to[0,1]
++\]
++be a strand-recovery curve. Let \(B_i\) indicate successful reconstruction of strand \(i\). Assume that, conditional on the entire count vector \((N_1,\ldots,N_n)\), these indicators are independent and
++\[
++ \Pbb(B_i=1\mid N_1,\ldots,N_n)=s_i(N_i)
++ \quad\text{almost surely}.
++\]
++Use the same conditional reconstruction law in the fixed-read model.
++
++In the Poissonized model with mean read depth \(M\), let
++\[
++  N_i\sim\Poisson(Mp_i),\qquad i=1,\ldots,n,
++\]
++independently, and define
++\[
++  \theta_i(M)=\E[s_i(N_i)]
++  =\sum_{r=0}^{\infty}s_i(r)e^{-Mp_i}\frac{(Mp_i)^r}{r!}.
++\]
++Let \(B_i\) be the indicator that strand \(i\) is successfully reconstructed, and let
++\[
++  S_M=\{i\in[n]:B_i=1\}.
++\]
++Then \(B_1,\ldots,B_n\) are independent Bernoulli random variables with
++\[
++  B_i\sim\Bernoulli(\theta_i(M)).
++\]
++Consequently, the Poissonized success probability for \(\mathcal R\) is
++\[
++  P_{\mathcal R}^{s}(M;p)
++  =\Pbb(S_M\in\mathcal R)
++  =\sum_{A\subseteq[n]}\1_{\{A\in\mathcal R\}}
++    \prod_{i\in A}\theta_i(M)
++    \prod_{i\notin A}(1-\theta_i(M)).
++\]
++Equivalently, if \(\mathcal M\) is the set of inclusion-minimal elements of \(\mathcal R\), then
++\[
++  P_{\mathcal R}^{s}(M;p)
++  =\sum_{\varnothing\ne\mathcal J\subseteq\mathcal M}
++    (-1)^{|\mathcal J|+1}
++    \prod_{i\in\bigcup_{A\in\mathcal J}A}\theta_i(M).
++\]
++If each \(s_i\) is nondecreasing, then \(P_{\mathcal R}^{s}(M;p)\) is nondecreasing in \(M\).  Moreover, in that case the fixed-read de-Poissonization sandwich holds: if \(P_{m,\mathcal R}^{s,\mathrm{fix}}\) is the success probability for exactly an integer \(m\) reads and \(\Pi_{\lambda,\mathcal R}^{s}=P_{\mathcal R}^{s}(\lambda;p)\), then for every \(0<\varepsilon<1\),
++\[
++  \Pi_{(1-\varepsilon)m,\mathcal R}^{s}
++  -e^{-m[-\log(1-\varepsilon)-\varepsilon]}
++  \le
++  P_{m,\mathcal R}^{s,\mathrm{fix}},
++\]
++and
++\[
++  P_{m,\mathcal R}^{s,\mathrm{fix}}
++  \le
++  \Pi_{(1+\varepsilon)m,\mathcal R}^{s}
++  +e^{-m[\varepsilon-\log(1+\varepsilon)]}.
++\]
++The hard-threshold model is recovered by taking \(s_i(r)=\1_{\{r\ge t\}}\), and the MDS model is recovered by taking \(\mathcal R=\{A\subseteq[n]: |A|\ge k\}\).
++\end{theorem}
++
++\begin{proof}
++To make the reconstruction randomness explicit, let \(U_1,\ldots,U_n\) be independent uniform random variables on \([0,1]\), independent of the counts, and set
++\[
++  B_i=\1_{\{U_i\le s_i(N_i)\}}.
++\]
++Then
++\[
++  \Pbb(B_i=1\mid N_i=r)=s_i(r).
++\]
++Since each \(B_i\) depends only on the independent pair \((N_i,U_i)\), the variables \(B_1,\ldots,B_n\) are independent.  Moreover,
++\[
++\begin{aligned}
++  \Pbb(B_i=1)
++  &=\sum_{r=0}^{\infty}\Pbb(B_i=1\mid N_i=r)\Pbb(N_i=r) \\
++  &=\sum_{r=0}^{\infty}s_i(r)e^{-Mp_i}\frac{(Mp_i)^r}{r!}
++  =\theta_i(M).
++\end{aligned}
++\]
++Thus the recovered set \(S_M=\{i:B_i=1\}\) has independent Bernoulli coordinates with parameters \(\theta_i(M)\).  The reliability-polynomial formula and the minimal-recovery-set inclusion-exclusion formula now follow exactly as in the proof of Theorem \ref{thm:recovery-family}, with \(\theta_i(M)\) in place of the hard-threshold recovery probabilities.
++
++Assume next that each \(s_i\) is nondecreasing.  If \(M_1\le M_2\), couple the Poisson counts by
++\[
++  N_i(M_2)=N_i(M_1)+N_i',
++\]
++where \(N_i'\sim\Poisson((M_2-M_1)p_i)\) independently.  Then \(N_i(M_1)\le N_i(M_2)\) almost surely.  Using the same auxiliary uniform \(U_i\),
++\[
++  \1_{\{U_i\le s_i(N_i(M_1))\}}
++  \le
++  \1_{\{U_i\le s_i(N_i(M_2))\}}
++\]
++almost surely.  Therefore the recovered set at \(M_1\) is contained in the recovered set at \(M_2\), and upward closure of \(\mathcal R\) gives monotonicity of \(P_{\mathcal R}^{s}(M;p)\).
++
++For the fixed-read sandwich, construct all fixed-prefix count vectors from one infinite iid read sequence, and use the same auxiliary uniforms \(U_1,\ldots,U_n\).  For a count vector \(c\) and uniform vector \(u\), define
++\[
++  F(c,u)=\1\{\{i:u_i\le s_i(c_i)\}\in\mathcal R\}.
++\]
++Because each \(s_i\) is nondecreasing and \(\mathcal R\) is upward closed, \(F(c,u)\) is increasing in \(c\) coordinatewise.  The coupling proof of Theorem \ref{thm:depoissonization} applies verbatim to the increasing functional \(F\), giving the displayed sandwich bounds.
++
++The hard-threshold and MDS specializations are immediate from the definitions.
++\end{proof}
++
++\begin{remark}
++This theorem permits a non-MDS outer code and random strand reconstruction. Its identities are exact under the stated own-count conditional probabilities and conditional independence. Evaluating the reliability polynomial of \(\mathcal R\) may be hard. Neither heterogeneous curves \(s_i\) nor arbitrary recovery families inherit active-uniform optimality from these probability identities; the criterion below concerns a common intensity response and the symmetric cardinality event.
++\end{remark}
++
++\begin{remark}[Why monotonicity is essential]
++The fixed-read sandwich in Theorem \ref{thm:general-recovery-curves} uses the fact that, for each fixed auxiliary uniform vector \(u\), the functional
++\[
++  F(c,u)=\1\{\{i:u_i\le s_i(c_i)\}\in\mathcal R\}
++\]
++is increasing in the count vector \(c\).  This follows from two hypotheses: each \(s_i\) is nondecreasing, and \(\mathcal R\) is upward closed.  If some recovery curve is nonmonotone, then adding reads can lower \(s_i(c_i)\), and the coupling comparison between a Poisson-stopped prefix and a fixed prefix may fail.  Such nonmonotone models require a different de-Poissonization argument.
++\end{remark}
++
++\subsection{A sufficient criterion for a common recovery response}
++\label{subsec:common-recovery-criterion}
++
++The preceding recovery-family formulas evaluate a specified sampling
++law.  An optimizer theorem needs additional structure.  For a common
++response curve and the cardinality condition of an MDS code, the
++active-uniform proof has the following general form.
++
++\begin{proposition}[A common-response tail-ratio criterion]
++\label{prop:common-recovery-active-uniform}
++Let \(F\) be an absolutely continuous distribution function on
++\([0,\infty)\), with \(F(0)=0\) and \(\lim_{x\to\infty}F(x)=1\).
++Suppose its density \(g\) is positive and \(C^2\) on
++\((0,\infty)\), and satisfies
++\begin{equation}\label{eq:common-response-density-hypotheses}
++  g(0+)=0,\qquad \lim_{x\to\infty}g(x)=0,
++  \qquad (\log g)''(x)<0\quad(x>0).
++\end{equation}
++Define
++\[
++  P(x)=\frac{1-F(x)}{g(x)},\qquad
++  Q(x)=\frac{F(x)}{g(x)}.
++\]
++Assume that on \((0,\infty)\),
++\begin{equation}\label{eq:common-response-slope-hypotheses}
++  L_1(x)=\frac{-P'(x)}{Q'(x)}
++       \quad\hbox{is strictly decreasing},\qquad
++  L_2(x)=\frac{(-P'(x))Q(x)^2}{Q'(x)P(x)^2}
++       \quad\hbox{is strictly increasing}.
++\end{equation}
++For independent \(B_i\sim\Bernoulli(F(\lambda_i))\), every global
++maximizer of
++\[
++  \mathcal S_F(\lambda)
++  =\Pbb\left(\sum_{i=1}^n B_i\ge k\right),
++  \qquad \lambda_i\ge0,\quad\sum_i\lambda_i=M,
++\]
++is uniform on its positive support, for every \(n\ge1\),
++\(1\le k\le n\), and \(M>0\).  In particular,
++\begin{equation}\label{eq:common-response-active-uniform-value}
++  \max_{\lambda_i\ge0,\ \sum_i\lambda_i=M}\mathcal S_F(\lambda)
++  =\max_{q=k,\ldots,n}
++      \Pbb\bigl(\Bin(q,F(M/q))\ge k\bigr).
++\end{equation}
++The full set of maximizers consists of the permutations of the
++active-uniform allocations whose support sizes attain this finite
++maximum.  If \(k=1\), their support size is one; if \(k=n\), the
++unique maximizer is full uniformity.
++\end{proposition}
++
++\begin{proof}
++We establish the properties of the response that are needed by the
++pair-shadow argument, and then exclude the possible asymmetric
++stationary patterns.
++
++\medskip\noindent\emph{Tail ratios and endpoint faces.}
++Put \(u=(\log g)'\), so \(u'<0\).  Differentiation gives
++\begin{equation}\label{eq:common-response-tail-odes}
++  P'=-1-uP,\qquad Q'=1-uQ.
++\end{equation}
++In fact \(P'<0\) and \(Q'>0\).  To see the first assertion, it is
++immediate from~\eqref{eq:common-response-tail-odes} when \(u(x)\ge0\).
++If \(u(x)<0\), strict log-concavity gives
++\[
++  \frac{g(x+s)}{g(x)}<e^{u(x)s}\quad(s>0),
++  \qquad
++  P(x)=\int_0^\infty\frac{g(x+s)}{g(x)}\,ds<\frac{-1}{u(x)}.
++\]
++Again \(P'(x)<0\).  For \(Q'\), the case \(u(x)\le0\) is
++immediate.  If \(u(x)>0\), the corresponding tangent-line bound
++to the left gives
++\[
++  Q(x)=\int_0^x\frac{g(s)}{g(x)}\,ds
++       <\int_0^x e^{u(x)(s-x)}\,ds<\frac1{u(x)},
++\]
++so \(Q'(x)>0\).  Thus the quotients in
++\eqref{eq:common-response-slope-hypotheses} are well defined.
++
++The hazard \(g/(1-F)=1/P\) is strictly increasing, while
++\((\log F)'=g/F=1/Q\) is strictly decreasing.  The latter property
++and strict Jensen show that on a positive \(q\)-face the
++all-must-succeed objective \(\prod_iF(\lambda_i)\) is uniquely
++maximized at its barycenter.  For \(k=1\), let
++\(A(x)=-\log(1-F(x))\).  Since \(A(0)=0\) and \(A'\) is strictly
++increasing,
++\[
++  A(x+y)>A(x)+A(y)\quad(x,y>0).
++\]
++Merging any two positive coordinates therefore strictly increases
++the at-least-one-success probability.  This proves the stated
++\(k=1\) conclusion.
++
++\medskip\noindent\emph{Marginal-ratio shape.}
++For \(\alpha<1\), define
++\[
++  D_\alpha=1-\alpha F>0,
++  \qquad L_\alpha=\frac g{D_\alpha},
++  \qquad N_\alpha=uD_\alpha+\alpha g.
++\]
++Then
++\[
++  L_\alpha'=\frac g{D_\alpha^2}N_\alpha,
++  \qquad N_\alpha'=u'D_\alpha<0.
++\]
++The density assumptions imply
++\(L_\alpha(0+)=L_\alpha(\infty)=0\).  Because \(L_\alpha\) is
++positive in the interior, it has an interior maximum.  The strict
++decrease of \(N_\alpha\) makes this maximum unique; denote its
++location by \(x_*(\alpha)\).  At the critical point,
++\[
++  \partial_\alpha N_\alpha=g-uF=\frac g{D_\alpha}>0.
++\]
++The implicit-function theorem consequently shows that
++\(x_*(\alpha)\) is strictly increasing in \(\alpha\).
++
++\medskip\noindent\emph{The possible stationary levels.}
++Consider an interior stationary point of a positive \(q\)-face with
++\(2\le k\le q-1\).  For a pair of coordinates, let \(Z\) be the
++sum of all the other Bernoulli variables, and write
++\[
++  \beta=\Pbb(Z=k-1)>0,\qquad
++  \gamma=\Pbb(Z=k-2)>0,\qquad
++  \alpha=1-\gamma/\beta<1.
++\]
++Conditioning on that pair shows that its contribution, up to an
++additive constant and the positive factor \(\beta\), is
++\[
++  F(x)+F(y)-\alpha F(x)F(y).
++\]
++The constrained stationary equation is therefore
++\(L_\alpha(x)=L_\alpha(y)\).
++
++The shadow parameter \(\alpha\) is nondecreasing in each remaining
++Bernoulli success probability.  Indeed, if \(p_j\) is the mass
++function of a shadow before a Bernoulli variable of parameter
++\(\theta\) is added, then
++\[
++  \beta(\theta)=(1-\theta)p_{k-1}+\theta p_{k-2},\qquad
++  \gamma(\theta)=(1-\theta)p_{k-2}+\theta p_{k-3},
++\]
++and
++\[
++  \frac d{d\theta}\left(1-\frac{\gamma(\theta)}{\beta(\theta)}\right)
++  =\frac{p_{k-2}^2-p_{k-1}p_{k-3}}{\beta(\theta)^2}\ge0.
++\]
++The inequality is log-concavity of a Bernoulli convolution, with
++zero masses outside its support; see~\cite{Liggett1997}.
++
++If three distinct stationary levels \(x_1<x_2<x_3\) occurred, the
++pair equations would give
++\[
++  x_*(\alpha_{12})<x_2<x_*(\alpha_{23}).
++\]
++But the first shadow contains \(x_3\) where the second contains
++\(x_1\), so \(\alpha_{12}\ge\alpha_{23}\), contradicting the
++increase of \(x_*\).  There are therefore at most two levels.
++
++Suppose the levels are \(x<y\).  The equation for an \(xy\)-pair
++puts \(x\) strictly before the peak of \(L_{\alpha_{xy}}\).
++If two small coordinates exist, their \(xx\)-shadow has
++\(\alpha_{xx}\ge\alpha_{xy}\), hence
++\(L_{\alpha_{xx}}'(x)>0\).  Splitting this pair into
++\(x+\varepsilon,x-\varepsilon\) gives second derivative
++\[
++  2\beta_{xx}\bigl[g'(x)(1-\alpha_{xx}F(x))
++                         +\alpha_{xx}g(x)^2\bigr]
++  =2\beta_{xx}(1-\alpha_{xx}F(x))^2L_{\alpha_{xx}}'(x)>0.
++\]
++Such a point is not a local maximum.  The only remaining asymmetric
++pattern is one small coordinate \(x\) and \(q-1\) equal larger
++coordinates \(y\).
++
++\medskip\noindent\emph{Exclusion of one small coordinate.}
++Set
++\[
++  a=\frac{q-k}{q-1},\qquad b=\frac{k-1}{q-1},\qquad a+b=1.
++\]
++Let \(D_x\) and \(D_y\) be the partial derivatives of the full
++objective with respect to the small coordinate and one large
++coordinate.  The binomial shadow ratios give
++\[
++  \frac{D_y}{D_x}
++  =a\frac{P(x)}{P(y)}+b\frac{Q(x)}{Q(y)}
++  =1+K(x,y).
++\]
++At a stationary point, \(K(x,y)=0\).  Put
++\[
++  S=\frac{P(x)-P(y)}{Q(y)-Q(x)}>0.
++\]
++Stationarity is equivalent to \(b/a=S Q(y)/P(y)\).
++Cauchy's mean-value theorem, first for \(P,Q\) and then for
++\(1/P,-1/Q\), together with the two strict slope assumptions gives
++\begin{equation}\label{eq:common-response-secant-bounds}
++  S<L_1(x),\qquad
++  S\frac{Q(x)Q(y)}{P(x)P(y)}<L_2(y).
++\end{equation}
++The first bound implies
++\[
++  K_x=\frac{aQ'(x)}{P(y)}\bigl[S-L_1(x)\bigr]<0.
++\]
++The second implies
++\[
++  K_y
++  =a\frac{P(x)(-P'(y))}{P(y)^2}
++    -b\frac{Q(x)Q'(y)}{Q(y)^2}>0.
++\]
++Along the feasible path \(y=(M-x)/(q-1)\), let
++\(G(x)=\mathcal S_F(x,y,\ldots,y)\).  Its first derivative is
++\(G'=D_x-D_y=-D_xK\); consequently at the stationary point,
++\[
++  G''=-D_x\left(K_x-\frac{K_y}{q-1}\right)>0.
++\]
++This excludes the final asymmetric local-maximum pattern.
++
++Finally, compactness gives a global maximizer.  Its positive support
++has size \(q\ge k\), because smaller supports have zero success
++probability while a \(k\)-point uniform allocation has positive
++success probability.  It is an interior local maximum on its
++positive face.  The endpoint cases and the preceding exclusions
++force that face's barycenter.  Evaluation on each possible support
++gives~\eqref{eq:common-response-active-uniform-value} and the complete
++equality description.
++\end{proof}
++
++The Gamma responses \(F_\tau\), \(\tau>1\), satisfy all these
++hypotheses by the tail-ratio inequalities proved in
++Section~\ref{sec:mds-success-modules}.  Strict log-concavity of the
++density supplies the marginal-ratio and level reductions; the two
++slope conditions in~\eqref{eq:common-response-slope-hypotheses}
++supply the final exclusion.  The criterion applies to a common
++response under an unweighted total budget.  It makes no optimizer
++claim for unequal response curves, unequal allocation costs, or a
++general upward-closed recovery family.
+ 
+ \section{Random molecular environments}\label{sec:random-environments}
+ 
+@@ -2435,6 +3086,29 @@
+ The failure bound is the complement.  Finally, Theorem \ref{thm:concentration} applies conditionally on any environment satisfying the displayed Bernstein-margin condition.  Hence on that event \(q_M(\mathcal E)\ge1-\delta\), and the preceding robust guarantee applies.
+ \end{proof}
+ 
++\begin{remark}[Conditioning and allocation decisions]
++Conditional independence in Theorem \ref{thm:random-environment}
++does not imply independence after the environment is averaged out.
++Likewise, the allocation theorem applies to each conditional
++objective only when its common-curve and budget hypotheses hold.
++If \(\mathcal S_{\mathcal E}(\lambda)\) is an
++environment-dependent success probability on a common feasible
++set \(\mathcal D\), a fixed allocation satisfies
++\[
++ \sup_{\lambda\in\mathcal D}
++       \E_{\mathcal E}\mathcal S_{\mathcal E}(\lambda)
++ \le
++ \E_{\mathcal E}\sup_{\lambda\in\mathcal D}
++       \mathcal S_{\mathcal E}(\lambda),
++\]
++whenever these quantities are measurable.  The right-hand side
++allows an environment-specific decision and need not be attainable
++by one fixed allocation.  For a fixed deterministic objective,
++independent randomization of the allocation cannot improve its
++maximum, because the randomized value is an average of feasible
++deterministic values.
++\end{remark}
++
+ \begin{theorem}[Annealed Jensen bias penalty]\label{thm:annealed-jensen}
+ Let
+ \[
+@@ -2654,6 +3328,72 @@
+ 
+ \begin{remark}
+ Only lower confidence bounds are needed for this one-sided recovery guarantee.  If \(\ell_i\le p_i\), then strand \(i\) is at least as likely to be recovered under the true law as under the lower-bound law.  The lower-bound Poisson-binomial tail is therefore a conservative success probability.
++\end{remark}
++
++\subsection{Perturbation bounds and finite support comparisons}
++
++The same uniform coupling gives a two-sided perturbation estimate.  It
++controls the effect of an approximate allocation or an approximate
++recovery curve without a new optimization argument.
++
++\begin{proposition}[Perturbation bound]
++\label{prop:recovery-perturbation}
++Let \(B_i\sim\Bernoulli(a_i)\) and
++\(\widetilde B_i\sim\Bernoulli(\widetilde a_i)\) be independent
++within each family, with \(a_i,\widetilde a_i\in[0,1]\).  For
++every event \(\mathcal A\subseteq\{0,1\}^n\),
++\[
++ \bigl|\Pbb(B\in\mathcal A)
++       -\Pbb(\widetilde B\in\mathcal A)\bigr|
++ \le \min\left\{1,\sum_{i=1}^n|a_i-\widetilde a_i|\right\}.
++\]
++Consequently, for any common recovery curve \(F\),
++\[
++ \bigl|\mathcal S_F(\lambda)-\mathcal S_F(\widetilde\lambda)\bigr|
++ \le \sum_i|F(\lambda_i)-F(\widetilde\lambda_i)|,
++ \qquad
++ \mathcal S_F(\lambda)
++ :=\Pbb\!\left(\sum_i\Bernoulli(F(\lambda_i))\ge k\right),
++\]
++where the Bernoulli variables are independent.  If \(F\) is
++\(L\)-Lipschitz, the right-hand side is at most
++\(L\|\lambda-\widetilde\lambda\|_1\).  For the Gamma curve
++\(F_\tau\) with \(\tau\ge1\), one can take
++\[
++ L_\tau=
++ \begin{cases}
++  1,&\tau=1,\\[2pt]
++  (\tau-1)^{\tau-1}e^{-(\tau-1)}/\Gamma(\tau),&\tau>1.
++ \end{cases}
++\]
++\end{proposition}
++
++\begin{proof}
++Take independent uniform \(U_i\) and set
++\(B_i=\1_{\{U_i\le a_i\}}\),
++\(\widetilde B_i=\1_{\{U_i\le\widetilde a_i\}}\).
++The two event indicators agree unless at least one coordinate
++differs.  The union bound gives the first inequality, and the
++remaining estimates follow by substitution and the Lipschitz
++property.  For \(\tau>1\), differentiating the Gamma density
++shows that its maximum occurs at \(\tau-1\); at \(\tau=1\),
++the density is \(e^{-x}\).
++\end{proof}
++
++\begin{remark}[A certified finite comparison]
++Suppose one of the active-uniform candidates has value exceeding
++every other candidate by a positive gap \(\delta\).  If every
++candidate allocation is perturbed by at most \(\varepsilon\) in
++\(\ell^1\), the winning candidate remains strictly best among
++these perturbed candidates whenever
++\(2L_\tau\varepsilon<\delta\).  The same conclusion holds for
++any candidate values known within a common error bound smaller
++than \(\delta/2\).  This is a gap between finitely many support
++comparisons; continuity prevents a positive objective gap from
++all nonuniform allocations arbitrarily close to a maximizer.
++For \(0<\tau<1\), the density is unbounded at zero, but the
++CDF perturbation bound in Proposition
++\ref{prop:recovery-perturbation} still applies.
+ \end{remark}
+ 
+ \section{Nonuniform motif-subset posterior identities}
+@@ -3097,307 +3837,6 @@
+ Convergence is a numerical-analysis question.  The present theorem supplies the reduced variables and a certificate for any proposed optimum.
+ \end{remark}
+ 
+-
+-\section{Recovery families and general recovery curves}
+-
+-The MDS assumption can be replaced by an arbitrary upward-closed family of recoverable strand sets.  This section records the corresponding hard-threshold and general recovery-curve extensions.
+-
+-\begin{theorem}[Recovery-family extension beyond MDS codes]\label{thm:recovery-family}
+-Let \(\mathcal R\subseteq 2^{[n]}\) be an upward-closed family of recoverable strand sets:
+-\[
+-  A\in\mathcal R,\quad A\subseteq A'\subseteq[n]
+-  \qquad\Longrightarrow\qquad A'\in\mathcal R.
+-\]
+-Work in the Poissonized fixed-\(p\) hard-threshold model.  Thus
+-\[
+-  N_i\sim\Poisson(Mp_i),\qquad i=1,\ldots,n,
+-\]
+-independently, and strand \(i\) is recovered if and only if \(N_i\ge t\).  Define
+-\[
+-  \theta_i(M)=\phi_t(Mp_i)
+-  =1-e^{-Mp_i}\sum_{r=0}^{t-1}\frac{(Mp_i)^r}{r!}.
+-\]
+-Let
+-\[
+-  B_i=\1_{\{N_i\ge t\}},
+-  \qquad
+-  S_M=\{i\in[n]:B_i=1\}.
+-\]
+-Then \(B_1,\ldots,B_n\) are independent Bernoulli random variables with
+-\[
+-  B_i\sim\Bernoulli(\theta_i(M)).
+-\]
+-The decoding success probability for the recovery family \(\mathcal R\) is
+-\[
+-  P_{\mathcal R}(M;p)
+-  =\Pbb(S_M\in\mathcal R)
+-  =\sum_{A\subseteq[n]}\1_{\{A\in\mathcal R\}}
+-    \prod_{i\in A}\theta_i(M)
+-    \prod_{i\notin A}(1-\theta_i(M)).
+-\]
+-Equivalently, if \(\mathcal M\) is the set of inclusion-minimal elements of \(\mathcal R\), then
+-\[
+-  P_{\mathcal R}(M;p)
+-  =\Pbb\left(\bigcup_{A\in\mathcal M}\{A\subseteq S_M\}\right),
+-\]
+-and the exact inclusion-exclusion formula is
+-\[
+-  P_{\mathcal R}(M;p)
+-  =\sum_{\varnothing\ne \mathcal J\subseteq\mathcal M}
+-    (-1)^{|\mathcal J|+1}
+-    \prod_{i\in\bigcup_{A\in\mathcal J}A}\theta_i(M).
+-\]
+-The MDS case is recovered by taking
+-\[
+-  \mathcal R_{\mathrm{MDS}}=\{A\subseteq[n]: |A|\ge k\}.
+-\]
+-Then
+-\[
+-  P_{\mathcal R_{\mathrm{MDS}}}(M;p)
+-  =\Pbb\left(\sum_{i=1}^n B_i\ge k\right),
+-\]
+-the Poisson-binomial expression from Theorem \ref{thm:poissonized-identity}.
+-
+-Moreover, \(P_{\mathcal R}\) is monotone in the coordinatewise recovery probabilities: if
+-\[
+-  0\le \theta_i\le\theta_i'\qquad\text{for all }i,
+-\]
+-then
+-\[
+-  P_{\mathcal R}(\theta_1,\ldots,\theta_n)
+-  \le
+-  P_{\mathcal R}(\theta_1',\ldots,\theta_n').
+-\]
+-Consequently, in the hard-threshold model, \(P_{\mathcal R}(M;p)\) is nondecreasing in \(M\).
+-
+-Finally, the fixed-read de-Poissonization sandwich of Theorem \ref{thm:depoissonization} applies to every such recovery family.  If, for an integer fixed-read count \(m\),
+-\[
+-  P_{m,\mathcal R}^{\mathrm{fix}}
+-  =\Pbb(\{i:C_i^{(m)}\ge t\}\in\mathcal R)
+-\]
+-denotes the fixed-read success probability and
+-\[
+-  \Pi_{\lambda,\mathcal R}=P_{\mathcal R}(\lambda;p)
+-\]
+-denotes the Poissonized success probability at mean \(\lambda\), then for every \(0<\varepsilon<1\),
+-\[
+-  \Pi_{(1-\varepsilon)m,\mathcal R}
+-  -e^{-m[-\log(1-\varepsilon)-\varepsilon]}
+-  \le
+-  P_{m,\mathcal R}^{\mathrm{fix}},
+-\]
+-and
+-\[
+-  P_{m,\mathcal R}^{\mathrm{fix}}
+-  \le
+-  \Pi_{(1+\varepsilon)m,\mathcal R}
+-  +e^{-m[\varepsilon-\log(1+\varepsilon)]}.
+-\]
+-\end{theorem}
+-
+-\begin{proof}
+-Since the counts \(N_i\) are independent, the indicators
+-\[
+-  B_i=\1_{\{N_i\ge t\}}
+-\]
+-are independent Bernoulli variables with
+-\[
+-  \Pbb(B_i=1)=\Pbb(N_i\ge t)=\phi_t(Mp_i)=\theta_i(M).
+-\]
+-For a fixed subset \(A\subseteq[n]\),
+-\[
+-  \{S_M=A\}=\bigcap_{i\in A}\{B_i=1\}
+-  \cap\bigcap_{i\notin A}\{B_i=0\},
+-\]
+-and therefore
+-\[
+-  \Pbb(S_M=A)=
+-  \prod_{i\in A}\theta_i(M)\prod_{i\notin A}(1-\theta_i(M)).
+-\]
+-Decoding succeeds exactly when \(S_M\in\mathcal R\).  Summing over all \(A\subseteq[n]\) proves the reliability-polynomial formula.
+-
+-Let \(\mathcal M\) be the set of minimal elements of \(\mathcal R\).  Because \(\mathcal R\) is upward closed and \([n]\) is finite, a set \(S\subseteq[n]\) belongs to \(\mathcal R\) if and only if it contains at least one member of \(\mathcal M\).  Hence
+-\[
+-  \{S_M\in\mathcal R\}
+-  =\bigcup_{A\in\mathcal M}\{A\subseteq S_M\}.
+-\]
+-For \(A\in\mathcal M\), let \(E_A=\{A\subseteq S_M\}\).  For a nonempty subcollection \(\mathcal J\subseteq\mathcal M\),
+-\[
+-  \bigcap_{A\in\mathcal J}E_A
+-  =\left\{\bigcup_{A\in\mathcal J}A\subseteq S_M\right\}.
+-\]
+-By independence of the \(B_i\)'s,
+-\[
+-  \Pbb\left(\bigcap_{A\in\mathcal J}E_A\right)
+-  =\prod_{i\in\bigcup_{A\in\mathcal J}A}\theta_i(M).
+-\]
+-Finite inclusion-exclusion over the union \(\bigcup_{A\in\mathcal M}E_A\) gives the displayed formula.
+-
+-For an \([n,k]\) MDS code, the recoverable sets are precisely the subsets of size at least \(k\), so the MDS specialization is immediate.
+-
+-We now prove monotonicity.  Let \(0\le\theta_i\le\theta_i'\le1\) for all \(i\).  Let \(U_1,\ldots,U_n\) be independent uniform random variables on \([0,1]\), and define
+-\[
+-  B_i=\1_{\{U_i\le\theta_i\}},
+-  \qquad
+-  B_i'=\1_{\{U_i\le\theta_i'\}}.
+-\]
+-Then \(B_i\le B_i'\) almost surely for every \(i\).  If
+-\[
+-  S=\{i:B_i=1\},
+-  \qquad
+-  S'=\{i:B_i'=1\},
+-\]
+-then \(S\subseteq S'\) almost surely.  Since \(\mathcal R\) is upward closed,
+-\[
+-  S\in\mathcal R\quad\Longrightarrow\quad S'\in\mathcal R.
+-\]
+-Taking expectations proves coordinatewise monotonicity.  Since \(\phi_t\) is nondecreasing, \(\theta_i(M)=\phi_t(Mp_i)\) is nondecreasing in \(M\), and therefore \(P_{\mathcal R}(M;p)\) is nondecreasing in \(M\).
+-
+-It remains to prove the fixed-read sandwich.  Define the count event
+-\[
+-  A_{\mathcal R,t}=\{c\in\N^n:\{i:c_i\ge t\}\in\mathcal R\}.
+-\]
+-This event is increasing.  Indeed, if \(c\le c'\) coordinatewise, then
+-\[
+-  \{i:c_i\ge t\}\subseteq\{i:c_i'\ge t\},
+-\]
+-and upward closure of \(\mathcal R\) preserves recoverability.  The result is now Theorem \ref{thm:depoissonization} applied to \(A_{\mathcal R,t}\).  Under fixed reads, \(P_m(A_{\mathcal R,t})=P_{m,\mathcal R}^{\mathrm{fix}}\); under Poissonization with mean \(\lambda\), \(\Pi_\lambda(A_{\mathcal R,t})=\Pi_{\lambda,\mathcal R}\).  This gives the two displayed bounds.
+-\end{proof}
+-
+-\begin{remark}
+-The MDS assumption is not essential for the basic nonuniform coverage calculus.  It enters only through the special recovery family \(\mathcal R_{\mathrm{MDS}}=\{A:|A|\ge k\}\).  For an arbitrary outer code, the same Poissonized and fixed-read machinery applies once the recoverable sets are encoded by an upward-closed family \(\mathcal R\).  The computational difficulty then shifts from Poisson-binomial tails to evaluating the reliability polynomial of the monotone Boolean function \(\1_{\mathcal R}\).
+-\end{remark}
+-
+-\begin{example}[A non-MDS recovery family]
+-Suppose a toy outer code can recover the desired information either from strands \(\{1,2\}\) or from strands \(\{3,4,5\}\).  The upward-closed recovery family is
+-\[
+-  \mathcal R=\{S\subseteq[5]:\{1,2\}\subseteq S\ \text{or}\ \{3,4,5\}\subseteq S\}.
+-\]
+-Its minimal recovery sets are
+-\[
+-  \mathcal M=\bigl\{\{1,2\},\{3,4,5\}\bigr\}.
+-\]
+-Writing \(\theta_i=\phi_t(Mp_i)\), Theorem \ref{thm:recovery-family} gives
+-\[
+-  P_{\mathcal R}(M;p)
+-  =\theta_1\theta_2+\theta_3\theta_4\theta_5
+-   -\theta_1\theta_2\theta_3\theta_4\theta_5.
+-\]
+-This is the reliability polynomial of the monotone recovery event
+-\[
+-  \{1,2\}\subseteq S_M\quad\text{or}\quad \{3,4,5\}\subseteq S_M.
+-\]
+-The example illustrates how the MDS condition \(|S_M|\ge k\) is replaced by a more structured recovery criterion.
+-\end{example}
+-
+-\begin{theorem}[General recovery curves and arbitrary recovery families]\label{thm:general-recovery-curves}
+-Let \(\mathcal R\subseteq 2^{[n]}\) be an upward-closed recovery family.  Fix a sampling distribution \(p=(p_1,\ldots,p_n)\).  For each strand \(i\), let
+-\[
+-  s_i:\N\to[0,1]
+-\]
+-be a strand-recovery curve: if strand \(i\) receives \(r\) reads, then it is successfully reconstructed with probability \(s_i(r)\).  Assume that, conditional on the read counts, the reconstruction decisions for distinct strands are independent.
+-
+-In the Poissonized model with mean read depth \(M\), let
+-\[
+-  N_i\sim\Poisson(Mp_i),\qquad i=1,\ldots,n,
+-\]
+-independently, and define
+-\[
+-  \theta_i(M)=\E[s_i(N_i)]
+-  =\sum_{r=0}^{\infty}s_i(r)e^{-Mp_i}\frac{(Mp_i)^r}{r!}.
+-\]
+-Let \(B_i\) be the indicator that strand \(i\) is successfully reconstructed, and let
+-\[
+-  S_M=\{i\in[n]:B_i=1\}.
+-\]
+-Then \(B_1,\ldots,B_n\) are independent Bernoulli random variables with
+-\[
+-  B_i\sim\Bernoulli(\theta_i(M)).
+-\]
+-Consequently, the Poissonized success probability for \(\mathcal R\) is
+-\[
+-  P_{\mathcal R}^{s}(M;p)
+-  =\Pbb(S_M\in\mathcal R)
+-  =\sum_{A\subseteq[n]}\1_{\{A\in\mathcal R\}}
+-    \prod_{i\in A}\theta_i(M)
+-    \prod_{i\notin A}(1-\theta_i(M)).
+-\]
+-Equivalently, if \(\mathcal M\) is the set of inclusion-minimal elements of \(\mathcal R\), then
+-\[
+-  P_{\mathcal R}^{s}(M;p)
+-  =\sum_{\varnothing\ne\mathcal J\subseteq\mathcal M}
+-    (-1)^{|\mathcal J|+1}
+-    \prod_{i\in\bigcup_{A\in\mathcal J}A}\theta_i(M).
+-\]
+-If each \(s_i\) is nondecreasing, then \(P_{\mathcal R}^{s}(M;p)\) is nondecreasing in \(M\).  Moreover, in that case the fixed-read de-Poissonization sandwich holds: if \(P_{m,\mathcal R}^{s,\mathrm{fix}}\) is the success probability for exactly an integer \(m\) reads and \(\Pi_{\lambda,\mathcal R}^{s}=P_{\mathcal R}^{s}(\lambda;p)\), then for every \(0<\varepsilon<1\),
+-\[
+-  \Pi_{(1-\varepsilon)m,\mathcal R}^{s}
+-  -e^{-m[-\log(1-\varepsilon)-\varepsilon]}
+-  \le
+-  P_{m,\mathcal R}^{s,\mathrm{fix}},
+-\]
+-and
+-\[
+-  P_{m,\mathcal R}^{s,\mathrm{fix}}
+-  \le
+-  \Pi_{(1+\varepsilon)m,\mathcal R}^{s}
+-  +e^{-m[\varepsilon-\log(1+\varepsilon)]}.
+-\]
+-The hard-threshold model is recovered by taking \(s_i(r)=\1_{\{r\ge t\}}\), and the MDS model is recovered by taking \(\mathcal R=\{A\subseteq[n]: |A|\ge k\}\).
+-\end{theorem}
+-
+-\begin{proof}
+-To make the reconstruction randomness explicit, let \(U_1,\ldots,U_n\) be independent uniform random variables on \([0,1]\), independent of the counts, and set
+-\[
+-  B_i=\1_{\{U_i\le s_i(N_i)\}}.
+-\]
+-Then
+-\[
+-  \Pbb(B_i=1\mid N_i=r)=s_i(r).
+-\]
+-Since each \(B_i\) depends only on the independent pair \((N_i,U_i)\), the variables \(B_1,\ldots,B_n\) are independent.  Moreover,
+-\[
+-\begin{aligned}
+-  \Pbb(B_i=1)
+-  &=\sum_{r=0}^{\infty}\Pbb(B_i=1\mid N_i=r)\Pbb(N_i=r) \\
+-  &=\sum_{r=0}^{\infty}s_i(r)e^{-Mp_i}\frac{(Mp_i)^r}{r!}
+-  =\theta_i(M).
+-\end{aligned}
+-\]
+-Thus the recovered set \(S_M=\{i:B_i=1\}\) has independent Bernoulli coordinates with parameters \(\theta_i(M)\).  The reliability-polynomial formula and the minimal-recovery-set inclusion-exclusion formula now follow exactly as in the proof of Theorem \ref{thm:recovery-family}, with \(\theta_i(M)\) in place of the hard-threshold recovery probabilities.
+-
+-Assume next that each \(s_i\) is nondecreasing.  If \(M_1\le M_2\), couple the Poisson counts by
+-\[
+-  N_i(M_2)=N_i(M_1)+N_i',
+-\]
+-where \(N_i'\sim\Poisson((M_2-M_1)p_i)\) independently.  Then \(N_i(M_1)\le N_i(M_2)\) almost surely.  Using the same auxiliary uniform \(U_i\),
+-\[
+-  \1_{\{U_i\le s_i(N_i(M_1))\}}
+-  \le
+-  \1_{\{U_i\le s_i(N_i(M_2))\}}
+-\]
+-almost surely.  Therefore the recovered set at \(M_1\) is contained in the recovered set at \(M_2\), and upward closure of \(\mathcal R\) gives monotonicity of \(P_{\mathcal R}^{s}(M;p)\).
+-
+-For the fixed-read sandwich, construct all fixed-prefix count vectors from one infinite iid read sequence, and use the same auxiliary uniforms \(U_1,\ldots,U_n\).  For a count vector \(c\) and uniform vector \(u\), define
+-\[
+-  F(c,u)=\1\{\{i:u_i\le s_i(c_i)\}\in\mathcal R\}.
+-\]
+-Because each \(s_i\) is nondecreasing and \(\mathcal R\) is upward closed, \(F(c,u)\) is increasing in \(c\) coordinatewise.  The coupling proof of Theorem \ref{thm:depoissonization} applies verbatim to the increasing functional \(F\), giving the displayed sandwich bounds.
+-
+-The hard-threshold and MDS specializations are immediate from the definitions.
+-\end{proof}
+-
+-\begin{remark}
+-This theorem simultaneously relaxes two idealizations: the outer code need not be MDS, and strand reconstruction need not obey a deterministic threshold.  The probability model remains exact whenever reconstruction decisions are conditionally independent given the strand counts.  For arbitrary codes, evaluating the reliability polynomial of \(\mathcal R\) may be hard, but the representation itself remains valid.
+-\end{remark}
+-
+-\begin{remark}[Why monotonicity is essential]
+-The fixed-read sandwich in Theorem \ref{thm:general-recovery-curves} uses the fact that, for each fixed auxiliary uniform vector \(u\), the functional
+-\[
+-  F(c,u)=\1\{\{i:u_i\le s_i(c_i)\}\in\mathcal R\}
+-\]
+-is increasing in the count vector \(c\).  This follows from two hypotheses: each \(s_i\) is nondecreasing, and \(\mathcal R\) is upward closed.  If some recovery curve is nonmonotone, then adding reads can lower \(s_i(c_i)\), and the coupling comparison between a Poisson-stopped prefix and a fixed prefix may fail.  Such nonmonotone models require a different de-Poissonization argument.
+-\end{remark}
+ 
+ \section{Nonuniform likelihoods for motif-subset decoding}
+ 
+@@ -3529,36 +3968,55 @@
+ 
+ \section{Further directions}
+ 
+-The results above establish the fixed-\(p\) foundation, fixed-read transfer, random-environment extensions, expected-cloud and full-MDS active-uniform optimization, recovery-family generalizations, orbit-level capacity reduction, and nonuniform likelihood initialization for motif-subset decoding.  Several natural directions remain:
++The allocation theorem reduces the Gamma deadline problem to a finite comparison of explicit binomial tails. The following questions concern additional structure or models beyond its hypotheses.
+ \begin{enumerate}[label=(\arabic*)]
+-  \item the support-size phase diagram for the MDS binomial-tail objective
+-  \[
+-    q\mapsto \Pbb\left(\Bin(q,\phi_t(M/q))\ge k\right),
+-  \]
+-  including uniqueness, no-reentrance, and adjacent-transition behavior;
+-  \item exact fixed-read active-uniform optimality, or counterexamples, for the multinomial fixed-read model; the de-Poissonization sandwich above transfers read-depth guarantees but does not classify exact fixed-read optimizers;
+-  \item risk-sensitive terminal-cloud optimization, such as Chernoff or MGF objectives for \(U_{M,t}\), where separable active-level methods may produce finite-stratum reductions;
+-  \item elementary-symmetric and dynamic-programming algorithms for posterior normalizers;
+-  \item asymptotic or perturbative results for class-structured nonuniform motif channels;
+-  \item simulations comparing uniform, active-uniform, fixed biased, and random-environment sampling laws;
+-  \item empirical calibration procedures for estimating lower confidence bounds \(\widehat\ell_i\) from sequencing data;
+-  \item convergence or approximation analysis for orbit-level and loopy belief-propagation algorithms;
+-  \item extensions of the fixed-read transfer to explicitly nonmonotone recovery mechanisms, where additional reads may sometimes degrade reconstruction.
++ \item \textbf{Global MDS support phases.} For \(\tau>1\) and \(2\le k<n\), determine the crossings of
++ \[
++  V_q(M)=\Pbb\!\left(\Bin(q,F_\tau(M/q))\ge k\right),
++  \qquad k\le q\le n.
++ \]
++ Section \ref{sec:mds-support} gives the small-budget optimum, eventual full support, and local stability thresholds. It remains to determine crossing uniqueness, whether an optimal support size can reappear after losing optimality, and whether transitions can skip support sizes. The expected-cloud staircase does not settle these questions for the success objective.
++ \item \textbf{Further common recovery curves.} Identify additional families satisfying Proposition \ref{prop:common-recovery-active-uniform}, or weaker analytic conditions sufficient for the final one-small exclusion. The optimal constant in the mixed Gamma tail-ratio bound is a related special-function question.
++ \item \textbf{Exact fixed-read optimization.} For integer thresholds \(t\ge2\), prove an active-uniform theorem or find counterexamples in the multinomial fixed-read model. The first-copy case is covered by \cite{Anceaume2015}. The de-Poissonization bounds transfer read-depth guarantees but do not classify exact fixed-read optimizers.
++ \item \textbf{Heterogeneous requirements and costs.} Determine what replaces active-uniformity when shapes or recovery curves vary across types, the resource constraint has unequal costs, or recovery is governed by a weighted or nonsymmetric family. Even classwise equalization requires an additional argument.
++ \item \textbf{Joint clock and stopping-time comparisons.} The completed-rate-mass order concerns a fixed number of selected labels. Joint residual-mass orders and comparisons of full collection times require control beyond the marginal rank-mass theorem. For non-exponential requirements, residual ages or stages must be retained.
++ \item \textbf{Random and risk-sensitive objectives.} Study fixed allocations under random environments and terminal-cloud Chernoff or moment-generating-function objectives. Pointwise optimization at each environment or deadline cannot generally be interchanged with expectation or integration.
++ \item \textbf{Coverage and decoding algorithms.} Develop posterior-normalizer algorithms, class-structured motif asymptotics, empirical calibration of recovery curves, and convergence or approximation guarantees for orbit-level and loopy belief-propagation procedures.
++ \item \textbf{Nonmonotone reconstruction.} Extend fixed-read transfer to mechanisms for which additional reads can degrade reconstruction. Such models require a replacement for the monotone-prefix coupling used here.
+ \end{enumerate}
+ 
+-
+-\begin{thebibliography}{99}
++\begin{thebibliography}{99}\raggedright
++
++\bibitem{Abbe2013} E. Abbe, S.-L. Huang, and E. Telatar,
++Proof of the outage probability conjecture for MISO channels,
++\emph{IEEE Trans. Inf. Theory} 59 (2013), 2596--2602;
++\href{https://arxiv.org/abs/1103.5478}{arXiv:1103.5478}.
++
++\bibitem{Abraham2026} H. Abraham, I. Feldman, and E. Yaakobi,
++Analyzing Collection Strategies: A Computational Perspective on the Coupon Collector Problem,
++\href{https://arxiv.org/abs/2601.12351}{arXiv:2601.12351} (2026).
++
++\bibitem{Anceaume2015} E. Anceaume, Y. Busnel, E. Schulte-Geers, and B. Sericola,
++Optimization results for a generalized coupon collector problem,
++\emph{J. Appl. Probab.} 53 (2016), 622--629;
++\href{https://arxiv.org/abs/1504.03878}{arXiv:1504.03878}.
+ 
+ \bibitem{Arimoto1972}
+ S. Arimoto,
+ ``An algorithm for computing the capacity of arbitrary discrete memoryless channels,''
+ \emph{IEEE Transactions on Information Theory}, vol. 18, no. 1, pp. 14--20, 1972.
+ 
++\bibitem{Baricz2012} \'A. Baricz,
++Mills' ratio: reciprocal convexity and functional inequalities,
++\emph{Acta Universitatis Sapientiae Mathematica} 4 (2012), 26--35;
++\href{https://arxiv.org/abs/1010.3267}{arXiv:1010.3267}.
++
+ \bibitem{BarLevSabaryGabrysYaakobi2025}
+ D. Bar-Lev, O. Sabary, R. Gabrys, and E. Yaakobi,
+ ``Cover your bases: How to minimize the sequencing coverage in DNA storage systems,''
+ \emph{IEEE Transactions on Information Theory}, vol. 71, no. 1, pp. 192--218, 2025.
+-doi:10.1109/TIT.2024.3496587. Available as arXiv:2305.05656.
++\href{https://doi.org/10.1109/TIT.2024.3496587}{doi:10.1109/TIT.2024.3496587};
++\href{https://arxiv.org/abs/2305.05656}{arXiv:2305.05656}.
+ 
+ \bibitem{Blahut1972}
+ R. E. Blahut,
+@@ -3575,12 +4033,19 @@
+ ``Next-generation digital information storage in DNA,''
+ \emph{Science}, vol. 337, no. 6102, p. 1628, 2012.
+ 
++\bibitem{Doumas2026} A. V. Doumas and S. Spektor,
++Equal probabilities maximize the expected deficit in the siblings of the coupon collector,
++\href{https://arxiv.org/abs/2606.21591}{arXiv:2606.21591} (2026).
++
++\bibitem{FGT1992} P. Flajolet, D. Gardy, and L. Thimonier,
++Birthday paradox, coupon collectors, caching algorithms and self-organizing search,
++\emph{Discrete Applied Mathematics} 39 (1992), 207--229.
++
+ \bibitem{Goldman2013}
+ N. Goldman, P. Bertone, S. Chen, C. Dessimoz, E. M. LeProust, B. Sipos, and E. Birney,
+ ``Towards practical, high-capacity, low-maintenance information storage in synthesized DNA,''
+ \emph{Nature}, vol. 494, pp. 77--80, 2013.
+ 
+-
+ \bibitem{KschischangFreyLoeliger2001}
+ F. R. Kschischang, B. J. Frey, and H.-A. Loeliger,
+ ``Factor graphs and the sum-product algorithm,''
+@@ -3591,20 +4056,43 @@
+ ``Ultra logconcave sequences and negative dependence,''
+ \emph{Journal of Combinatorial Theory, Series A}, vol. 79, no. 2, pp. 315--325, 1997.
+ 
++\bibitem{LongLRU2026} C. D. Long,
++Radial Extremality for LRU Caching and the Fill--Holst Conjecture,
++\href{https://arxiv.org/abs/2605.26107}{arXiv:2605.26107} (2026).
++
++\bibitem{LongRank2026} C. D. Long,
++Residual-Mass Transform Order for LRU Caching and the Coupon Collector,
++\href{https://github.com/long-mathematics/nonuniform-random-permutations/blob/main/papers/07-residual-mass-transform-order/residual-mass-transform-order.tex}{Paper VII, repository source} (June 2026).
++
++\bibitem{LongSiblings2026} C. D. Long,
++Extremality and Limit Laws for the Siblings of the Coupon Collector,
++\href{https://arxiv.org/abs/2606.29635}{arXiv:2606.29635} (2026).
++
++\bibitem{LongTransforms2026} C. D. Long,
++Radial Transform Extremality for the Siblings of the Coupon Collector,
++\href{https://arxiv.org/abs/2606.31391}{arXiv:2606.31391} (2026).
++
+ \bibitem{MacWilliamsSloane1977}
+ F. J. MacWilliams and N. J. A. Sloane,
+ \emph{The Theory of Error-Correcting Codes}.
+ North-Holland, 1977.
+ 
++\bibitem{Muller2026} S. M\"uller and S. \v Sebek,
++Weighted-threshold Coupon Collection,
++\href{https://arxiv.org/abs/2607.08551}{arXiv:2607.08551} (2026).
++
+ \bibitem{Organick2018}
+ L. Organick et al.,
+ ``Random access in large-scale DNA data storage,''
+ \emph{Nature Biotechnology}, vol. 36, pp. 242--248, 2018.
+ 
+-\bibitem{Prekopa1973}
+-A. Pr\'ekopa,
+-``On logarithmic concave measures and functions,''
+-\emph{Acta Scientiarum Mathematicarum}, vol. 34, pp. 335--343, 1973.
++\bibitem{Segura2014} J. Segura,
++Monotonicity properties and bounds for the chi-square and gamma distributions,
++\href{https://arxiv.org/abs/1406.6106}{arXiv:1406.6106} (2014).
++
++\bibitem{SunZhang2004} L. Sun and X. Zhang,
++Stochastic Comparisons of Order Statistics from Gamma Distributions,
++\emph{Chinese Journal of Applied Probability and Statistics} 20 (2004), 404--408.
+ 
+ \bibitem{YazdiGabrysMilenkovic2017}
+ S. M. H. T. Yazdi, R. Gabrys, and O. Milenkovic,
+@@ -3613,4 +4101,6 @@
+ 
+ \end{thebibliography}
+ 
++
++
+ \end{document}

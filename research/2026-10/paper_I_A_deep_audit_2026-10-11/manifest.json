@@ -1,0 +1,17 @@
+{
+  "audit_commit": "471e88fbf383095f79b5884717b20c676a3fd18b",
+  "files": {
+    "paper_I_A_deep_audit_2026-10-11.md": {
+      "bytes": 22003,
+      "sha256": "efe52796ef2b13231bd27f6b1ce88b57e2b176deff0cc06b37a660097d44b9ac"
+    },
+    "paper_I_A_independent_checks.json": {
+      "bytes": 1916,
+      "sha256": "a20e7105eb88072783fe1d95f74622ceb96b8fd3b9861e99d4719e37739100a9"
+    },
+    "paper_I_A_independent_checks.py": {
+      "bytes": 12339,
+      "sha256": "351e20af480bfa75e6d1ed0e3f1f3e46198b383a19dfcf73c494be9a16dd0d19"
+    }
+  }
+}

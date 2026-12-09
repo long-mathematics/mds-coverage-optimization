@@ -1,0 +1,45 @@
+{
+  "baseline_commit": "d5a8b96201785a02fb93b0cc93ba6a658c55345a",
+  "scope": "Localized first-audit corrections; not a deeper audit or formal proof",
+  "manuscripts": [
+    {
+      "source": "gamma_mds_active_uniform.tex",
+      "source_sha256": "a16b7f2a8533250bc6803b6b2b3056be368cf52534bd526d4ef9503855b172d0",
+      "statement_count": 20,
+      "changed_statement_labels": [],
+      "preserved_statement_count": 20,
+      "proof_blocks_changed": []
+    },
+    {
+      "source": "terminal_cloud_staircase.tex",
+      "source_sha256": "0a3e893d909f0684be1c35acddd55378b4ad19ee046469c32457629845829472",
+      "statement_count": 15,
+      "changed_statement_labels": [
+        "thm:poissonized-identity",
+        "thm:dp",
+        "thm:depoissonization",
+        "thm:random-environment",
+        "thm:annealed-jensen",
+        "thm:plugin"
+      ],
+      "preserved_statement_count": 9,
+      "proof_blocks_changed": [
+        6,
+        8
+      ]
+    }
+  ],
+  "frozen_v30_sha256": "b02adfe4de5352b20edc27420692f272f06e5503180e506eb9538ca680e3eda3",
+  "local_validation": {
+    "make_test": "passed",
+    "make_pdf": "passed",
+    "make_check": "passed",
+    "new_regression_tests": 5,
+    "local_pdf_pages": [
+      21,
+      14
+    ],
+    "principal_extremal_proofs": "unchanged",
+    "pdf_visual_review": "Paper I page 12; Paper II pages 2 and 8-14"
+  }
+}

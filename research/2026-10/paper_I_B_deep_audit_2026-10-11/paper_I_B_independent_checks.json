@@ -1,0 +1,47 @@
+{
+  "commit": "471e88fbf383095f79b5884717b20c676a3fd18b",
+  "scope": "finite independent diagnostics; not proof",
+  "symbolic_density_ratio_curvature_residual": "0",
+  "quantile_ratio_checks": {
+    "cases": 5000,
+    "failures": [],
+    "minimum_positive_derivative": 0.0002080209618355866,
+    "minimum_case": {
+      "k": 2,
+      "q": 17,
+      "r": 18,
+      "tau": 1.0010622260947577,
+      "u": 0.007976333710411097,
+      "ratio": 1.0016754281496134
+    }
+  },
+  "real_support_log_concavity_checks": {
+    "attempted": 1000,
+    "usable": 916,
+    "failures": [],
+    "minimum_positive_gap": "1.09415753111509397913426308757e-29",
+    "minimum_gap_case": {
+      "k": 3,
+      "q0": "14.578668029332514",
+      "q1": "14.680948914431009904",
+      "q2": "15.768477648844685",
+      "tau": "1.0018308934937944082",
+      "M": "77.86441108702437541",
+      "theta": "0.08911387089631286"
+    }
+  },
+  "leading_coefficient_tie_checks": {
+    "pairs": 90,
+    "budgets_per_pair": 7,
+    "failures": [],
+    "minimum_positive_logit_advantage": "8.10275522987879145680325340075e-11",
+    "minimum_case": {
+      "k": 2,
+      "q": 9,
+      "r": 10,
+      "tau": "1.058952444950540606654348",
+      "M": "1.0e-8"
+    }
+  },
+  "all_checks_passed": true
+}

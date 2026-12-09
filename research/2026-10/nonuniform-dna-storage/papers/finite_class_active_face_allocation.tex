@@ -1,0 +1,1355 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+\allowdisplaybreaks
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\calS}{\mathcal{S}}
+\newcommand{\calR}{\mathcal{R}}
+\newcommand{\calD}{\mathcal{D}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\calC}{\mathcal{C}}
+\newcommand{\calT}{\mathcal{T}}
+\newcommand{\lam}{\lambda}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\,d}
+\DeclareMathOperator{\argmax}{arg\,max}
+\DeclareMathOperator{\argmin}{arg\,min}
+
+\title{Active-Face Allocation Principles for Threshold Recovery and DNA Storage\\
+\large Research notes with complete proofs, mechanisms, and next directions}
+\author{Working research memorandum}
+\date{May 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+These notes collect a set of active-face allocation principles that arose from threshold recovery questions in DNA storage and related extremality problems.  The main completed results are: (i) a separable two-point collapse theorem implying active-uniform minimizers; (ii) a universal two-coordinate pivotality decomposition for monotone recovery rules; (iii) classwise uniformization theorems for single-hit dropout and more general curve classes; and (iv) a nontrivial unequal-rate \(2+1\), \(k=2\) two-read MDS theorem, strengthened to arbitrary strictly log-concave outside failure curves.  The last theorem is proved by constructing an explicit feasible negative second-variation direction at every asymmetric interior critical point.  We also record methodological devices that have repeatedly appeared in these problems: radial monotonicity, MLR/covariance sign arguments, hazard coordinates, max-min equalization, pair collapse, pivotality decompositions, Schur-complement/envelope reductions, Maddocks-type branch stability intuition, and positive Taylor-remainder certificates.  The final sections also place these results in relation to our earlier exchangeable MDS active-uniform theorem, formulate conjectural finite-class extensions, and give a research roadmap for applications to MDS-coded DNA storage.
+\end{abstract}
+
+\tableofcontents
+
+\section{Purpose and status of these notes}
+
+The aim of these notes is twofold.  First, they give a rigorous account of the results that are now proved.  Second, they preserve the mechanisms, failed proof attempts, and promising generalizations that may be useful in the next stages of the project.
+
+The organizing principle is the following.
+\[
+\boxed{\text{Discover the active face, then equalize the correct marginal object on that face.}}
+\]
+In symmetric allocation problems, equalized marginal objects often become literal equal allocations.  In asymmetric problems, as in Kelly wagering or class-dependent DNA storage, equalized marginal objects need not imply equal stakes or equal class budgets.  Nevertheless, the same active-set/KKT geometry remains.
+
+\subsection*{Completed results}
+
+The following results are proved in these notes.
+\begin{enumerate}[label=(\roman*)]
+\item A general separable allotment theorem: a two-point collapse property forces active-uniform minimizers.
+\item A universal same-orbit pair-slice decomposition for monotone recovery rules.
+\item A classwise uniformization theorem when \(\phi\) is log-concave and \(1-\phi\) is log-convex.
+\item A finite-class single-hit dropout theorem, including the MDS binomial reduction.
+\item A strengthened unequal-rate \(2+1\), \(k=2\), two-read theorem with arbitrary strictly log-concave outside failure curve.
+\item The corresponding \(2+1\) theorem for all three thresholds \(k=1,2,3\).
+\end{enumerate}
+We also record, for context and continuity, the earlier fully exchangeable MDS active-uniform theorem from our companion MDS work.  That theorem is not reproved here; the present notes explain how the same active-face idea begins to survive in partially exchangeable and unequal-rate settings.
+
+\subsection*{Conjectural material}
+
+The finite-class two-read MDS orbit-active-uniform theorem remains open.  It is stated as a conjecture in Section~\ref{sec:roadmap}.  All conjectural statements are labeled as such.
+
+\subsection*{Application context}
+
+DNA storage systems are not homogeneous.  Molecular bias, oligo copy unevenness, PCR amplification bias, and random-access constraints have all appeared in the experimental and engineering literature; see, for example, Church--Gao--Kosuri \cite{Church2012}, Goldman et al. \cite{Goldman2013}, Grass et al. \cite{Grass2015}, Erlich--Zielinski \cite{Erlich2017}, Organick et al. \cite{Organick2018}, and Chen--Takahashi--Organick et al. \cite{Chen2020}.  The finite-class allocation viewpoint is intended to model empirical reliability classes such as synthesis batches, GC-content strata, amplification classes, degradation classes, or read-depth classes.
+
+\section{Notation}
+
+Throughout, allocations are nonnegative.  A typical simplex is
+\[
+\Delta_M^{(n)}=\{\lambda\in[0,\infty)^n:\sum_{i=1}^n\lambda_i=M\}.
+\]
+For the two-read recovery curve we use
+\[
+D(t)=e^{-t}(1+t),\qquad \phi(t)=1-D(t)=1-e^{-t}(1+t),
+\]
+so
+\[
+D'(t)=-t e^{-t},\qquad D''(t)=(t-1)e^{-t},\qquad \phi'(t)=t e^{-t}.
+\]
+We write
+\[
+\psi(t):=-D'(t)=t e^{-t}.
+\]
+The failure hazard of \(D\) is
+\[
+h(t)=-\frac{D'(t)}{D(t)}=\frac{t}{1+t}.
+\]
+All logarithms are natural.
+
+\section{The general allotment theorem}
+\label{sec:allotment}
+
+This section isolates the separable mechanism.  It is the cleanest theorem in the notes and should be viewed as the formal version of the ``general allotment principle.''  Historically, the broader point was prompted by Claude's observation that the terminal-cloud active-uniform result was not merely a DNA-storage fact but a reusable allocation principle.  The theorem and proof below are the extracted mathematical statement.
+
+\begin{theorem}[Two-point collapse implies active-uniform minimizers]
+\label{thm:allotment}
+Let \(f:[0,M]\to\R\) be continuous and let
+\[
+F(\lambda)=\sum_{i=1}^n f(\lambda_i),\qquad \lambda\in\Delta_M^{(n)}.
+\]
+Assume that for every \(S\in[0,M]\) and every \(a\in[0,S]\),
+\begin{equation}
+\label{eq:two-point-collapse}
+f(a)+f(S-a)\ge
+\min\{f(0)+f(S),\,2f(S/2)\}.
+\end{equation}
+Then \(F\) has a minimizer that is uniform on its active support.  That is, for some \(q\in\{1,\dots,n\}\), a minimizer has the form
+\[
+\lambda_i=\begin{cases}
+M/q,& i\in A,\\
+0,& i\notin A,
+\end{cases}
+\qquad |A|=q.
+\]
+Consequently,
+\begin{equation}
+\label{eq:finite-support-search}
+\min_{\lambda\in\Delta_M^{(n)}}\sum_{i=1}^n f(\lambda_i)
+=
+\min_{1\le q\le n}\{(n-q)f(0)+qf(M/q)\}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Since \(\Delta_M^{(n)}\) is compact and \(F\) is continuous, minimizers exist.  Among all minimizers, choose one, say \(\lambda\), with the maximum possible number of zero coordinates.  Among those, choose \(\lambda\) minimizing
+\[
+\sum_{i=1}^n \lambda_i^2.
+\]
+We show that all positive coordinates of \(\lambda\) are equal.
+
+Take any two coordinates \(i,j\).  Put
+\[
+S=\lambda_i+\lambda_j.
+\]
+All other coordinates being fixed, condition \eqref{eq:two-point-collapse} says that replacing \((\lambda_i,\lambda_j)\) by one of
+\[
+(0,S),\qquad (S/2,S/2),\qquad (S,0)
+\]
+does not increase \(F\).  Since \(\lambda\) is already a global minimizer, any such nonincreasing replacement is again a global minimizer.
+
+Now suppose \(\lambda_i,\lambda_j>0\) and \(\lambda_i\ne\lambda_j\).  An endpoint replacement, if nonincreasing, would create an additional zero coordinate and hence contradict the maximal choice of the zero set.  The midpoint replacement, if nonincreasing, would preserve the zero set and would strictly reduce
+\[
+\lambda_i^2+
+\lambda_j^2
+\]
+because
+\[
+2(S/2)^2<\lambda_i^2+
+\lambda_j^2
+\]
+whenever \(\lambda_i+\lambda_j=S\) and \(\lambda_i\ne\lambda_j\).  This contradicts the choice of \(\lambda\) as having minimal square norm among minimizers with maximal zero set.
+
+Therefore no two positive coordinates of \(\lambda\) are unequal.  If there are \(q\) positive coordinates, they all equal \(M/q\).  This proves the active-uniform form.  Substituting this form gives \eqref{eq:finite-support-search}.
+\end{proof}
+
+\begin{remark}[Why this is not Schur convexity]
+Theorem~\ref{thm:allotment} is weaker and more targeted than Schur convexity.  Schur convexity controls every Robin Hood transfer; see Marshall--Olkin--Arnold \cite{MarshallOlkinArnold}.  The allotment theorem only requires the special two-point collapse \eqref{eq:two-point-collapse}.  This matters because the terminal-cloud functions that motivated the theorem may fail ordinary Jensen convexity while still satisfying enough pairwise radial structure to force active-uniformity.
+\end{remark}
+
+\section{Universal two-coordinate reduction for monotone recovery rules}
+\label{sec:pivotality}
+
+The next lemma is the basic reliability reduction.  It applies beyond MDS.  It is a finite coherent-system calculation in the spirit of classical reliability theory \cite{BarlowProschan}.
+
+\begin{definition}
+A recovery family \(\calR\subseteq 2^{[n]}\) is \emph{monotone} if
+\[
+S\in\calR,\\quad S\subseteq T
+\quad\Longrightarrow\quad
+T\in\calR.
+\]
+A recovered set \(S\) is decodable precisely when \(S\in\calR\).
+\end{definition}
+
+Suppose the coordinates are partitioned into classes
+\[
+[n]=C_1\sqcup\cdots\sqcup C_d,
+\]
+and \(\calR\) is invariant under permutations inside each class.  For \(i\in C_c\), let
+\[
+B_i\sim \operatorname{Bernoulli}(\phi_c(\lambda_i))
+\]
+independently.
+
+\begin{lemma}[Universal same-orbit pair slice]
+\label{lem:universal-pair-slice}
+Fix two coordinates \(i,j\) in the same class.  Put
+\[
+\lambda_i=a,
+\qquad
+\lambda_j=S-a,
+\]
+and hold every other allocation fixed.  Let
+\[
+p=\phi(a),\qquad q=\phi(S-a)
+\]
+for the common class curve.  Then the success probability as a function of \(a\) has the form
+\begin{equation}
+\label{eq:pair-slice-C-A-B}
+H_S(a)=C+A\{p+q-pq\}+Bpq,
+\end{equation}
+where \(A,B,C\ge0\) depend on the outside coordinates but not on \(a\).
+\end{lemma}
+
+\begin{proof}
+Let \(T\subseteq[n]\setminus\{i,j\}\) be the recovered set outside the pair.  For a fixed \(T\), define
+\[
+f_T(\epsilon_i,\epsilon_j)
+=
+\ind_{\{T\cup\{\ell:\epsilon_\ell=1\}\in\calR\}},
+\qquad
+\epsilon_i,\epsilon_j\in\{0,1\}.
+\]
+Monotonicity gives
+\[
+f_T(0,0)\le f_T(1,0)\le f_T(1,1),
+\qquad
+f_T(0,0)\le f_T(0,1)\le f_T(1,1).
+\]
+Same-class symmetry gives
+\[
+f_T(1,0)=f_T(0,1).
+\]
+Therefore the vector
+\[
+(f_T(0,0),f_T(1,0),f_T(0,1),f_T(1,1))
+\]
+can only be one of
+\[
+(1,1,1,1),\quad (0,1,1,1),\quad (0,0,0,1),\quad (0,0,0,0).
+\]
+These four cases mean, respectively: the outside set is already successful; one of the pair suffices; both pair coordinates are needed; even both do not suffice.
+
+Let \(C\) be the probability of the first case, \(A\) the probability of the second case, and \(B\) the probability of the third case.  Conditional on the second case, the pair succeeds with probability
+\[
+p+q-pq.
+\]
+Conditional on the third case, it succeeds with probability
+\[
+pq.
+\]
+Averaging over outside sets gives \eqref{eq:pair-slice-C-A-B}.
+\end{proof}
+
+\begin{remark}[MDS specialization]
+For an \((n,k)\) MDS rule, success is \(\sum_i B_i\ge k\).  If
+\[
+R=\sum_{\ell\ne i,j} B_\ell,
+\]
+then
+\[
+A=\Prob(R=k-1),\qquad B=\Prob(R=k-2).
+\]
+Thus \(A\) is one-success pivotality and \(B\) is two-success pivotality.
+\end{remark}
+
+
+\section{Relation to the earlier exchangeable MDS active-uniform theorem}
+\label{sec:earlier-mds}
+
+The results in these notes should be read as a continuation of our earlier work on non-uniform MDS allocation.  In the fully exchangeable model, all strands share the same recovery curve,
+\[
+B_i\sim \operatorname{Bernoulli}(\phi(\lambda_i)),\qquad i=1,\dots,n,
+\]
+and MDS decoding succeeds when
+\[
+\sum_{i=1}^n B_i\ge k.
+\]
+Our earlier active-uniform MDS theorem asserts that, under the hypotheses of that work, an optimizer may be chosen in the form
+\[
+\lambda_i=
+\begin{cases}
+M/q,& i\in A,\\
+0,& i\notin A,
+\end{cases}
+\qquad |A|=q.
+\]
+Thus the non-uniformity in the exchangeable theorem is \emph{support non-uniformity}: some strands may be sacrificed, but all active strands receive the same allocation.
+
+\begin{remark}[Why the present notes are a genuine extension]
+The exchangeable theorem can be interpreted as a global symmetry result: once the active support is known, all active coordinates are interchangeable.  The unequal-rate theorem in Section~\ref{sec:two-plus-one} is different.  There the outside coordinate has a different response curve, so full exchangeability is broken.  The theorem nevertheless proves that two coordinates in the same class cannot be positive and unequal at an optimum.  This is the first local proof of the orbit-active-uniform principle in a genuinely asymmetric environment.
+\end{remark}
+
+\begin{remark}[Three types of non-uniformity]
+It is useful to distinguish three phenomena.
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Arbitrary within-class non-uniformity}, such as \(0<a<b\) for two active same-class coordinates.  The theorems here rule this out in the proved \(2+1\) setting.
+\item \emph{Support non-uniformity}, where some coordinates are inactive and the surviving coordinates are equalized on the active face.
+\item \emph{Class-level non-uniformity}, where different empirical reliability classes receive different budgets.  This is expected and is essential in DNA-storage applications.
+\end{enumerate}
+The finite-class conjectures in Section~\ref{sec:dna} combine the last two effects: allocations should be active-uniform within each class, but not globally uniform across classes.
+\end{remark}
+
+The conceptual bridge is the active-face principle:
+\[
+\boxed{\text{discover the active support, then equalize the appropriate shadow object on that support.}}
+\]
+In the fully exchangeable MDS theorem, shadow equalization becomes literal equality of all active allocations.  In the finite-class setting, it should become equality only within active coordinates belonging to the same class.  In the wagering problems discussed in Section~\ref{sec:methods}, the same KKT geometry appears as shadow-price equalization without literal stake-uniformity.
+
+\section{Equalization-only regimes}
+
+Let \(\phi\) be a recovery curve and put \(D=1-\phi\).  For a same-class pair with mass \(S\), define
+\[
+U_S(a)=\phi(a)+\phi(S-a)-\phi(a)\phi(S-a)
+=1-D(a)D(S-a),
+\]
+\[
+V_S(a)=\phi(a)\phi(S-a).
+\]
+Here \(U_S\) is the probability that at least one coordinate in the pair succeeds, and \(V_S\) is the probability that both succeed.
+
+\begin{theorem}[A curve-class sufficient condition for classwise averaging]
+\label{thm:curve-class}
+Assume \(\phi:[0,\infty)\to[0,1]\) is positive on \((0,\infty)\), log-concave on \((0,\infty)\), and \(D=1-\phi\) is log-convex.  Then for every \(S>0\), both \(U_S\) and \(V_S\) are maximized at \(S/2\).  Consequently, for any monotone recovery family symmetric within classes, averaging any same-class pair weakly improves the success probability.
+\end{theorem}
+
+\begin{proof}
+First,
+\[
+V_S(a)=\phi(a)\phi(S-a).
+\]
+Since \(\log\phi\) is concave,
+\[
+\log V_S(a)=\log\phi(a)+\log\phi(S-a)
+\]
+is a symmetric concave function of \(a\), hence is maximized at \(S/2\).
+
+Second,
+\[
+U_S(a)=1-D(a)D(S-a).
+\]
+Since \(\log D\) is convex,
+\[
+\log D(a)+\log D(S-a)
+\]
+is symmetric and convex in \(a\), hence minimized at \(S/2\).  Therefore \(D(a)D(S-a)\) is minimized at \(S/2\), and \(U_S\) is maximized at \(S/2\).
+
+By Lemma~\ref{lem:universal-pair-slice}, every same-class pair slice is a nonnegative linear combination of \(U_S\) and \(V_S\), plus a constant.  Hence pairwise averaging weakly improves success.  Repeated pairwise averaging and continuity give classwise uniformization.
+\end{proof}
+
+\begin{corollary}[Single-hit dropout]
+\label{cor:single-hit}
+For
+\[
+\phi_c(\lambda)=1-e^{-\beta_c\lambda},\qquad \beta_c>0,
+\]
+classwise averaging weakly improves success for every monotone within-class symmetric recovery rule.
+\end{corollary}
+
+\begin{proof}
+For \(u=\beta_c\lambda\),
+\[
+\log(1-e^{-u})
+\]
+has second derivative
+\[
+-\frac{e^u}{(e^u-1)^2}<0,
+\]
+so \(\phi_c\) is log-concave.  Also
+\[
+1-\phi_c(\lambda)=e^{-\beta_c\lambda}
+\]
+has linear logarithm and is log-convex.  Apply Theorem~\ref{thm:curve-class}.
+\end{proof}
+
+\begin{corollary}[Finite-class MDS single-hit reduction]
+Suppose \([n]=C_1\sqcup\cdots\sqcup C_d\), \(|C_c|=n_c\), and
+\[
+B_i\sim\operatorname{Bernoulli}(1-e^{-\beta_c\lambda_i}),\qquad i\in C_c.
+\]
+For an \((n,k)\) MDS decoder, success is \(\sum_i B_i\ge k\).  If the total budget is \(\sum_i\lambda_i=M\), then the optimization reduces to
+\[
+\max_{M_c\ge0,\ \sum_cM_c=M}
+\Prob\left(
+\sum_{c=1}^d \operatorname{Binomial}\left(n_c,1-e^{-\beta_cM_c/n_c}\right)\ge k
+\right).
+\]
+\end{corollary}
+
+\begin{proof}
+By Corollary~\ref{cor:single-hit}, for any fixed class budget
+\[
+M_c=\sum_{i\in C_c}\lambda_i,
+\]
+classwise uniformization weakly improves success.  Under classwise uniformization, the class-\(c\) successes are binomial with parameters
+\[
+\left(n_c,1-e^{-\beta_cM_c/n_c}\right).
+\]
+Independence across coordinates gives the displayed reduced problem.
+\end{proof}
+
+\begin{remark}[Why two-read recovery is harder]
+For the two-read curve
+\[
+\phi(t)=1-e^{-t}(1+t),
+\]
+we have
+\[
+D(t)=1-\phi(t)=e^{-t}(1+t),
+\]
+and
+\[
+\log D(t)=-t+\log(1+t),
+\qquad
+(\log D)''(t)=-\frac{1}{(1+t)^2}<0.
+\]
+Thus \(D\) is log-concave, not log-convex.  Therefore the equalization-only theorem does not apply.  In fact, for two-read recovery, the one-success term \(U_S\) can favor concentration/deactivation, while the two-success term \(V_S\) favors equalization.
+\end{remark}
+
+\section{The unequal-rate \texorpdfstring{\(2+1\), \(k=2\)}{2+1, k=2} two-read theorem}
+\label{sec:two-plus-one}
+
+This is the main technical result.  We prove it in a strengthened form.  The outside coordinate need not have the same two-read curve; it only needs a strictly log-concave failure curve.
+
+\subsection{Statement}
+
+\begin{theorem}[Two-read same-class pair with arbitrary log-concave outside failure]
+\label{thm:general-outside}
+Let
+\[
+D(t)=e^{-t}(1+t),\qquad \phi(t)=1-D(t).
+\]
+Let \(Z:[0,\infty)\to(0,1]\) be \(C^2\), strictly decreasing, \(Z(0)=1\), and strictly log-concave:
+\begin{equation}
+\label{eq:Z-log-concave}
+(\log Z)''(c)<0,
+\end{equation}
+or equivalently
+\begin{equation}
+\label{eq:Z-second-bound}
+Z''(c)<\frac{Z'(c)^2}{Z(c)}.
+\end{equation}
+For \(a,b,c\ge0\), define
+\[
+x=D(a),\qquad y=D(b),\qquad z=Z(c),
+\]
+and
+\begin{equation}
+\label{eq:G-abc}
+G(a,b,c)=xy+xz+yz-2xyz.
+\end{equation}
+On the simplex \(a+b+c=M\), the function \(G\) has no asymmetric interior local minimum with \(0<a<b\) or \(0<b<a\).  Hence every global minimizer of \(G\) satisfies
+\[
+a=b\qquad\text{or}\qquad a=0\qquad\text{or}\qquad b=0.
+\]
+Equivalently, the success probability
+\[
+\calS=1-G
+\]
+has a global maximizer with that same active-uniform/deactivated form.
+\end{theorem}
+
+\begin{corollary}[Unequal-rate two-read MDS theorem]
+\label{cor:unequal-rate}
+Let
+\[
+\phi(t)=1-e^{-t}(1+t).
+\]
+For \(M>0\), \(\gamma>0\), and \(a+b+c=M\), put
+\[
+p=\phi(a),\qquad q=\phi(b),\qquad r=\phi(\gamma c).
+\]
+The \(k=2\) MDS success probability
+\[
+\calS(a,b,c)=pq+pr+qr-2pqr
+\]
+has a maximizer satisfying
+\[
+a=b\qquad\text{or}\qquad a=0\qquad\text{or}\qquad b=0.
+\]
+\end{corollary}
+
+\begin{proof}
+Take
+\[
+Z(c)=D(\gamma c)=e^{-\gamma c}(1+\gamma c).
+\]
+Then
+\[
+\log Z(c)=-\gamma c+\log(1+\gamma c),
+\]
+and
+\[
+(\log Z)''(c)=-\frac{\gamma^2}{(1+\gamma c)^2}<0.
+\]
+Apply Theorem~\ref{thm:general-outside}.
+\end{proof}
+
+\subsection{Boundary analysis}
+
+We first settle the boundary cases.
+
+\begin{lemma}[Boundary minimizers]
+\label{lem:boundary}
+Let \(G\) be as in Theorem~\ref{thm:general-outside}.  Any boundary global minimizer of \(G\) satisfies
+\[
+a=b\qquad\text{or}\qquad a=0\qquad\text{or}\qquad b=0.
+\]
+\end{lemma}
+
+\begin{proof}
+If \(a=0\) or \(b=0\), the conclusion is immediate.  The only remaining boundary face is \(c=0\) with \(a,b>0\).  Since \(Z(0)=1\), we have \(z=1\).  Then
+\[
+G=xy+x+y-2xy=x+y-xy=1-\phi(a)\phi(b).
+\]
+Thus minimizing \(G\) on \(a+b=M\) is equivalent to maximizing
+\[
+\phi(a)\phi(M-a).
+\]
+We compute
+\[
+\phi'(t)=t e^{-t},\qquad \phi''(t)=(1-t)e^{-t}.
+\]
+Hence
+\[
+(\log\phi)''(t)
+=\frac{\phi(t)\phi''(t)-\phi'(t)^2}{\phi(t)^2}
+=\frac{e^{-t}(1-t-e^{-t})}{\phi(t)^2}<0
+\]
+for \(t>0\), because \(e^{-t}>1-t\).  Thus \(\log\phi\) is strictly concave, and
+\[
+a\mapsto \log\phi(a)+\log\phi(M-a)
+\]
+is strictly concave and symmetric about \(M/2\).  Its unique maximum is \(a=b=M/2\).
+\end{proof}
+
+\subsection{Interior KKT equations and pair branch}
+
+Assume, for contradiction, that \(G\) has an asymmetric interior local minimum with
+\[
+0<a<b,
+\qquad
+c>0.
+\]
+Let
+\[
+\rho=b-a>0.
+\]
+Set
+\[
+\psi(t)=t e^{-t}=-D'(t),
+\qquad
+\chi(c)=-Z'(c)>0.
+\]
+The partial derivatives of \(G\) are
+\[
+G_x=y+z-2yz,
+\qquad
+G_y=x+z-2xz,
+\qquad
+G_z=x+y-2xy.
+\]
+Since
+\[
+x_a=-\psi(a),\qquad y_b=-\psi(b),\qquad z_c=-\chi(c),
+\]
+the interior constrained KKT equations are
+\begin{equation}
+\label{eq:KKT-general-Z}
+\psi(a)(y+z-2yz)
+=
+\psi(b)(x+z-2xz)
+=
+\chi(c)(x+y-2xy).
+\end{equation}
+
+\begin{lemma}[Pair branch]
+\label{lem:pair-branch}
+At any asymmetric interior critical point with \(0<a<b\), the outside failure level \(z\) satisfies
+\begin{equation}
+\label{eq:zeta-formula}
+z=\frac{\rho}{e^a\{a(e^\rho-1)-\rho\}+2\rho}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Put
+\[
+A=e^a,
+\qquad
+R=e^\rho.
+\]
+Then
+\[
+x=\frac{1+a}{A},
+\qquad
+k:=\frac{y}{x}=\frac{1+a+\rho}{(1+a)R},
+\]
+and
+\[
+m:=\frac{\psi(b)}{\psi(a)}=\frac{a+\rho}{aR}.
+\]
+A direct calculation gives
+\begin{equation}
+\label{eq:m-minus-k}
+m-k=\frac{\rho}{a(1+a)R}>0.
+\end{equation}
+The first equality in \eqref{eq:KKT-general-Z} is
+\[
+y+z-2yz=m(x+z-2xz).
+\]
+Using \(y=kx\), this becomes
+\[
+kx+z(1-2kx)=mx+mz(1-2x).
+\]
+Solving for \(z\) gives
+\[
+z=\frac{x(m-k)}{1-m+2x(m-k)}.
+\]
+Substituting the displayed formulas for \(x,m,k\) yields \eqref{eq:zeta-formula}.
+\end{proof}
+
+\subsection{The negative direction}
+
+We now construct a feasible tangent direction with negative second variation.
+
+Let
+\begin{equation}
+\label{eq:d-def}
+d=1-m+2x(m-k).
+\end{equation}
+Since \(z=x(m-k)/d\), and since \(z>0\), \(x>0\), and \(m-k>0\), we have
+\[
+d>0.
+\]
+Define
+\begin{equation}
+\label{eq:F-def}
+F=\frac{\psi(a)^2}{d}>0.
+\end{equation}
+Let \(H=\nabla^2G(a,b,c)\) be the ordinary Hessian in the variables \((a,b,c)\).  The constraint tangent plane is
+\[
+\calT=\{v\in\R^3:v_a+v_b+v_c=0\}.
+\]
+An interior constrained local minimum requires \(v^THv\ge0\) for every \(v\in\calT\).  We will find a vector \(v\in\calT\) with \(v^THv<0\).
+
+The only place the outside curve enters the Hessian comparison is the \(cc\)-entry.  From \eqref{eq:Z-second-bound},
+\[
+H_{cc}=Z''(c)G_z<\frac{Z'(c)^2}{Z(c)}G_z=\frac{\chi(c)^2}{z}G_z.
+\]
+Let
+\[
+\lambda=\chi(c)G_z.
+\]
+Then
+\begin{equation}
+\label{eq:Hcc-bound}
+H_{cc}<\frac{\lambda^2}{zG_z}.
+\end{equation}
+Let \(H^+\) be the matrix obtained from \(H\) by replacing only \(H_{cc}\) by the larger quantity on the right side of \eqref{eq:Hcc-bound}.  Then for every vector with nonzero \(c\)-component,
+\[
+v^THv<v^TH^+v.
+\]
+
+The following algebra lemma records the normalized entries of \(H^+\).  It is included in full because these entries are the delicate part of the proof.
+
+\begin{lemma}[Normalized Hessian entries]
+\label{lem:normalized-H}
+With \(x,k,m,d,F\) as above, the entries of \(H^+\) satisfy
+\[
+\frac{H^+_{aa}}F
+=
+m(1-k)\frac{a^2-1}{a^2},
+\]
+\[
+\frac{H^+_{bb}}F
+=
+m(1-k)\frac{(a+\rho-1)(a+1)}{a(a+\rho)},
+\]
+\[
+\frac{H^+_{ab}}F
+=
+m(1-m),
+\]
+\[
+\frac{H^+_{ac}}F
+=
+m(1-k)\frac{1-2kx}{1+k-2kx},
+\]
+\[
+\frac{H^+_{bc}}F
+=
+m^2(1-k)\frac{1-2x}{1+k-2kx},
+\]
+\[
+\frac{H^+_{cc}}F
+=
+m^2\frac{(1-k)^2}{(1+k-2kx)(m-k)}.
+\]
+\end{lemma}
+
+\begin{proof}
+We first note three identities.  Since
+\[
+G_x=y+z-2yz=kx+z(1-2kx),
+\]
+\[
+G_y=x+z-2xz=x+z(1-2x),
+\]
+and \(z=x(m-k)/d\), direct substitution gives
+\begin{equation}
+\label{eq:d-Gx-Gy}
+dG_x=xm(1-k),
+\qquad
+dG_y=x(1-k).
+\end{equation}
+Also
+\begin{equation}
+\label{eq:Gz-x}
+G_z=x+y-2xy=x(1+k-2kx).
+\end{equation}
+
+The second derivatives are
+\[
+H_{aa}=D''(a)G_x,
+\qquad
+H_{bb}=D''(b)G_y,
+\]
+\[
+H_{ab}=\psi(a)\psi(b)(1-2z),
+\]
+\[
+H_{ac}=\psi(a)\chi(c)(1-2y),
+\qquad
+H_{bc}=\psi(b)\chi(c)(1-2x),
+\]
+and
+\[
+H^+_{cc}=\frac{\lambda^2}{zG_z}.
+\]
+Using \eqref{eq:d-Gx-Gy}, \eqref{eq:Gz-x}, \(\psi(b)=m\psi(a)\), \(F=\psi(a)^2/d\), and
+\[
+1-2z=\frac{d-2x(m-k)}{d}=\frac{1-m}{d},
+\]
+gives the formulas for \(H^+_{ab}\), \(H^+_{ac}\), \(H^+_{bc}\), and \(H^+_{cc}\).
+
+For the diagonal terms, use
+\[
+D''(a)=(a-1)e^{-a},
+\qquad
+x=(1+a)e^{-a},
+\qquad
+\psi(a)^2=a^2e^{-2a},
+\]
+so
+\[
+\frac{D''(a)x}{\psi(a)^2}=\frac{a^2-1}{a^2}.
+\]
+This gives the \(aa\)-formula.  The \(bb\)-formula is the same computation with \(b=a+\rho\), together with \(y=kx\) and \(\psi(b)=m\psi(a)\).
+\end{proof}
+
+Now define
+\begin{equation}
+\label{eq:eta-def}
+\eta=\frac{m-k}{m}=\frac{\rho}{(a+\rho)(1+a)}
+\end{equation}
+and choose the feasible tangent direction
+\begin{equation}
+\label{eq:negative-direction}
+v=(-1,\ 1-\eta,\ \eta).
+\end{equation}
+Then
+\[
+v_a+v_b+v_c=-1+(1-\eta)+\eta=0.
+\]
+
+The following positivity certificate is the core algebraic lemma.
+
+\begin{lemma}[Quadratic-form certificate]
+\label{lem:Q-certificate}
+Let \(A=e^a\), \(R=e^\rho\), and
+\[
+W(a,\rho)=A\bigl((1+a)R+a+\rho+1\bigr)-2(1+a)(a+\rho+1).
+\]
+For \(v\) defined by \eqref{eq:negative-direction},
+\begin{equation}
+\label{eq:vHplusv-Q}
+v^TH^+v
+=
+-\frac{FQ(a,\rho)}{R^2a^3(1+a)^2(a+\rho)^2W(a,\rho)}.
+\end{equation}
+Moreover
+\[
+W(a,\rho)>0
+\]
+and
+\[
+Q(a,\rho)>0
+\]
+for all \(a>0\), \(\rho>0\).
+\end{lemma}
+
+\begin{proof}
+Substituting the entries of Lemma~\ref{lem:normalized-H} into \(v^TH^+v\), using \eqref{eq:eta-def}, and collecting terms gives \eqref{eq:vHplusv-Q}.  The identity is purely algebraic.  To make the sign proof independent of a black-box expansion, we give the full positivity certificate for \(Q\).
+
+First, the denominator factor \(W\) is positive.  Since \(e^a>1+a\),
+\[
+W>(1+a)\bigl((1+a)e^\rho+a+\rho+1\bigr)-2(1+a)(a+\rho+1),
+\]
+so
+\[
+W>(1+a)\{(1+a)e^\rho-a-\rho-1\}.
+\]
+But
+\[
+(1+a)e^\rho-a-\rho-1=(1+a)(e^\rho-1)-\rho>0
+\]
+because \(e^\rho-1>\rho\).  Hence \(W>0\).
+
+Now set
+\[
+U=(1+a)e^\rho-a-\rho-1>0.
+\]
+The algebraic numerator \(Q\) admits the decomposition
+\begin{equation}
+\label{eq:Q-decomp}
+Q=(e^a-a-1)\calC+(1+a)U\calL.
+\end{equation}
+Since \(e^a-a-1>0\) and \(U>0\), it remains to show \(\calC>0\) and \(\calL>0\).
+
+Define
+\[
+\Theta=e^\rho-1-\rho-\frac{\rho^2}{2}>0,
+\qquad
+\Sigma=e^\rho-1-\rho-\frac{\rho^2}{2}-\frac{\rho^3}{6}>0.
+\]
+The positivity follows from Taylor's theorem for \(e^\rho\) with positive remainder.
+
+Let
+\begin{align*}
+P={}&2a^4+4a^3\rho+2a^3+3a^2\rho^2+3a^2\rho+a\rho^3+3a\rho^2+\rho^3.
+\end{align*}
+Every coefficient of \(P\) is positive.  The first factor is
+\begin{align*}
+\calL={}&
+\frac{\rho^2}{2}
+\Bigl(
+2a^5+4a^4\rho+3a^3\rho^2+a^3\rho+a^2\rho^3+4a^2\rho^2+5a^2\rho\\
+&\hspace{1.2in}+2a\rho^3+5a\rho^2+\rho^3
+\Bigr)
++\Theta(1+a)P.
+\end{align*}
+All coefficients displayed are positive, and \(\Theta>0\), so \(\calL>0\).
+
+For \(\calC\), define two positive-coefficient polynomials
+\begin{align*}
+C_0={}&
+2a^6\rho^3+12a^6\rho^2+18a^6\rho+24a^6
++4a^5\rho^4+30a^5\rho^3+48a^5\rho^2+54a^5\rho \\
+&+3a^4\rho^5+29a^4\rho^4+63a^4\rho^3+75a^4\rho^2+54a^4\rho+72a^4 \\
+&+a^3\rho^6+15a^3\rho^5+61a^3\rho^4+131a^3\rho^3
++246a^3\rho^2+378a^3\rho+240a^3 \\
+&+3a^2\rho^6+27a^2\rho^5+96a^2\rho^4+255a^2\rho^3
++495a^2\rho^2+540a^2\rho+180a^2 \\
+&+3a\rho^6+21a\rho^5+81a\rho^4+207a\rho^3+324a\rho^2+180a\rho \\
+&+\rho^6+6\rho^5+21\rho^4+48\rho^3+36\rho^2,
+\end{align*}
+
+\begin{align*}
+C_1={}&
+2a^5\rho^3+6a^5\rho^2+12a^5
++4a^4\rho^4+16a^4\rho^3+36a^4\rho+24a^4 \\
+&+3a^3\rho^5+16a^3\rho^4+5a^3\rho^3+42a^3\rho^2+54a^3\rho+12a^3 \\
+&+a^2\rho^6+9a^2\rho^5+15a^2\rho^4+39a^2\rho^3+54a^2\rho^2+18a^2\rho \\
+&+2a\rho^6+9a\rho^5+21a\rho^4+30a\rho^3+18a\rho^2 \\
+&+\rho^6+3\rho^5+6\rho^4+6\rho^3.
+\end{align*}
+Then
+\begin{equation}
+\label{eq:C-decomp}
+\calC=\frac{\rho^3}{36}C_0+\frac{\Sigma(1+a)}{3}C_1+
+\Sigma^2(1+a)^2P.
+\end{equation}
+Since \(C_0,C_1,P\) have positive coefficients and \(\Sigma>0\), we have \(\calC>0\).
+
+Thus \eqref{eq:Q-decomp} gives \(Q>0\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:general-outside}]
+By Lemma~\ref{lem:boundary}, boundary global minimizers have the desired form.  Suppose an interior asymmetric local minimum exists.  By symmetry, assume \(0<a<b\).  The preceding construction gives a feasible tangent vector \(v\) such that
+\[
+v^THv<v^TH^+v.
+\]
+By Lemma~\ref{lem:Q-certificate},
+\[
+v^TH^+v<0.
+\]
+Therefore
+\[
+v^THv<0.
+\]
+This contradicts the second-order necessary condition for a constrained local minimum.  Hence no asymmetric interior local minimum exists.  Compactness of the simplex gives a global minimizer, and every global minimizer must be either on the boundary forms already handled or have \(a=b\).  Since \(\calS=1-G\), the corresponding maximization statement follows.
+\end{proof}
+
+\section{The \texorpdfstring{\(2+1\)}{2+1} theorem for all thresholds}
+
+Let the two same-class coordinates be \(a,b\) and the outside coordinate have failure curve \(Z\), success curve \(1-Z\).  For the three-coordinate MDS thresholds \(k=1,2,3\), the active-uniform/deactivated conclusion holds.
+
+\begin{proposition}[The \(2+1\) theorem for \(k=1,2,3\)]
+\label{prop:2+1-all-k}
+Assume the same-class curve is two-read, \(\phi(t)=1-e^{-t}(1+t)\), and the outside failure curve \(Z\) is as in Theorem~\ref{thm:general-outside}.  For each threshold \(k\in\{1,2,3\}\), a maximizer has
+\[
+a=b\qquad\text{or}\qquad a=0\qquad\text{or}\qquad b=0.
+\]
+\end{proposition}
+
+\begin{proof}
+For \(k=2\), this is Theorem~\ref{thm:general-outside}.
+
+For \(k=1\), failure is
+\[
+D(a)D(b)Z(c).
+\]
+For fixed \(a+b=S\) and fixed \(c\), minimizing over \(a,b\) is minimizing
+\[
+D(a)D(S-a).
+\]
+Since
+\[
+\log D(t)=-t+\log(1+t)
+\]
+is strictly concave, the symmetric function
+\[
+\log D(a)+\log D(S-a)
+\]
+is concave and attains its minimum over \([0,S]\) at an endpoint.  Hence one of \(a,b\) is deactivated.
+
+For \(k=3\), success is
+\[
+\phi(a)\phi(b)(1-Z(c)).
+\]
+For fixed \(a+b=S\) and fixed \(c\), maximizing over \(a,b\) is maximizing
+\[
+\phi(a)\phi(S-a).
+\]
+As shown in Lemma~\ref{lem:boundary}, \(\log\phi\) is strictly concave; hence the symmetric concave function
+\[
+\log\phi(a)+\log\phi(S-a)
+\]
+is maximized uniquely at \(a=S/2\).  Thus \(a=b\).
+\end{proof}
+
+\section{Branch, threshold, and envelope observations}
+\label{sec:branch-observations}
+
+Although the final proof of Theorem~\ref{thm:general-outside} uses an explicit negative direction, the exploratory branch calculations remain useful for future generalizations.
+
+\subsection{The pair-critical branch}
+
+For an asymmetric pair \(0<a<b\), put \(\rho=b-a\).  The pair critical equation gives
+\[
+z=\zeta(a,\rho)=
+\frac{\rho}{e^a\{a(e^\rho-1)-\rho\}+2\rho}.
+\]
+This says that the outside failure level required to make the off-center pair split critical is explicit.
+
+\subsection{Frozen pair-stability threshold}
+
+The frozen pair-split curvature changes sign at
+\[
+a=a_*(\rho),
+\qquad
+a_*(\rho)=
+\frac{\rho(e^\rho-\rho-1)}{e^\rho(\rho-2)+\rho+2}.
+\]
+The asymptotics are
+\[
+a_*(\rho)\to 3\qquad(\rho\downarrow0),
+\]
+and
+\[
+a_*(\rho)\to 1\qquad(\rho\to\infty).
+\]
+Thus a frozen off-center pair optimum can be stable only when the smaller coordinate has crossed an activation threshold.  The full fixed-budget problem nevertheless destabilizes such points through the mixed direction \eqref{eq:negative-direction}.
+
+\subsection{Envelope and Schur-complement viewpoint}
+
+The outside-coordinate elimination considered during the proof search is also useful.  Since
+\[
+G=xy+z(x+y-2xy),
+\]
+for fixed pair variables the outside coordinate enters affinely through \(z\).  A Lagrange envelope
+\[
+H_\beta(\alpha)=\inf_{T\ge0}\{\alpha D(T)+\beta T\},
+\qquad \alpha=x+y-2xy,
+\]
+encodes the outside response.  The curvature elasticity
+\[
+-\frac{\alpha H_\beta''}{H_\beta'}
+\]
+explains why raw determinant inequalities are sharp.  This is a finite-dimensional Schur-complement idea and is close in spirit to restricted quadratic form methods and stability-through-folds arguments such as Maddocks' theorem \cite{Maddocks1987}.
+
+We did not need Maddocks' theorem for Theorem~\ref{thm:general-outside}; however, the branch/fold viewpoint may be useful in larger finite-class problems, where explicit negative directions may be harder to find.
+
+\section{Methodological themes and reusable proof devices}
+\label{sec:methods}
+
+This section records mechanisms that have appeared across these allocation, coupon, and wagering extremality problems.  Some are used in the proved theorems above; others are methodological prompts for future work.
+
+\subsection{Radial monotonicity from a symmetric point}
+
+In several uniformity problems, one can avoid full Schur convexity by studying rays
+\[
+p_i=\frac1n+\theta u_i,
+\qquad
+\sum_i u_i=0.
+\]
+The goal is to prove monotonicity in \(\theta\).  This is weaker than majorization but can still prove that the symmetric point is extremal.
+
+\subsection{MLR and covariance sign arguments}
+
+When a derivative can be expressed as a covariance under a tilted distribution, monotone likelihood ratio arguments can give its sign.  This is often cleaner than expanding derivatives directly.  The general background is connected to total positivity and variation-diminishing ideas; see Karlin \cite{Karlin1968}.
+
+\subsection{Hazard coordinates}
+
+For threshold recovery curves, the natural marginal object is often a hazard.  For
+\[
+D(t)=e^{-t}(1+t),
+\]
+the hazard is
+\[
+h(t)=\frac{t}{1+t}.
+\]
+KKT equations become shadow equalization of the form
+\[
+\text{hazard}\times\text{failure}\times\text{pivotality}=\text{common shadow}.
+\]
+This viewpoint revealed activation thresholds and suggested the mixed deactivation direction used in Theorem~\ref{thm:general-outside}.
+
+\subsection{Max-min equalization and selective majorization descent}
+
+Some objectives are optimized at uniformity even though not every averaging move improves the objective.  The valid move is often a selective contraction of the current maximum and minimum levels.  This is weaker than Schur convexity and should be viewed as a selective majorization descent.  In MDS allocation, the analogous mechanism is not pure contraction: a weak lower level may deactivate instead of being raised.
+
+\subsection{Two-point collapse}
+
+The separable theorem in Section~\ref{sec:allotment} is the cleanest version of pairwise collapse.  It applies when every two-coordinate slice can be improved by an endpoint or midpoint replacement.  It is powerful for separable terminal-cloud objectives, but it fails for frozen two-read MDS pair slices.  The MDS proof therefore needs active-face instability rather than pair collapse.
+
+\subsection{Pivotality decomposition}
+
+Lemma~\ref{lem:universal-pair-slice} is one of the most reusable tools.  Every same-orbit pair slice in a monotone recovery rule decomposes into one-success and two-success pivotality terms.  This separates the forces:
+\[
+\text{one-success pivotality favors concentration/deactivation,}
+\]
+\[
+\text{two-success pivotality favors equalization.}
+\]
+
+\subsection{Active-face KKT and reduced costs}
+
+The common principle with our place/show/WPS Kelly algorithms is:
+\[
+\text{discover support, then equalize the correct marginal object on the active face.}
+\]
+In symmetric MDS allocation, equal marginal values can force equal allocation on active strands.  In wagering, asymmetry prevents literal stake-uniformity, but the same KKT geometry appears as shadow-price equalization and reduced-cost support discovery.
+
+\subsection{Envelope elimination and Schur complements}
+
+Eliminating an active block by a Lagrange envelope often turns a complicated constrained Hessian into a reduced Hessian plus a Schur-complement correction.  This was useful in diagnosing the outside-coordinate curvature in the \(2+1\) problem.  It may be essential for larger outside modules.
+
+\subsection{Branch/fold stability}
+
+The asymmetric pair branch has a spinodal-looking threshold.  Maddocks' stability-through-folds theory \cite{Maddocks1987} suggests that stability index may sometimes be tracked along branches instead of by pointwise determinant estimates.  In these notes this is only a guiding viewpoint, not an invoked theorem.
+
+\subsection{Positive Taylor-remainder certificates}
+
+The final sign proof in Lemma~\ref{lem:Q-certificate} is a prototype.  Instead of relying on a raw expanded expression, the numerator was decomposed into positive factors and standard positive remainders:
+\[
+e^\rho-1-\rho-\frac{\rho^2}{2}>0,
+\]
+\[
+e^\rho-1-\rho-\frac{\rho^2}{2}-\frac{\rho^3}{6}>0.
+\]
+This is a robust way to prove signs of cancellation-heavy exponential polynomials.
+
+\subsection{Explicit mixed deactivation directions}
+
+The direction
+\[
+v=(-1,1-\eta,\eta),
+\qquad
+\eta=\frac{b-a}{b(1+a)},
+\]
+is the most important technical discovery in the \(2+1\) proof.  It decreases the weaker same-class coordinate and reallocates its mass partly to the stronger same-class coordinate and partly to the outside coordinate.  Future generalizations should search for analogous mixed directions into an outside block.
+
+\begin{center}
+\small
+\begin{tabular}{p{0.26\textwidth}p{0.28\textwidth}p{0.34\textwidth}}
+\toprule
+Mechanism & Typical output & Where it appeared \\
+\midrule
+Pair collapse & active-uniform support & separable allotment \\
+Radial monotonicity & uniform extremizer & coupon/sibling-type problems \\
+MLR covariance & derivative sign & radial proofs \\
+Max-min contraction & full uniformity & central moment/coupon variants \\
+Pivotality decomposition & one-success versus two-success competition & recovery rules \\
+Hazard shadows & KKT simplification & two-read MDS \\
+Active-face reduced costs & support discovery & Kelly/wagering and MDS \\
+Schur complement/envelope & block elimination & outside-coordinate analysis \\
+Positive remainder certificate & rigorous sign proof & \(2+1,k=2\) theorem \\
+Mixed deactivation direction & excludes asymmetric local minima & unequal-rate MDS \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+\section{Connections with our broader extremality programme}
+\label{sec:broader-programme}
+
+The methods collected above are not isolated to DNA storage.  They reflect a broader extremality programme running through our recent work on coupon-collector variants, sibling and marked-collection problems, central moments, and Kelly-type allocation.
+
+\paragraph{Coupon and sibling extremality.}
+The radial and MLR ideas in Section~\ref{sec:methods} are close to the mechanisms used in our uniform-extremality work for coupon-collector and sibling-type models.  In those settings, the uniform distribution is often extremal even when the most direct Schur-convexity statement is unavailable or too strong.  The useful move is to find a structured one-dimensional slice, such as a radial perturbation or a max-min contraction path, on which the derivative has a controlled sign.
+
+\paragraph{Terminal-condition flux calculus.}
+The separable allotment theorem in Section~\ref{sec:allotment} is the allocation counterpart of the terminal-cloud part of our terminal-condition flux calculus.  The common point is that terminal or near-terminal behavior can be governed by a small object: a pair-slice, a terminal cloud, a boundary residual, or a stationary entry rate.  In the present notes, the terminal-cloud intuition appears as support selection: a coordinate may be worth protecting, or it may be better to let it become inactive.
+
+\paragraph{Kelly and wagering algorithms.}
+The place/show/WPS Kelly algorithms have the same active-face geometry.  One discovers the support of profitable wagers and then equalizes a marginal object on that support.  Because wager payoffs are asymmetric, equalized shadows do not imply equal stakes.  In contrast, same-class MDS coordinates are symmetric, so equalized shadows often force equal active allocations.  This distinction is useful: the shared mechanism is active-face marginal equalization, not literal uniformity.
+
+\paragraph{Positive certificates as a reusable proof style.}
+The proof of Theorem~\ref{thm:general-outside} ends with a positive Taylor-remainder certificate rather than a raw determinant sign.  This is a practical lesson for future extremality problems.  When an expression is cancellation-heavy, search for decompositions into factors such as \(e^x-1-x\), \(e^x-1-x-x^2/2\), \(\sinh x-x\), and positive-coefficient polynomials.  These certificates are easier to audit and much more referee-proof than long unstructured expansions.
+
+\section{Connections to DNA storage}
+\label{sec:dna}
+
+The finite-class model is motivated by the fact that real DNA storage systems are biased and heterogeneous.  Early DNA storage demonstrations established feasibility at increasing scales \cite{Church2012,Goldman2013,Grass2015,Erlich2017,Organick2018}.  Chen--Takahashi--Organick et al. studied oligonucleotide copy unevenness and identified synthesis and amplification processes as major sources of molecular bias \cite{Chen2020}.  These empirical facts motivate class-dependent recovery curves.
+
+The application-facing finite-class MDS model is as follows.  Let
+\[
+[n]=C_1\sqcup\cdots\sqcup C_d
+\]
+be reliability classes.  For \(i\in C_c\), let
+\[
+B_i\sim \operatorname{Bernoulli}(\phi_c(\lambda_i)),
+\]
+where \(\lambda_i\) is physical allocation, such as synthesis, molecule, or read budget.  MDS decoding succeeds if
+\[
+\sum_i B_i\ge k.
+\]
+The desired finite-class active-uniform theorem would reduce an \(n\)-variable design problem to active counts and class budgets.
+
+\begin{conjecture}[Finite-class two-read MDS orbit-active-uniformity]
+\label{conj:finite-class}
+Let
+\[
+\phi_c(t)=1-e^{-\beta_ct}(1+\beta_ct),
+\qquad \beta_c>0.
+\]
+For an MDS success objective
+\[
+\Prob\left(\sum_i B_i\ge k\right),
+\qquad
+B_i\sim \operatorname{Bernoulli}(\phi_c(\lambda_i)),\quad i\in C_c,
+\]
+under \(\sum_i\lambda_i=M\), there is a maximizer of the form
+\[
+\lambda_i=\begin{cases}
+M_c/q_c,& i\in A_c\subseteq C_c,\\
+0,& i\in C_c\setminus A_c,
+\end{cases}
+\]
+for suitable active subsets \(A_c\), active counts \(q_c=|A_c|\), and class budgets \(M_c\ge0\) with \(\sum_cM_c=M\).
+\end{conjecture}
+
+If true, the reduced design problem becomes
+\[
+\max_{q_c,M_c}
+\Prob\left(\sum_c \operatorname{Binomial}\left(q_c,\phi_c(M_c/q_c)\right)\ge k\right),
+\qquad
+\sum_c M_c=M.
+\]
+This would be directly useful in a design pipeline: estimate reliability classes, choose active counts, and allocate class budgets.
+
+
+\subsection{Further conjectures with application value}
+
+The finite-class MDS conjecture is the main target, but several related conjectures may be more realistic for engineering practice.
+
+\begin{conjecture}[Empirical recovery-curve orbit-active-uniformity]
+Let each class have a calibrated recovery curve \(\phi_c\), estimated from experimental synthesis, storage, amplification, and readout data.  Suppose the curves satisfy suitable hazard and curvature hypotheses generalizing the two-read model.  Then, for MDS recovery, an optimizer can be chosen active-uniform within each class:
+\[
+\lambda_i\in\{0,M_c/q_c\}\qquad (i\in C_c).
+\]
+\end{conjecture}
+
+This is the most directly data-facing version.  If true, one could cluster oligos by empirical reliability and optimize active counts and class budgets rather than all strand-level allocations.
+
+\begin{conjecture}[Orbit-symmetric monotone recovery families]
+Let \(\calR\subseteq 2^{[n]}\) be a monotone recovery family invariant under permutations inside empirical classes.  Under suitable pivotality and curvature hypotheses, an optimizer is orbit-active-uniform.
+\end{conjecture}
+
+This would extend the MDS model to block retrieval, layered coding, random-access constraints, and file-priority objectives.  It is important because practical storage systems may require recovering specified files or blocks, not merely any \(k\) out of \(n\) strands.
+
+\begin{conjecture}[Joint physical/logical/read-depth optimization]
+In a finite-class MDS model, the optimal design over physical allocation, active counts, and logical redundancy can be reduced to a low-dimensional optimization over
+\[
+(q_c,M_c,k)
+\]
+or over analogous class-level variables.  Such a theorem would connect molecule/read budget, dropout probability, and MDS redundancy in one design problem.
+\end{conjecture}
+
+These conjectures should be treated as research directions, not as established results.  The proved \(2+1\) theorem supplies evidence for the local orbit-active-uniform mechanism, while the single-hit theorem supplies a fully proved class-level reduction in an easier dropout regime.
+
+\subsection{Practical design interpretation}
+
+If the finite-class conjecture holds, the design rule would be: within a calibrated reliability class, either deactivate a strand or fund it at the class active level
+\[
+M_c/q_c.
+\]
+Across classes, budgets would be chosen by shadow-value equalization rather than equality of raw allocations.  This is exactly the kind of reduction that could matter for real systems: instead of optimizing thousands or millions of individual strand allocations, one would optimize a small set of class budgets and active counts derived from empirical reliability data.
+
+The theorem would also clarify when non-uniformity is beneficial.  It would not say that all strands should be equally protected.  It would say that non-uniformity should occur through class budgets and support selection, not through arbitrary unequal treatment of active strands in the same empirical class.
+
+\section{Next cases and roadmap}
+\label{sec:roadmap}
+
+The strengthened \(2+1\) theorem gives a reusable module, but it does not prove Conjecture~\ref{conj:finite-class}.  The next targets should be chosen to test one new difficulty at a time.
+
+\subsection{Next target: \texorpdfstring{\(3+1,k=2\)}{3+1, k=2}}
+
+Three same-class two-read coordinates plus one outside coordinate should have an optimizer of one of the forms
+\[
+(x,x,x,c),
+\qquad
+(x,x,0,c),
+\qquad
+(x,0,0,c).
+\]
+This tests whether the pair theorem can be iterated inside a class.  The outside environment for a chosen pair consists of the third same-class coordinate plus the outside coordinate; it is no longer a single log-concave failure curve, so a Schur-complement or effective-module version of Theorem~\ref{thm:general-outside} may be needed.
+
+\subsection{Next target: \texorpdfstring{\(2+2,k=2\)}{2+2, k=2}}
+
+Two classes with two coordinates each is closer to the finite-class DNA model.  The expected conclusion is active-uniformity inside each class.  The mixed negative direction should redistribute the weak coordinate into the stronger same-class coordinate and an outside active block.
+
+\subsection{Possible abstraction: effective outside modules}
+
+The strongest version of the proof template would replace the single outside curve \(Z(c)\) by an outside module whose Schur-complement curvature satisfies the same inequality used in Theorem~\ref{thm:general-outside}.  The abstract condition should resemble log-concavity of an effective outside failure envelope.
+
+\subsection{Research workflow}
+
+For each larger case, the suggested workflow is:
+\begin{enumerate}[label=(\roman*)]
+\item Write the failure polynomial and identify same-class pair pivotality terms.
+\item Derive KKT shadow equations in hazard variables.
+\item Search for the mixed deactivation direction suggested by the \(2+1\) theorem.
+\item If the direct direction is hard, eliminate the outside block by a Schur-complement/envelope calculation.
+\item Seek positive Taylor-remainder certificates for any remaining exponential-polynomial signs.
+\item If branches appear, use a Maddocks-style stability-index audit to avoid pointwise determinant proofs.
+\end{enumerate}
+
+\section{What failed and why it matters}
+
+It is useful to record the dead ends.
+
+\begin{itemize}
+\item Naive Schur convexity is too strong.  Not every averaging transfer improves two-read MDS objectives.
+\item Pure pair collapse fails on frozen pair slices.  Off-center pair optima can occur when the outside environment is held fixed.
+\item Raw Hessian determinant inequalities are sharp and algebraically brittle.  They obscure the active-set direction.
+\item The activation threshold is real but not the whole story.  It describes frozen pair stability, not full constrained stability.
+\item The final successful proof constructs the correct mixed direction directly.
+\end{itemize}
+
+The lesson is that active-face optimization can require directions that change support.  The descent/ascent direction may not be a simple equalization move; it may partially deactivate a weak coordinate while reallocating mass to several surviving coordinates.
+
+\appendix
+
+\section{Algebra verification note}
+
+The two longest algebraic identities in the proof of Theorem~\ref{thm:general-outside} are:
+\begin{enumerate}[label=(\arabic*)]
+\item the normalized Hessian entries in Lemma~\ref{lem:normalized-H};
+\item the quadratic-form and positivity certificate in Lemma~\ref{lem:Q-certificate}.
+\end{enumerate}
+All identities are rational identities in the symbols \(a,\rho,A,R\), where \(A=e^a\) and \(R=e^\rho\).  Multiplying by the displayed positive denominators reduces the checks to polynomial identities.  A small SymPy script is included with these notes to verify the identities mechanically.  The mathematical proof does not depend on numerical testing; the script is only an audit aid.
+
+\section{References}
+\begin{thebibliography}{99}
+
+\bibitem{BagnoliBergstrom}
+M. Bagnoli and T. Bergstrom,
+\emph{Log-concave probability and its applications},
+Economic Theory 26 (2005), 445--469.
+
+\bibitem{BarlowProschan}
+R. E. Barlow and F. Proschan,
+\emph{Statistical Theory of Reliability and Life Testing: Probability Models},
+Holt, Rinehart and Winston, 1975.
+
+\bibitem{Chen2020}
+Y.-J. Chen, C. N. Takahashi, L. Organick, C. Bee, S. D. Ang, P. Weiss, B. Peck, G. Seelig, L. Ceze, and K. Strauss,
+\emph{Quantifying molecular bias in DNA data storage},
+Nature Communications 11 (2020), Article 3264.
+
+\bibitem{Church2012}
+G. M. Church, Y. Gao, and S. Kosuri,
+\emph{Next-generation digital information storage in DNA},
+Science 337 (2012), 1628.
+
+\bibitem{Erlich2017}
+Y. Erlich and D. Zielinski,
+\emph{DNA Fountain enables a robust and efficient storage architecture},
+Science 355 (2017), 950--954.
+
+\bibitem{Goldman2013}
+N. Goldman, P. Bertone, S. Chen, C. Dessimoz, E. M. LeProust, B. Sipos, and E. Birney,
+\emph{Towards practical, high-capacity, low-maintenance information storage in synthesized DNA},
+Nature 494 (2013), 77--80.
+
+\bibitem{Grass2015}
+R. N. Grass, R. Heckel, M. Puddu, D. Paunescu, and W. J. Stark,
+\emph{Robust chemical preservation of digital information on DNA in silica with error-correcting codes},
+Angewandte Chemie International Edition 54 (2015), 2552--2555.
+
+\bibitem{Karlin1968}
+S. Karlin,
+\emph{Total Positivity, Vol. I},
+Stanford University Press, 1968.
+
+\bibitem{Maddocks1987}
+J. H. Maddocks,
+\emph{Stability and folds},
+Archive for Rational Mechanics and Analysis 99 (1987), 301--328.
+
+\bibitem{MarshallOlkinArnold}
+A. W. Marshall, I. Olkin, and B. C. Arnold,
+\emph{Inequalities: Theory of Majorization and Its Applications}, 2nd ed.,
+Springer, 2011.
+
+\bibitem{Organick2018}
+L. Organick, S. D. Ang, Y.-J. Chen, R. Lopez, S. Yekhanin, K. Makarychev, M. Z. Racz, G. Kamath, P. Gopalan, B. Nguyen, C. N. Takahashi, S. Newman, H.-Y. Parker, C. Rashtchian, K. Stewart, G. Gupta, R. Carlson, J. Mulligan, D. Carmean, G. Seelig, L. Ceze, and K. Strauss,
+\emph{Random access in large-scale DNA data storage},
+Nature Biotechnology 36 (2018), 242--248.
+
+\end{thebibliography}
+
+\end{document}

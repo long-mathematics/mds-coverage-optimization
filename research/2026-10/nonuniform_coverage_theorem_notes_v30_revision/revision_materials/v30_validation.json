@@ -1,0 +1,95 @@
+{
+  "baseline_filename": "nonuniform_coverage_theorem_notes_v29.tex",
+  "baseline_sha256": "53cd9bb78e25f19359d11009dd7a4ab3563e6bfac8354ea4753da5ebc5f7f1a3",
+  "revised_filename": "nonuniform_coverage_theorem_notes_v30.tex",
+  "revised_sha256": "b02adfe4de5352b20edc27420692f272f06e5503180e506eb9538ca680e3eda3",
+  "version": "30",
+  "manuscript_date": "2026-10-11",
+  "pdf_pages": 69,
+  "source_is_standalone": true,
+  "label_count": 86,
+  "citation_entry_count": 24,
+  "duplicate_labels": [],
+  "unresolved_labels": [],
+  "unresolved_citations": [],
+  "unused_bibliography_entries": [],
+  "latex_warning_lines": [],
+  "retained_section_source_matches": {
+    "Nonuniform motif-subset posterior identities": true,
+    "Radial orbit reduction": true,
+    "Orbit-level optimality certificates": true,
+    "Nonuniform likelihoods for motif-subset decoding": true
+  },
+  "key_results": {
+    "thm:gamma-active-uniform": {
+      "number": "10",
+      "page": 24
+    },
+    "thm:full-mds-active-uniform": {
+      "number": "11",
+      "page": 24
+    },
+    "lem:gamma-tail-ratio-bound": {
+      "number": "2",
+      "page": 25
+    },
+    "prop:mds-small-depth": {
+      "number": "5",
+      "page": 33
+    },
+    "prop:mds-leading-localization": {
+      "number": "6",
+      "page": 34
+    },
+    "prop:mds-large-depth": {
+      "number": "7",
+      "page": 35
+    },
+    "prop:mds-barycenter-stability": {
+      "number": "8",
+      "page": 36
+    },
+    "thm:completed-rate-mass": {
+      "number": "13",
+      "page": 38
+    },
+    "cor:completed-mass-boundary": {
+      "number": "5",
+      "page": 40
+    },
+    "prop:common-recovery-active-uniform": {
+      "number": "9",
+      "page": 47
+    },
+    "prop:recovery-perturbation": {
+      "number": "10",
+      "page": 56
+    }
+  },
+  "pdf_geometry": {
+    "pages": 69,
+    "rendered_pages": 69,
+    "out_of_page_text": []
+  },
+  "visual_review": {
+    "all_pages_reviewed_in_contact_sheets": true,
+    "full_resolution_pages": [
+      1,
+      2,
+      24,
+      25,
+      26,
+      30,
+      31,
+      37,
+      38,
+      40,
+      47,
+      56,
+      68
+    ],
+    "result": "No clipping, overlaps, or illegible equations observed."
+  },
+  "mathematical_review": "Gamma proof and extension fragments independently reviewed; no required mathematical corrections remained.",
+  "computation_scope": "Finite and symbolic consistency checks supplement the analytic proofs; they are not a formal proof certification."
+}
