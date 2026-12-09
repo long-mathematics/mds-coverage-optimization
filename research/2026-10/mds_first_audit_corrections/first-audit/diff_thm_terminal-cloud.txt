@@ -1,0 +1,75 @@
+--- v30
++++ terminal_cloud_staircase
+@@ -1,51 +1,32 @@
+-\begin{theorem}[Terminal low-count cloud]\label{thm:terminal-cloud}
+-Work in the Poissonized fixed-\(p\) hard-threshold model.  Let
++\begin{proposition}[Terminal cloud and concentration]\label{thm:terminal-cloud}
++Under the common hard threshold, \(U_{M,t}\) is Poisson-binomial with
+ \[
+-  N_i\sim\Poisson(Mp_i),\qquad i=1,\ldots,n,
++ \Lambda=\E U_{M,t}=\sum_i\psi_t(Mp_i),\qquad
++ V=\Var(U_{M,t})=\sum_i\psi_t(Mp_i)(1-\psi_t(Mp_i)).
+ \]
+-independently.  Fix \(t\ge1\), and define defect indicators
++An \([n,k]\) MDS code succeeds exactly when \(U_{M,t}\le n-k\).
++For every \(s>0\),
+ \[
+-  D_i=\1_{\{N_i<t\}},
++ \Pbb(U_{M,t}\ge\Lambda+s),\quad
++ \Pbb(U_{M,t}\le\Lambda-s)
++ \ \le\ \exp\!\left(-\frac{s^2}{2V+2s/3}\right).
+ \]
+-with terminal defect cloud
++If \(\Lambda<n-k\), a sufficient failure bound is
+ \[
+-  U_{M,t}=\sum_{i=1}^nD_i.
++ \Pbb(\mathrm{failure})
++ \le \exp\!\left(-\frac{(n-k-\Lambda)^2}
++                         {2V+2(n-k-\Lambda)/3}\right).
+ \]
+-Set
++For general independent recovery indicators, let
++\(\mu=\sum_i\theta_i\) and \(v=\sum_i\theta_i(1-\theta_i)\).
++If \(\mu>k\), then
+ \[
+-  \Lambda_t(M;p)=\E U_{M,t}
+-  =\sum_{i=1}^n\psi_t(Mp_i),
++ \Pbb\!\left(\sum_i B_i<k\right)
++ \le\exp\!\left(-\frac{(\mu-k)^2}{2v+2(\mu-k)/3}\right).
+ \]
++In particular, for \(0<\delta<1\), success probability is at least
++\(1-\delta\) whenever
+ \[
+-  V_t(M;p)=\Var(U_{M,t})
+-  =\sum_{i=1}^n\psi_t(Mp_i)(1-\psi_t(Mp_i)).
++ \mu-k\ge\sqrt{2v\log(1/\delta)}+\frac23\log(1/\delta).
+ \]
+-For an \([n,k]\) MDS outer code, decoding succeeds iff
+-\[
+-  U_{M,t}\le n-k.
+-\]
+-Moreover, for every \(s>0\),
+-\[
+-  \Pbb(U_{M,t}\ge \Lambda_t(M;p)+s)
+-  \le
+-  \exp\left(-\frac{s^2}{2V_t(M;p)+\frac23s}\right),
+-\]
+-and
+-\[
+-  \Pbb(U_{M,t}\le \Lambda_t(M;p)-s)
+-  \le
+-  \exp\left(-\frac{s^2}{2V_t(M;p)+\frac23s}\right).
+-\]
+-Consequently, if \(\Lambda_t(M;p)<n-k\), then
+-\[
+-  \Pbb(\mathrm{failure})
+-  \le
+-  \exp\left(
+-  -\frac{(n-k-\Lambda_t(M;p))^2}{2V_t(M;p)+\frac23(n-k-\Lambda_t(M;p))}
+-  \right).
+-\]
+-For \(t=1\),
+-\[
+-  \Lambda_1(M;p)=\sum_{i=1}^n e^{-Mp_i}.
+-\]
+-\end{theorem}+\end{proposition}

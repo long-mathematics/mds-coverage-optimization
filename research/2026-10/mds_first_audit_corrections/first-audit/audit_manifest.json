@@ -1,0 +1,27 @@
+{
+  "date": "2026-10-11",
+  "repository": "long-mathematics/mds-coverage-optimization",
+  "commit": "d5a8b96201785a02fb93b0cc93ba6a658c55345a",
+  "repository_writes": false,
+  "files": [
+    {
+      "path": "gamma_mds_active_uniform.tex",
+      "bytes": 57218,
+      "git_blob_sha1": "5edfe049675c6d1f05e3aa491c2621d151e4e5be",
+      "sha256": "36854a9c5a0890462e78f601f9873342e58a31209ffb62ea8b927bba73c2e990"
+    },
+    {
+      "path": "terminal_cloud_staircase.tex",
+      "bytes": 33721,
+      "git_blob_sha1": "41c0b520ebca142313e4445eae6993181461c284",
+      "sha256": "a44203e4a1b3c2a21e9b8c68637af23eba65dfa7656520e7cd1b79f192485980"
+    },
+    {
+      "path": "archive/v30/nonuniform_coverage_theorem_notes_v30.tex",
+      "bytes": 165086,
+      "git_blob_sha1": "cb0a35b9974cb1547034b0a3e9d26dad56f7b16d",
+      "sha256": "b02adfe4de5352b20edc27420692f272f06e5503180e506eb9538ca680e3eda3"
+    }
+  ],
+  "original_v30_attachment_matches_archive": true
+}

@@ -1,0 +1,33 @@
+--- v30
++++ terminal_cloud_staircase
+@@ -1,22 +1,9 @@
+-\begin{theorem}[Fixed-read de-Poissonization sandwich]\label{thm:depoissonization}
+-Let \(A\subseteq\N^n\) be an increasing event: if \(c\in A\) and \(c'\ge c\) coordinatewise, then \(c'\in A\).  Define
+-\[
+-  P_m(A)=\Pbb(C^{(m)}\in A),
+-\]
+-where \(C^{(m)}\sim\Multinomial(m;p_1,\ldots,p_n)\), and
+-\[
+-  \Pi_\lambda(A)=\Pbb(Z^{(\lambda)}\in A),
+-\]
+-where \(Z_i^{(\lambda)}\sim\Poisson(\lambda p_i)\) independently.  Then for every fixed-read count \(m\in\N\) and every \(0<\varepsilon<1\),
+-\[
+-  \Pi_{(1-\varepsilon)m}(A)
+-  -\exp\{-m[-\log(1-\varepsilon)-\varepsilon]\}
+-  \le P_m(A),
+-\]
+-and
+-\[
+-  P_m(A)
+-  \le \Pi_{(1+\varepsilon)m}(A)
+-  +\exp\{-m[\varepsilon-\log(1+\varepsilon)]\}.
+-\]
++\begin{theorem}[De-Poissonization sandwich]\label{thm:depoissonization}
++For every \(m\ge1\) and \(0<\varepsilon<1\),
++\begin{align*}
++ P_m(A)&\ge\Pi_{(1-\varepsilon)m}(A)
++        -e^{-m[-\log(1-\varepsilon)-\varepsilon]},\\
++ P_m(A)&\le\Pi_{(1+\varepsilon)m}(A)
++        +e^{-m[\varepsilon-\log(1+\varepsilon)]}.
++\end{align*}
+ \end{theorem}

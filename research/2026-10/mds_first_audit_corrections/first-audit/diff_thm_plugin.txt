@@ -1,0 +1,90 @@
+--- v30
++++ terminal_cloud_staircase
+@@ -1,72 +1,18 @@
+-\begin{theorem}[Empirical plug-in guarantee]\label{thm:plugin}
+-Work in the Poissonized hard-threshold model.  Conditional on a sampling distribution
++\begin{theorem}[Conservative calibration guarantee]\label{thm:plugin}
++For a fixed true law \(p\), let \(0\le\ell_i\le p_i\).
++Let \(\underline q_\ell(M)\) be the probability of at least \(k\)
++successes for independent Bernoulli variables with parameters
++\(\phi_t(M\ell_i)\). Then the true Poissonized success probability
++\(q_p(M)\) satisfies \(q_p(M)\ge\underline q_\ell(M)\).
++
++Suppose independent calibration data produce nonnegative simultaneous
++lower bounds \(\widehat\ell_i\) such that
++\(\Pbb(\widehat\ell_i\le p_i\text{ for all }i)\ge1-\eta\).
++If a calibration-dependent depth \(M(\widehat\ell)\) is chosen with
+ \[
+-  p=(p_1,\ldots,p_n),
++ \underline q_{\widehat\ell}\bigl(M(\widehat\ell)\bigr)\ge1-\delta
+ \]
+-the read counts are independent random variables
+-\[
+-  N_i\sim\Poisson(Mp_i),\qquad i=1,\ldots,n,
+-\]
+-and strand \(i\) is recovered if and only if \(N_i\ge t\).  Let
+-\[
+-  q_p(M)=\Pbb_p\bigl(\#\{i:N_i\ge t\}\ge k\bigr)
+-\]
+-be the Poissonized success probability for an outer \([n,k]\) MDS code.
+-
+-Suppose \(\ell=(\ell_1,\ldots,\ell_n)\) is a deterministic lower-bound vector satisfying
+-\[
+-  0\le \ell_i\le p_i\qquad\text{for every }i.
+-\]
+-Set
+-\[
+-  \underline\theta_i(M)=\phi_t(M\ell_i),
+-\]
+-and define
+-\[
+-  \underline q_\ell(M)
+-  =\Pbb\left(\sum_{i=1}^n \underline B_i\ge k\right),
+-\]
+-where \(\underline B_1,\ldots,\underline B_n\) are independent Bernoulli random variables with
+-\[
+-  \underline B_i\sim\Bernoulli(\underline\theta_i(M)).
+-\]
+-Equivalently,
+-\[
+-  \underline q_\ell(M)
+-  =\sum_{j=k}^{n}[u^j]
+-    \prod_{i=1}^n\bigl(1-\underline\theta_i(M)+\underline\theta_i(M)u\bigr).
+-\]
+-Then
+-\[
+-  q_p(M)\ge \underline q_\ell(M).
+-\]
+-Consequently, if
+-\[
+-  \underline q_\ell(M)\ge 1-\delta,
+-\]
+-then
+-\[
+-  q_p(M)\ge 1-\delta.
+-\]
+-
+-Now suppose the lower bounds are obtained from independent calibration data and are random.  Let
+-\[
+-  \widehat\ell=(\widehat\ell_1,\ldots,\widehat\ell_n)
+-\]
+-be simultaneous lower confidence bounds satisfying
+-\[
+-  \Pbb\bigl(\widehat\ell_i\le p_i\ \text{for all }i\bigr)\ge 1-\eta.
+-\]
+-If the read depth \(M=M(\widehat\ell)\) is chosen so that
+-\[
+-  \underline q_{\widehat\ell}\bigl(M(\widehat\ell)\bigr)\ge 1-\delta
+-\]
+-for every realized lower-bound vector \(\widehat\ell\), then the joint probability, over both calibration and subsequent sequencing, satisfies
+-\[
+-  \Pbb(\mathrm{success})\ge (1-\eta)(1-\delta).
+-\]
+-Equivalently,
+-\[
+-  \Pbb(\mathrm{failure})\le \eta+\delta-\eta\delta\le \eta+\delta.
+-\]
++for every realized calibration vector, then the joint probability of
++success over calibration and subsequent sequencing is at least
++\((1-\eta)(1-\delta)\).
+ \end{theorem}

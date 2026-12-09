@@ -1,0 +1,38 @@
+--- v30
++++ terminal_cloud_staircase
+@@ -1,26 +1,12 @@
+-\begin{theorem}[Poisson-binomial dynamic program]\label{thm:dp}
+-Let
++\begin{proposition}[Exact dynamic program]\label{thm:dp}
++Let \(d_i(j)=\Pbb(\sum_{h=1}^iB_h=j)\), \(0\le j<k\).
++With \(d_0(0)=1\), all other initial entries zero, and \(d_i(-1)=0\),
+ \[
+-  S_M=\sum_{i=1}^n B_i(M),
+-  \qquad B_i(M)\sim\Bernoulli(\theta_i(M))
++ d_i(j)=(1-\theta_i)d_{i-1}(j)+\theta_i d_{i-1}(j-1),\qquad
++ P_{\rm succ}=1-\sum_{j=0}^{k-1}d_n(j).
+ \]
+-be independent, with \(\theta_i(M)\) as in Theorem \ref{thm:poissonized-identity}.  For an \([n,k]\) MDS outer code,
+-\[
+-  P_{\mathrm{succ}}(M)=\Pbb(S_M\ge k).
+-\]
+-This probability can be computed exactly from \(\theta_1(M),\ldots,\theta_n(M)\) in \(O(nk)\) arithmetic operations and \(O(k)\) memory.
+-
+-More explicitly, define \(d_i(j)\) for \(0\le i\le n\) and \(0\le j\le k-1\) by
+-\[
+-  d_i(j)=\Pbb\left(\sum_{h=1}^i B_h(M)=j\right).
+-\]
+-Initialize \(d_0(0)=1\) and \(d_0(j)=0\) for \(j\ge1\).  Then
+-\[
+-  d_i(j)=(1-\theta_i(M))d_{i-1}(j)+\theta_i(M)d_{i-1}(j-1),
+-\]
+-where \(d_{i-1}(-1)=0\).  Finally,
+-\[
+-  P_{\mathrm{succ}}(M)=1-\sum_{j=0}^{k-1}d_n(j).
+-\]
+-If each \(s_i(r)\) is nondecreasing in \(r\), then \(P_{\mathrm{succ}}(M)\) is nondecreasing in \(M\). Since each \(\theta_i(M)\) is continuous in \(M\) and the Poisson-binomial tail is a polynomial in the \(\theta_i(M)\)'s, \(P_{\mathrm{succ}}(M)\) is continuous. For a target \(\rho\), bisection applies once a finite bracket \([M_-,M_+]\) with \(P_{\mathrm{succ}}(M_-)<\rho\le P_{\mathrm{succ}}(M_+)\) is available. Attainability must be checked: limited support or recovery curves bounded away from one can prevent a target from being reached.
+-\end{theorem}+This uses \(O(nk)\) arithmetic operations and \(O(k)\) memory.
++If every \(s_i\) is nondecreasing, \(P_{\rm succ}(M)\) is continuous
++and nondecreasing in \(M\); bisection is valid once a feasible target
++bracket has been established.
++\end{proposition}

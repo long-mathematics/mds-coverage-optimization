@@ -1,0 +1,28 @@
+--- v30 Gamma core
++++ Paper I Gamma core
+@@ -1,7 +1,7 @@
+ \section{MDS success-probability optimization}
+ \label{sec:mds-success-modules}
+ 
+-The expected terminal cloud is a separable objective, whereas MDS success depends on the entire distribution of the number of recovered strands. Nevertheless, its maximum is attained by an active-uniform allocation. We prove this assertion together with a complete description of the maximizing allocations, including the constant-objective exception. The argument applies to a common Gamma recovery curve of any positive shape; the Poisson threshold model is its integer-shape specialization.
++MDS success depends on the entire distribution of the number of recovered types. Its maximum is nevertheless attained by an active-uniform allocation. We prove this assertion together with a complete description of the maximizing allocations, including the constant-objective exception. The argument applies to a common Gamma recovery curve of any positive shape; the Poisson threshold model is its integer-shape specialization.
+ 
+ For \(\tau>0\), define
+ \[
+@@ -600,7 +600,7 @@
+ \end{proof}
+ 
+ \begin{remark}[Comparison with terminal-cloud minimization]
+-Theorems \ref{thm:active-uniform-terminal-cloud} and \ref{thm:full-mds-active-uniform} have the same active-uniform form but optimize different objectives.  For the expected terminal cloud, the support size minimizes
++The expected-cloud theorem in \cite{LongCloud2026} and Theorem \ref{thm:full-mds-active-uniform} have the same active-uniform form but optimize different objectives.  For the expected terminal cloud, the support size minimizes
+ \[
+   (n-q)+q\psi_t(M/q).
+ \]
+@@ -608,6 +608,6 @@
+ \[
+   \Pbb\left(\Bin(q,\phi_t(M/q))\ge k\right).
+ \]
+-These support sizes need not agree.  The expected-cloud support size has the exact staircase in Theorem \ref{thm:terminal-cloud-staircase}.  A corresponding description of crossings, possible support jumps, and absence of re-entry for the MDS binomial-tail objective is a separate support-phase problem.
++These support sizes need not agree.  The expected-cloud support size has an exact staircase \cite{LongCloud2026}.  A corresponding description of crossings, possible support jumps, and absence of re-entry for the MDS binomial-tail objective is a separate support-phase problem.
+ \end{remark}
+ 

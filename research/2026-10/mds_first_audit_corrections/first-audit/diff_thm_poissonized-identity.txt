@@ -1,0 +1,53 @@
+--- v30
++++ terminal_cloud_staircase
+@@ -1,36 +1,19 @@
+-\begin{theorem}[Poissonized coverage identity]\label{thm:poissonized-identity}
+-Fix a probability vector \(p=(p_1,\ldots,p_n)\), a mean read depth \(M\ge0\), and strand-recovery functions
++\begin{proposition}[Independent recovery and the Poisson-binomial tail]
++\label{thm:poissonized-identity}
++For recovery curves \(s_i:\N\to[0,1]\), assume explicitly that,
++conditional on the \emph{full} count vector, the reconstruction decisions
++are independent and type \(i\) succeeds with probability \(s_i(N_i)\).
++Then the recovery indicators are independent Bernoulli variables with
++parameters
+ \[
+-  s_i:\N\to[0,1],\qquad i=1,\ldots,n.
++ \theta_i(M)=\E s_i(N_i)
++ =\sum_{r=0}^{\infty}s_i(r)e^{-Mp_i}\frac{(Mp_i)^r}{r!}.
+ \]
+-In the Poissonized model, let \(B_i\) indicate successful reconstruction of strand \(i\). Assume that, conditional on the entire count vector, the indicators are independent and
++Recovery of at least \(k\) types has probability
+ \[
+- \Pbb(B_i=1\mid N_1,\ldots,N_n)=s_i(N_i)
+- \quad\text{almost surely}.
++ P_{\rm succ}(M)=\Pbb\!\left(\sum_i B_i\ge k\right)
++ =\sum_{j=k}^n[u^j]\prod_i(1-\theta_i(M)+\theta_i(M)u).
+ \]
+-Define
+-\[
+-  \theta_i(M)
+-  =\sum_{r=0}^{\infty}s_i(r)e^{-Mp_i}\frac{(Mp_i)^r}{r!}.
+-\]
+-Let an outer \([n,k]\) MDS code be used.  Then
+-\[
+-  \Pbb_{p,M}(\mathrm{success})
+-  =\Pbb\left(\sum_{i=1}^n B_i\ge k\right),
+-\]
+-where \(B_1,\ldots,B_n\) are independent Bernoulli random variables with
+-\[
+-  B_i\sim \Bernoulli(\theta_i(M)).
+-\]
+-Equivalently,
+-\[
+-  \Pbb_{p,M}(\mathrm{success})
+-  =\sum_{j=k}^{n}[u^j]\prod_{i=1}^n
+-  \bigl(1-\theta_i(M)+\theta_i(M)u\bigr).
+-\]
+-In the hard-threshold model \(s_i(r)=\1_{\{r\ge t\}}\),
+-\[
+-  \theta_i(M)=\phi_t(Mp_i)
+-  =1-e^{-Mp_i}\sum_{r=0}^{t-1}\frac{(Mp_i)^r}{r!}.
+-\]
+-\end{theorem}+In particular, for \(s_i(r)=\1_{\{r\ge t\}}\), one has
++\(\theta_i(M)=\phi_t(Mp_i)\).
++\end{proposition}
