@@ -238,7 +238,7 @@ At infinity, the ratio tends to zero. Since both completion-time distributions h
 
 - If $c_{k,t}(q+1)\ge c_{k,t}(q)$, then
 
-  $$V_{q+1}(m)\ge V_q(m)$$
+  $`\displaystyle V_{q+1}(m)\ge V_q(m)`$
 
   for every feasible $m$, strictly after any initial tie.
 

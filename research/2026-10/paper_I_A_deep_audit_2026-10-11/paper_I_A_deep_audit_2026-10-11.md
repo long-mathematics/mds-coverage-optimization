@@ -188,21 +188,21 @@ The endpoint claims are correct:
 
 - as $`z\downarrow0`$,
 
-  $$P(z)\sim\Gamma(m+1)z^{-m},\qquad Q(z)\sim z/(m+1),$$
+  $`\displaystyle P(z)\sim\Gamma(m+1)z^{-m},\qquad Q(z)\sim z/(m+1),`$
 
   so $`\eta\to m`$, $`\zeta\to1`$;
 
 - as $`z\to\infty`$,
 
-  $$P(z)=1+m/z+O(z^{-2}),$$
+  $`\displaystyle P(z)=1+m/z+O(z^{-2}),`$
 
   so
 
-  $$\eta=m/z+O(z^{-2});$$
+  $`\displaystyle \eta=m/z+O(z^{-2});`$
 
   and the exact identity
 
-  $$\zeta=z-m+z/Q$$
+  $`\displaystyle \zeta=z-m+z/Q`$
 
   gives $`\zeta=z-m+o(1)`$.
 
@@ -671,7 +671,7 @@ L_\alpha'
 - If $`\alpha\le0`$, both numerator terms are nonpositive and the first is strict.
 - If $`0<\alpha<1`$,
 
-  $$g'(1-\alpha F)+\alpha g^2 = (1-\alpha)g' +\alpha[g'(1-F)+g^2]\lt 0.$$
+  $`\displaystyle g'(1-\alpha F)+\alpha g^2 = (1-\alpha)g' +\alpha[g'(1-F)+g^2]<0.`$
 
 Thus every $`L_\alpha`$ is strictly decreasing.
 
@@ -768,12 +768,12 @@ Strict log-concavity gives tangent-line bounds.
 
 - If $`u(x)<0`$,
 
-  $$P(x)\lt -\frac1{u(x)},$$
+  $`\displaystyle P(x)<-\frac1{u(x)},`$
 
   so $`P'(x)<0`$.
 - If $`u(x)>0`$,
 
-  $$Q(x)\lt \frac1{u(x)},$$
+  $`\displaystyle Q(x)<\frac1{u(x)},`$
 
   so $`Q'(x)>0`$.
 
@@ -870,7 +870,7 @@ Add two sentences:
 - derive $`P(z)=1+m/z+O(z^{-2})`$ by splitting the exponential integral and applying Taylor expansion;
 - use
 
-  $$\zeta=z-m+z/Q$$
+  $`\displaystyle \zeta=z-m+z/Q`$
 
   and $`z/Q=zg/F=o(1)`$.
 
