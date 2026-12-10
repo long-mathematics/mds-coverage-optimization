@@ -4,10 +4,10 @@
 
 Their Lemma II.5 is already pathwise: if one generator matrix has at least as large a rank as another on **every observed coordinate set**, its recovery time is no worse under the common sampled-index trajectory. For an MDS matrix,
 
-$$
-\operatorname{rank}(G_{\rm MDS}|_J)=\min\{|J|,k\}
-\ge \operatorname{rank}(G|_J)
-$$
+```math
+\mathop{\mathrm{rank}}\nolimits(G_{\rm MDS}|_J)=\min\{|J|,k\}
+\ge \mathop{\mathrm{rank}}\nolimits(G|_J)
+```
 
 for every $J$.
 
@@ -19,7 +19,7 @@ This gives:
 
 Fix arbitrary strand abundances, container-dependent distributions, erasure laws, and any nonanticipating strategy that chooses which container to read next from the observed history. Assume only that the physical index/erasure process does not depend on the codeword values themselves.
 
-Then for every rank-$k$ code $G$,
+Then for every rank-$`k`$ code $G$,
 
 $$
 \boxed{\tau_{\rm MDS}\le \tau_G\quad\text{pathwise}}
@@ -67,25 +67,25 @@ Suppose container $i$:
 
 Then an attempt produces a **new usable strand** with probability
 
-$$
+```math
 s_i(r_i)
 =
 \eta_i\frac{n_i-r_i}{n_i}.
-$$
+```
 
 The expected cost of obtaining the next distinct usable strand from that container is therefore
 
-$$
+```math
 \boxed{
 w_{i,r_i}
 =
 \frac{c_i n_i}{\eta_i(n_i-r_i)}.
 }
-$$
+```
 
 Bellman's equation again collapses to a deterministic shortest-path problem:
 
-$$
+```math
 V(r)
 =
 \min_i\left\{
@@ -93,29 +93,29 @@ V(r)
 +
 V(r+e_i)
 \right\}.
-$$
+```
 
 Since for fixed $i$,
 
-$$
-w_{i,0}<w_{i,1}<\cdots<w_{i,n_i-1},
-$$
+```math
+w_{i,0}\lt w_{i,1}<\cdots\lt w_{i,n_i-1},
+```
 
 the prefix constraint is automatic.
 
 Hence:
 
-$$
+```math
 \boxed{
 V(0)=
-\text{sum of the $k$ smallest numbers in }
+\text{sum of the }k\text{ smallest numbers in }
 \left\{
 \frac{c_i n_i}{\eta_i(n_i-j)}
 :
-0\le j<n_i
+0\le j\lt n_i
 \right\}_{i=1}^{M}.
 }
-$$
+```
 
 And the optimal policy is simply
 
@@ -158,12 +158,12 @@ $$
 
 A coordinate $j$ lies outside $H_x$ exactly when $c_j\ne0$. Therefore their criterion is equivalent to:
 
-$$
+```math
 \boxed{
 \forall\,0\ne c\in C,\quad
-\exists i\quad P_i\subseteq\operatorname{supp}(c).
+\exists i\quad P_i\subseteq\mathop{\mathrm{supp}}\nolimits(c).
 }
-$$
+```
 
 This is a useful exact reformulation.
 
@@ -219,11 +219,11 @@ We can sharpen the target dramatically.
 
 Write the simplex single-container expectation as
 
-$$
+```math
 E[C_{\rm simp}]
 =
 k+C_q^{(k)}.
-$$
+```
 
 ### Case $M\mid k$
 
@@ -299,22 +299,22 @@ Their Appendix C already points toward it: they lower-bound failure through codi
 
 The natural next move is therefore not another ad hoc estimate. It is a **full Möbius–Bonferroni hierarchy**:
 
-$$
+```math
 \Pr(\tau>r)
 =
 \sum_{c=1}^{k}
 (-1)^{c-1}q^{\binom c2}
-\sum_{\operatorname{codim}U=c}
+\sum_{\mathop{\mathrm{codim}}\nolimits U=c}
 \rho_U^{\,r}.
-$$
+```
 
 Their exact formula already supplies this subspace-lattice expansion.
 
 One should bound the first $2s$ codimension levels simultaneously using:
 
-$$
-\sum_{\operatorname{codim}U=c}\rho_U
-$$
+```math
+\sum_{\mathop{\mathrm{codim}}\nolimits U=c}\rho_U
+```
 
 and convexity/power-mean estimates, rather than stopping after codimension two. I think this has a realistic chance of proving (*) and (**) uniformly.
 
@@ -330,7 +330,7 @@ $$
 (n_1,\ldots,n_M)
 $$
 
-matters. The paper specializes much of its analysis to balanced containers, but does not establish the general finite-$n$ statement that balancing the sizes is optimal.
+matters. The paper specializes much of its analysis to balanced containers, but does not establish the general finite-$`n`$ statement that balancing the sizes is optimal.
 
 There is a very precise lemma which would settle it.
 
@@ -338,14 +338,14 @@ Let $D_n(t)$ be the number of distinct coupons observed after $t$ uniform draws 
 
 If one can prove, whenever $a+1\le b-1$,
 
-$$
+```math
 \boxed{
 D_a(t)+D_b(t)
 \;\le_{\rm st}\;
 D_{a+1}(t)+D_{b-1}(t)
 }
 \tag{B}
-$$
+```
 
 for every $t$, with the two variables on either side independent, then repeated Robin-Hood transfers prove:
 
@@ -363,11 +363,11 @@ $$
 
 The occupancy law is
 
-$$
+```math
 \Pr(D_n(t)=d)
 =
 S(t,d)\frac{(n)_d}{n^t},
-$$
+```
 
 so (B) looks like a total-positivity/likelihood-ratio problem involving Stirling numbers. There is substantial classical total-positivity machinery for Stirling arrays.
 
@@ -383,20 +383,20 @@ For ordinary $t=1$, classical coupon-collector Schur convexity already handles m
 
 For a strand requiring $t\ge2$ usable reads, however, the handoff's theorem becomes genuinely relevant. For
 
-$$
+```math
 R_i=\#\{j:C_{ij}\ge t\},
-$$
+```
 
 conditioning on all other containers turns MDS success into a nondecreasing utility of $R_i$. Therefore every substantive within-container optimizer is uniform on its active support. That is exactly the supplied active-uniformity theorem.
 
 Thus the continuous abundance optimization becomes
 
-$$
+```math
 \boxed{
 (q_1,\ldots,q_M)\in
 \{1,\ldots,n_1\}\times\cdots\times\{1,\ldots,n_M\},
 }
-$$
+```
 
 a finite support-size optimization, with the exceptional pigeonhole cases explicitly classified.
 

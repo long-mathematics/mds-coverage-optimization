@@ -9,24 +9,23 @@ on an active subset.
 
 ## Main problem
 
-For integers \(1\le k\le n\), recovery depth \(t\ge1\), and total budget
-\(M>0\), let \(\lambda_i\ge0\), \(\sum_i\lambda_i=M\). With independent
-\(C_i\sim\operatorname{Poisson}(\lambda_i)\), put
-\(\phi_t(x)=\Pr(\operatorname{Poisson}(x)\ge t)
-=1-e^{-x}\sum_{j=0}^{t-1}x^j/j!\).
+For integers $`1\le k\le n`$, recovery depth $`t\ge1`$, and total budget
+$`M>0`$, let $`\lambda_i\ge0`$, $`\sum_i\lambda_i=M`$. With independent
+$`C_i\sim\mathop{\mathrm{Poisson}}\nolimits(\lambda_i)`$, put
+$`\phi_t(x)=\Pr(\mathop{\mathrm{Poisson}}\nolimits(x)\ge t) =1-e^{-x}\sum_{j=0}^{t-1}x^j/j!`$.
 The MDS recovery probability is
 
-\[
+```math
 S_{n,k,t}(\lambda)=\Pr\{\#\{i:C_i\ge t\}\ge k\}.
-\]
+```
 
 The *active-uniform theorem claimed in the main manuscript* asserts that
-the supremum over \(\lambda\) is attained by a permutation of
-\((M/q,\ldots,M/q,0,\ldots,0)\) for an integer \(q\in[k,n]\), giving
+the supremum over $`\lambda`$ is attained by a permutation of
+$`(M/q,\ldots,M/q,0,\ldots,0)`$ for an integer $`q\in[k,n]`$, giving
 
-\[
-\max_{q=k,\ldots,n}\Pr\{\operatorname{Bin}(q,\phi_t(M/q))\ge k\}.
-\]
+```math
+\max_{q=k,\ldots,n}\Pr\{\mathop{\mathrm{Bin}}\nolimits(q,\phi_t(M/q))\ge k\}.
+```
 
 This repository archives the complete proof manuscript. **Inclusion does not
 constitute an independent referee audit of the general theorem.** In particular,

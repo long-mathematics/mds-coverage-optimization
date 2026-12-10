@@ -8,11 +8,11 @@ The [research note](../notes/mds_open_question_resolutions.pdf) ([LaTeX source](
 
 For $n\ge k\ge2$, integer quota $t\ge2$, and $m=kt+s$, the pair-conditioning argument proves that every global maximizer is uniform on its positive support whenever
 
-$$
+```math
 0\le s\le S_t,
 \qquad
 S_t=\max\left\{3,\left\lfloor\frac{\sqrt{24t+1}-5}{2}\right\rfloor\right\}.
-$$
+```
 
 All maximizing laws are precisely the uniform permutations on support sizes attaining the finite support maximum. For $s\ge4$, the sufficient quota condition is $t\ge\lceil(s+2)(s+3)/6\rceil$. This is an arbitrary-law statement, proved directly for multinomial counts.
 
@@ -34,7 +34,7 @@ The new analytic bound is $\rho q+h-1/4<b_q<\rho q+h+1/4$ for every $q\ge256$, w
 
 For common Gamma shape $\tau>1$, total intensity $M>0$, and risk parameter $\theta>0$, every minimizer has either equal positive coordinates or one light positive coordinate and equal heavier coordinates, with possible zero coordinates. This gives an exact scalar optimization on each support. Shapes $0<\tau\le1$ have a unique full-uniform minimizer.
 
-The two-type, quota-two problem has a complete phase diagram and all boundary equality cases. With $M_0=2.5128624172\ldots$ and $M_*=8.4020630239\ldots$, small budgets always choose one active type; intermediate budgets pass directly from equal rates to one active type; budgets above $M_*$ have an intervening unequal-positive phase. At its upper transition, the unequal allocation and boundary allocation tie. Exact defining equations and the continuous square-root onset are in the note. Numerical root values illustrate the analytic classification.
+The two-type, quota-two problem has a complete phase diagram and all boundary equality cases. With $M_0=2.5128624172\ldots$ and $`M_*=8.4020630239\ldots`$, small budgets always choose one active type; intermediate budgets pass directly from equal rates to one active type; budgets above $`M_*`$ have an intervening unequal-positive phase. At its upper transition, the unequal allocation and boundary allocation tie. Exact defining equations and the continuous square-root onset are in the note. Numerical root values illustrate the analytic classification.
 
 ### Gamma constants
 

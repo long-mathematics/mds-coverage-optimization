@@ -15,10 +15,10 @@ The current PDFs have **21 pages** (Paper I) and **14 pages** (Paper II). Both m
 
 Let $F_\tau$ be the unit-rate Gamma distribution function with common shape $\tau>0$. For independent $B_i$ with success probabilities $F_\tau(\lambda_i)$ and total intensity $\sum_i\lambda_i=M$,
 
-$$
+```math
 \max_{\lambda_i\ge0,\,\sum_i\lambda_i=M}\mathbb P\!\left(\sum_i B_i\ge k\right)
 =\max_{k\le q\le n}\mathbb P\!\left(\mathrm{Bin}(q,F_\tau(M/q))\ge k\right).
-$$
+```
 
 For $\tau>1$, **every maximizer is uniform on its positive support**, with an optimal support size on the right. For $0<\tau<1$, full uniformity is uniquely optimal. At $\tau=1$, full uniformity is uniquely optimal for $k\ge2$, whereas every allocation ties for $k=1$. For $\tau>1,k=1$, optimal support has size one. Integer shapes recover the Poissonized MDS model.
 
@@ -28,10 +28,10 @@ The paper supplies an analytic proof using Bernoulli-shadow equations and a real
 
 For integer $t\ge2$, put $\psi_t(x)=\mathbb P(\mathrm{Poisson}(x)<t)$. Then
 
-$$
+```math
 \min_{\lambda_i\ge0,\,\sum_i\lambda_i=M}\sum_i\psi_t(\lambda_i)
 =\min_{1\le q\le n}\left(n-q+q\psi_t(M/q)\right).
-$$
+```
 
 All minimizers are active-uniform. The optimal support grows through a **proved adjacent-support staircase**, with unique ordered crossings and no skipped supports. At $t=1$, full uniformity is uniquely optimal. Fixed-read transfer, concentration, and calibration guarantees are included as tools for specified sampling laws.
 
