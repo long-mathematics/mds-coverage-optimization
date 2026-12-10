@@ -68,11 +68,7 @@ The new proof uses the following earlier Paper I inputs:
 - the Gamma tail-to-density ratio $`P=(1-F_\tau)/g_\tau`$;
 - the identity
 
-  ```math
-  \eta_\tau(x)=-\frac{xP'(x)}{P(x)}
-              =\frac{x h'(x)}{h(x)},
-  \qquad h=\frac{g_\tau}{1-F_\tau};
-  ```
+  $$\eta_\tau(x)=-\frac{xP'(x)}{P(x)} =\frac{x h'(x)}{h(x)}, \qquad h=\frac{g_\tau}{1-F_\tau};$$
 
 - strict decrease of $`\eta_\tau`$ for $`\tau>1`$;
 - fixed-parameter small- and large-budget asymptotics;
