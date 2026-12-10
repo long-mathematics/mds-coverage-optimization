@@ -8,26 +8,26 @@
 
 ## 1. One-paragraph executive summary
 
-For fixed-read occupancy counts $C\sim\mathrm{Multinomial}(m;p)$, let $R_t(C)=\#\{i:C_i\ge t\}$ count cells recovered at common threshold $t$. The threshold $t=1$ is the classical distinct-outcomes problem: Wong and Yue (1973) proved Schur-concavity of every tail probability, and the same coordinate-swap identity used below gives a particularly sharp first-order proof, including strict derivative ordering on every feasible face and uniqueness of full uniformity. For $t\ge2$, full uniformity can fail, but a short stationarity-plus-curvature argument establishes that **every optimizer of $\mathbb E[\psi(R_t)]$ is uniform on its positive support**, for any nondecreasing utility $\psi$, as soon as some *feasible, positively rewarded* recovery level $k\ge2$ exists. It generalizes exact multinomial MDS success ($\psi(r)=\mathbf1_{\{r\ge k\}}$), gives the exact fixed-read terminal-cloud optimizer for Paper II ($\psi(r)=r$), controls higher factorial moments, yields an exact local-stability test for every active-uniform candidate, and gives a stochastic lower envelope for the full collection time. The higher-threshold mechanism can be read either probabilistically, through **positive pivotal measures + swap-induced exponential tilts + conserved conditional row sums**, or algebraically, through **homogeneity + a tilted-variance Hessian identity + a minimum-block overdispersion contradiction**. The first feasible support is uniquely determined, and there is an explicit sufficient finite-read criterion for eventual full support. What remains open is the middle discrete staircase: pairwise single crossings, adjacent global transitions, and no re-entry.
+For fixed-read occupancy counts $C\sim\mathrm{Multinomial}(m;p)$, let $`R_t(C)=\#\{i:C_i\ge t\}`$ count cells recovered at common threshold $t$. The threshold $t=1$ is the classical distinct-outcomes problem: Wong and Yue (1973) proved Schur-concavity of every tail probability, and the same coordinate-swap identity used below gives a particularly sharp first-order proof, including strict derivative ordering on every feasible face and uniqueness of full uniformity. For $t\ge2$, full uniformity can fail, but a short stationarity-plus-curvature argument establishes that **every optimizer of $\mathbb E[\psi(R_t)]$ is uniform on its positive support**, for any nondecreasing utility $\psi$, as soon as some *feasible, positively rewarded* recovery level $k\ge2$ exists. It generalizes exact multinomial MDS success ($`\psi(r)=\mathbf1_{\{r\ge k\}}`$), gives the exact fixed-read terminal-cloud optimizer for Paper II ($\psi(r)=r$), controls higher factorial moments, yields an exact local-stability test for every active-uniform candidate, and gives a stochastic lower envelope for the full collection time. The higher-threshold mechanism can be read either probabilistically, through **positive pivotal measures + swap-induced exponential tilts + conserved conditional row sums**, or algebraically, through **homogeneity + a tilted-variance Hessian identity + a minimum-block overdispersion contradiction**. The first feasible support is uniquely determined, and there is an explicit sufficient finite-read criterion for eventual full support. What remains open is the middle discrete staircase: pairwise single crossings, adjacent global transitions, and no re-entry.
 
 ## 2. The classical threshold $t=1$: one-sided pivotal tilt
 
 The case $t=1$ is qualitatively easier and should be separated from the higher-threshold theorem. Here
 
-$$
+```math
 R_1(C)=\#\{i:C_i\ge1\}
-$$
+```
 
-is the number of distinct observed cells. Wong and Yue proved that, for every $k$, the tail probability $\Pr(R_1\ge k)$ is Schur-concave in the sampling distribution; see C. K. Wong and P. C. Yue, *A majorization theorem for the number of distinct outcomes in $n$ independent trials*, **Discrete Mathematics 6** (1973), 391--398, DOI: 10.1016/0012-365X(73)90070-8. The swap calculation underlying the present $t\ge2$ proof gives a short self-contained route to the classical result and, more precisely, a strict first-order ordering.
+is the number of distinct observed cells. Wong and Yue proved that, for every $k$, the tail probability $\Pr(R_1\ge k)$ is Schur-concave in the sampling distribution; see C. K. Wong and P. C. Yue, *A majorization theorem for the number of distinct outcomes in $`n`$ independent trials*, **Discrete Mathematics 6** (1973), 391--398, DOI: 10.1016/0012-365X(73)90070-8. The swap calculation underlying the present $t\ge2$ proof gives a short self-contained route to the classical result and, more precisely, a strict first-order ordering.
 
 ### Theorem 0 — $t=1$ strict differential ordering and full uniformity (**classical conclusion; swap proof**)
 
 Let
 
-$$
+```math
 C\sim\mathrm{Multinomial}(m;p),\qquad
 R_1(C)=\#\{i:C_i\ge1\},
-$$
+```
 
 and, for $2\le k\le n$ and $m\ge k$, define
 
@@ -39,9 +39,9 @@ Then:
 
 1. On the relative interior of any face of support size $q\ge k$,
 
-$$
-p_i<p_j\quad\Longrightarrow\quad\partial_iF_k>\partial_jF_k.
-$$
+```math
+p_i\lt p_j\quad\Longrightarrow\quad\partial_iF_k>\partial_jF_k.
+```
 
 Hence the barycenter is the only stationary point of that face.
 
@@ -57,12 +57,12 @@ $$
 
 Let $X\sim\mathrm{Multinomial}(m-1;p)$. Adding one read to cell $i$ increases the distinct-count tail exactly when $X_i=0$ and $R_1(X)=k-1$. Put
 
-$$
+```math
 E_i=\{R_1(X)=k-1,\ X_i=0\},\qquad
 J_i=\Pr(E_i).
-$$
+```
 
-Differentiating the degree-$m$ multinomial polynomial gives
+Differentiating the degree-$`m`$ multinomial polynomial gives
 
 $$
 \partial_iF_k=m(A+J_i),
@@ -94,7 +94,7 @@ Therefore the unique global maximizer has full support, and strict derivative or
 
 ### Monotone-utility extension for $t=1$ (**proved; attainable-level qualification required**)
 
-Let $h:\{0,1,\ldots,n\}\to\mathbb R$ be nondecreasing and write
+Let $`h:\{0,1,\ldots,n\}\to\mathbb R`$ be nondecreasing and write
 
 $$
 d_s=h(s)-h(s-1)\ge0.
@@ -102,9 +102,9 @@ $$
 
 For $m\ge1$, define the first positively rewarded **attainable** higher distinct-count level
 
-$$
+```math
 k_0=\min\{s:2\le s\le\min(m,n),\ d_s>0\},
-$$
+```
 
 when this set is nonempty. For
 
@@ -114,21 +114,21 @@ $$
 
 the same differentiation gives
 
-$$
+```math
 \partial_iF_h=m(A+J_i),\qquad
 J_i=\mathbb E\left[\mathbf1_{\{X_i=0\}}d_{R_1(X)+1}\right].
-$$
+```
 
 If $0<p_i<p_j$ and $\rho=p_i/p_j$, swapping $i,j$ yields
 
-$$
+```math
 \boxed{
 J_i-J_j
 =\mathbb E\left[
 \mathbf1_{\{X_i=0\}}d_{R_1(X)+1}(1-\rho^{X_j})
 \right]\ge0.
 }
-$$
+```
 
 Thus every nondecreasing utility of the number of distinct outcomes is Schur-concave. If $k_0$ exists, then on every $q$-face with $q\ge k_0$ the inequality is strict whenever $p_i<p_j$: choose a positive-mass configuration with exactly $k_0-1$ occupied cells, including $j$, and with $i$ empty. Consequently full uniformity is the unique global maximizer. If $k_0$ does not exist, then all positive utility increments at levels $2,\ldots,\min(m,n)$ vanish, while $R_1(C)\ge1$ surely for $m\ge1$; hence $F_h$ is constant on the simplex. For $m=0$, $R_1=0$ identically.
 
@@ -165,21 +165,21 @@ $$
 
 Let $n\ge2$, $t\ge2$, $m\in\mathbb Z_{\ge0}$, and
 
-$$
+```math
 \Delta_n=\{p=(p_1,\ldots,p_n):p_i\ge0,\ \sum_{i=1}^n p_i=1\},
 \qquad
 C\sim\mathrm{Multinomial}(m;p).
-$$
+```
 
 Set
 
-$$
+```math
 R(C)=\sum_{i=1}^n\mathbf1_{\{C_i\ge t\}},
 \qquad
 F_\psi(p)=\mathbb E_p[\psi(R(C))].
-$$
+```
 
-The reward $\psi:\{0,1,\ldots,n\}\to\mathbb R$ is **nondecreasing**; write
+The reward $`\psi:\{0,1,\ldots,n\}\to\mathbb R`$ is **nondecreasing**; write
 
 $$
 d_j=\psi(j)-\psi(j-1)\ge0\quad (1\le j\le n).
@@ -187,9 +187,9 @@ $$
 
 Define the *first feasible higher-recovery reward level*
 
-$$
+```math
 k_0=\min\{j\in\{2,\ldots,n\}:jt\le m\ \text{and}\ d_j>0\},
-$$
+```
 
 provided the set is nonempty. Write $u_q=(1/q,\ldots,1/q,0,\ldots,0)$, with $q$ positive coordinates.
 
@@ -218,7 +218,7 @@ $$
 
 The positive probabilities on such a support may be arbitrary: these are the **pigeonhole ties**. Higher utility increments at unattainable recovery counts do not affect the objective.
 
-**In particular:** For the single-threshold MDS event $\{R\ge k\}$, $k\ge2$ and $m\ge kt$ imply active-uniformity. When $m<kt$, success is impossible and every allocation ties. For $k=1,m\ge t$, the pigeonhole classification applies and nonuniform ties exist.
+**In particular:** For the single-threshold MDS event $`\{R\ge k\}`$, $k\ge2$ and $m\ge kt$ imply active-uniformity. When $m<kt$, success is impossible and every allocation ties. For $k=1,m\ge t$, the pigeonhole classification applies and nonuniform ties exist.
 
 ## 4. Complete proof of Theorem A
 
@@ -226,19 +226,19 @@ It suffices to analyze the relative interior of a face with $q\ge k_0$ positive 
 
 ### 4.1 Positive pivotal derivatives
 
-Differentiating the degree-$m$ multinomial polynomial gives
+Differentiating the degree-$`m`$ multinomial polynomial gives
 
-$$
+```math
 \partial_iF_\psi(p)=m\,\mathbb E[\psi(R(X+e_i))].
-$$
+```
 
 Adding a read to $i$ affects recovery only at $X_i=a$; the utility change is $d_{R(X)+1}$. Thus
 
-$$
+```math
 \partial_iF_\psi=m(A+J_i),\qquad
 A=\mathbb E[\psi(R(X))],\qquad
 J_i=\mathbb E[\mathbf1_{\{X_i=a\}}d_{R(X)+1}].\tag{4.1}
-$$
+```
 
 At a relative-interior stationary point, the Lagrange multiplier equations imply
 
@@ -250,12 +250,12 @@ $$
 
 At stationarity, define *probability measures*, not merely signed weights,
 
-$$
+```math
 Q_i(x)=\frac{\Pr_p(X=x)\,\mathbf1_{\{x_i=a\}}\,d_{R(x)+1}}{J},
 \qquad
 \mu_{ij}=\mathbb E_{Q_i}[X_j],\qquad
 \alpha_{ij}=\mu_{ij}-a.\tag{4.3}
-$$
+```
 
 Then $\alpha_{ii}=0$ and the fixed-total constraint $\sum_jX_j=m-1$ gives identical row sums
 
@@ -296,9 +296,9 @@ $$
 
 The right derivative is $\alpha_{ij}$, and the tilted derivative is $\alpha_{ji}$. Thus
 
-$$
-\boxed{p_i<p_j\ \Longrightarrow\ \alpha_{ij}>0,\quad\alpha_{ji}<0\qquad(q>k_0).}\tag{4.6}
-$$
+```math
+\boxed{p_i\lt p_j\ \Longrightarrow\ \alpha_{ij}>0,\quad\alpha_{ji}<0\qquad(q>k_0).}\tag{4.6}
+```
 
 **Interpretation:** Conditioned on the *smaller* cell being one count short of recovery, a larger cell has conditional count above $t-1$; reversing the pivotal cell reverses the inequality. Equality of the two pivotal normalizers is what makes the two log-MGF zeros coincide.
 
@@ -310,11 +310,11 @@ $$
 D_vF_\psi=m\sum_i v_iJ_i.
 $$
 
-The score of the degree-$(m-1)$ multinomial polynomial gives, at stationarity,
+The score of the degree-$`(m-1)`$ multinomial polynomial gives, at stationarity,
 
-$$
+```math
 D_vJ_i=J\,\mathbb E_{Q_i}\left[\sum_j\frac{X_jv_j}{p_j}\right].
-$$
+```
 
 Consequently
 
@@ -328,7 +328,7 @@ because the common $a$ term vanishes when $\sum_iv_i=0$.
 
 ### 4.4 Minimum-coordinate-block curvature contradiction
 
-Suppose $q>k_0$ and a nonuniform relative-interior local maximum exists. Let $x=\min_i p_i$, $I=\{i:p_i=x\}$, $r=|I|$, and $\sigma=1-rx>0$. For distinct $i,h\in I$, permutation symmetry gives $\alpha_{ih}=\alpha_{hi}=:\alpha_0$.
+Suppose $q>k_0$ and a nonuniform relative-interior local maximum exists. Let $x=\min_i p_i$, $`I=\{i:p_i=x\}`$, $r=|I|$, and $\sigma=1-rx>0$. For distinct $i,h\in I$, permutation symmetry gives $\alpha_{ih}=\alpha_{hi}=:\alpha_0$.
 
 If $r\ge2$, use $v=e_i-e_h$ in (4.7):
 
@@ -379,11 +379,11 @@ If the support has $q<k_0$, no rewarded second-or-higher recovery level is attai
 
 **Correct:** “Every relative-interior local maximum on a $q$-face with $q\ge k_0$, if any, must be the barycenter.” This is *uniqueness conditional on existence*, not existence.
 
-**Exact counterexample to existence:** Let $m=4$, $t=2$, and take $\psi(r)=\mathbf1_{\{r\ge2\}}$. Then
+**Exact counterexample to existence:** Let $m=4$, $t=2$, and take $`\psi(r)=\mathbf1_{\{r\ge2\}}`$. Then
 
-$$
-F(p)=6\sum_{i<j}p_i^2p_j^2.
-$$
+```math
+F(p)=6\sum_{i\lt j}p_i^2p_j^2.
+```
 
 At the barycenter of a $q$-face,
 
@@ -409,12 +409,12 @@ $$
 
 Substituting into the exact tangent Hessian (4.7), and using $p_j=1/q$, gives for every tangent vector $v$ with $\sum_i v_i=0$,
 
-$$
+```math
 \boxed{
 D_v^2F_\psi(u_q)
 =-mJ\,\frac{q\,[m-1-q(t-1)]}{q-1}\,\lVert v\rVert_2^2.
 }
-$$
+```
 
 Here $J>0$ under the hypotheses of Theorem A, so the sign is completely determined by $m-1-q(t-1)$:
 
@@ -472,7 +472,7 @@ $$
 
 ### 6.1 Paper I: exact fixed-read MDS
 
-Set $\psi(r)=\mathbf1_{\{r\ge k\}}$, with $2\le k\le n$, $m\ge kt$. Write
+Set $`\psi(r)=\mathbf1_{\{r\ge k\}}`$, with $2\le k\le n$, $m\ge kt$. Write
 
 $$
 V_q(m,t,k)=\frac{m!}{q^m}[z^m]
@@ -491,11 +491,11 @@ and *every* optimizer is active-uniform. This is an **exact fixed-read theorem**
 
 Set $\psi(r)=r$, and put $U_{m,t}=n-R(C)$, the number of unrecovered types. For $m\ge2t$,
 
-$$
+```math
 \boxed{
 \min_{p\in\Delta_n}\mathbb E_p U_{m,t}
 =n-\max_{2\le q\le n}q\Pr\!\left(\mathrm{Binomial}(m,1/q)\ge t\right).}
-$$
+```
 
 Every minimizer is active-uniform, and the maximizing support sizes on the right give the full equality class. Small-read cases, $t\ge2$:
 
@@ -574,7 +574,7 @@ $$
 
 This includes all positive moments, increasing convex penalties, and lower bounds on every quantile. In particular,
 
-$$
+```math
 \boxed{
 \mathbb E_pT_p
 \ge
@@ -582,7 +582,7 @@ $$
 =
 \sum_{m\ge0}\left(1-\max_{k\le q\le n}V_q(m,t,k)\right).
 }
-$$
+```
 
 The envelope need not be attained by one fixed distribution $p$: different read budgets can have different optimal supports. Thus $T_\star$ is a universal stochastic benchmark, not necessarily the collection time of a single sampling law.
 
@@ -606,11 +606,11 @@ $$
 
 The bracket is strictly decreasing for $k\ge2$, so $c(q)$ is unimodal as a function of real $q$ and any two discrete maximizers would have to be adjacent. In fact an adjacent tie is impossible. Equality $c(q)=c(q+1)$ would imply
 
-$$
+```math
 \frac{\binom{q+1}{k}}{(q+1)^{kt}}
 =
 \frac{\binom qk}{q^{kt}},
-$$
+```
 
 hence
 
@@ -636,7 +636,7 @@ $$
 
 Success can occur for the first time on read $m+1$ exactly when, after $m$ reads, there are $k-1$ recovered cells and the newly sampled cell currently has count $t-1$. By symmetry under the uniform $q$-support law,
 
-$$
+```math
 \boxed{
 D_q(m)
 =
@@ -645,11 +645,11 @@ D_q(m)
 \binom{q-1}{k-1}
 B_t(z)^{k-1}A_t(z)^{q-k}.
 }
-$$
+```
 
 Equivalently,
 
-$$
+```math
 \boxed{
 D_q(m)
 =
@@ -657,7 +657,7 @@ D_q(m)
 \binom{q-1}{k-1}
 [z^{m-t+1}]B_t(z)^{k-1}A_t(z)^{q-k}.
 }
-$$
+```
 
 Hence for $q<r$,
 
@@ -681,11 +681,11 @@ because forcing every read into one fixed set of $k-1$ cells guarantees failure.
 
 For full support $n$, let $d=n-k+1$. Failure implies that some $d$-set of cells all have counts below $t$. For one fixed such set,
 
-$$
-\Pr(C_j<t\text{ for all cells in the set})
+```math
+\Pr(C_j\lt t\text{ for all cells in the set})
 =
 \frac{m!}{n^m}[z^m]e^{(k-1)z}A_t(z)^d.
-$$
+```
 
 Since the coefficients are nonnegative and $m!/(m-r)!\le m^r$,
 
@@ -718,9 +718,9 @@ $$
 
 guarantees
 
-$$
-\boxed{V_n(m,t,k)>V_q(m,t,k)\quad\text{for every }q<n.}
-$$
+```math
+\boxed{V_n(m,t,k)>V_q(m,t,k)\quad\text{for every }q\lt n.}
+```
 
 Thus one can certify unique full-support optimality at a concrete finite read budget without evaluating all support values.
 
@@ -728,13 +728,13 @@ Thus one can certify unique full-support optimality at a concrete finite read bu
 
 Fix $q\ge k\ge2$ and $t\ge2$, and put $d=(q-k+1)(t-1)$. Coefficient extraction from the failure event $R<k$ yields
 
-$$
+```math
 1-V_q(m,t,k)
 \sim
 \frac{\binom q{k-1}}{((t-1)!)^{q-k+1}(k-1)^d}
 \,m^d\left(\frac{k-1}{q}\right)^m
 \quad(m\to\infty).
-$$
+```
 
 For fixed finite $n$, the exponential base $(k-1)/q$ is strictly smaller for larger supports. Therefore **full support $q=n$ is eventually uniquely optimal** for sufficiently large integer $m$.
 
@@ -742,7 +742,7 @@ For fixed finite $n$, the exponential base $(k-1)/q$ is strictly smaller for lar
 
 For $q<r$, study $\Delta_{q,r}(m)=V_r(m,t,k)-V_q(m,t,k)$ as an integer sequence in $m$ (or a suitable interpolation). Main goals:
 
-1. **Crossing uniqueness:** Do support comparisons change sign at most once, with an ordering determined by the first-feasible coefficients $c(q)$ and eventual large-$m$ behavior?
+1. **Crossing uniqueness:** Do support comparisons change sign at most once, with an ordering determined by the first-feasible coefficients $c(q)$ and eventual large-$`m`$ behavior?
 2. **Adjacent global transitions:** Do globally optimal supports progress only through consecutive integers, with no skipped support?
 3. **No re-entry:** Once support $q$ stops being globally optimal, can it ever return?
 4. **Strictness and ties:** Are global ties only between adjacent supports, with unique crossing budgets and no triple ties? There may be necessary lattice qualifications because $m$ is integer.
@@ -767,9 +767,9 @@ $$
 
 is a homogeneous polynomial of degree $m$. Euler's identity gives
 
-$$
+```math
 \boxed{\nabla^2F(p)\,p=(m-1)\nabla F(p).}
-$$
+```
 
 At an interior stationary point on the simplex, $\nabla F=\lambda\mathbf1$, and Euler's first identity gives $\lambda=mF$. Thus the common-row-sum cancellation can be viewed either as deterministic conservation of the multinomial total or as homogeneity of the objective. The former is the probabilistic realization; the latter is the more portable algebraic abstraction.
 
@@ -793,7 +793,7 @@ $$
 
 A direct score calculation yields
 
-$$
+```math
 \boxed{
 \frac{D_v^2F}{F}
 =
@@ -801,11 +801,11 @@ $$
 -
  m\sum_i\frac{v_i^2}{p_i}.
 }
-$$
+```
 
 The second term is exactly the variance of $S_v$ under the original multinomial law. Hence tangent curvature is a **tilted-versus-untilted variance comparison**.
 
-For the minimum-block direction used in (4.8), with $I=\{i:p_i=x\}$, $|I|=r$, and $Y_I=\sum_{i\in I}Y_i$,
+For the minimum-block direction used in (4.8), with $`I=\{i:p_i=x\}`$, $|I|=r$, and $Y_I=\sum_{i\in I}Y_i$,
 
 $$
 S_v(Y)=\frac{Y_I}{rx}-m.
@@ -841,7 +841,7 @@ Thus the original and exponentially tilted distributions have conditional means 
 
 ### Ingredient D — conservation / homogeneity synchronizes the rows
 
-Under all $Q_i$, the multinomial count vector has the same deterministic total $\sum_jX_j=m-1$, and $X_i=t-1$. Therefore the conditional deviations $\alpha_{ij}$ have a common row sum independent of $i$. At the Hessian level this is exactly the cancellation predicted by Euler homogeneity, $\nabla^2F\,p=(m-1)\nabla F$. The fixed-total identity is therefore the clean probabilistic realization of a more general homogeneous-polynomial constraint. Independent Poisson counts do **not** lie in one homogeneous degree, so this exact Euler synchronization is absent after mixing over total count.
+Under all $Q_i$, the multinomial count vector has the same deterministic total $\sum_jX_j=m-1$, and $X_i=t-1$. Therefore the conditional deviations $\alpha_{ij}$ have a common row sum independent of $i$. At the Hessian level this is exactly the cancellation predicted by Euler homogeneity, $`\nabla^2F\,p=(m-1)\nabla F`$. The fixed-total identity is therefore the clean probabilistic realization of a more general homogeneous-polynomial constraint. Independent Poisson counts do **not** lie in one homogeneous degree, so this exact Euler synchronization is absent after mixing over total count.
 
 ### Ingredient E — a structured minimum-block second variation
 
@@ -865,19 +865,19 @@ $$
 
 The proof uses the common-threshold utility structure through a more primitive property: adding one observation to coordinate $i$ changes the reward on a **single coordinate count layer**. Abstractly, the relevant pattern is
 
-$$
+```math
 f(x+e_i)-f(x)=\mathbf1_{\{x_i=a\}}w_i(x),
-$$
+```
 
 where $w_i(x)\ge0$ and the weights are equivariant under relabeling. The present theorem has $a=t-1$ and $w_i(x)=d_{R(x)+1}$. A fully abstract rigidity theorem would additionally need the positivity, swap-normalizer, nonconstancy, and endpoint-feasibility hypotheses used in Section 4; the display above by itself is **not** asserted to be sufficient.
 
 The single pivotal layer is substantive. If two threshold layers contribute simultaneously, active-uniformity can fail. For example, take $n=8$, $m=14$, and
 
-$$
+```math
 G(p)
 =0.3\,\mathbb E\#\{i:C_i\ge1\}
 +\mathbb E\#\{i:C_i\ge5\}.
-$$
+```
 
 For the two-level allocation
 
@@ -913,7 +913,7 @@ The success polynomials are not generally covered by Lorentzian-polynomial conca
 | **Random read counts / dropout** | Mixing fixed-read objectives over an allocation-independent read-count law preserves symmetry and the common threshold. This is a natural extension containing deterministic read count and Poissonization as special cases. | The mixture is no longer homogeneous of one degree; the Euler/row-sum cancellation breaks. Active-uniformity is **conjectural**, not proved. |
 | **Balanced Turán inducibility** | At the first feasible budget $m=kt$, the polynomial $\binom qk/q^{kt}$ is the same analytic shape that appears in balanced complete-multipartite inducibility. | The relevant Bollobás--Egawa--Harris--Jin conjecture was resolved by [Liu--Ma--Zhu (2026)](https://arxiv.org/abs/2601.10548); do not claim a new inducibility theorem from this specialization. |
 | **Lorentzian-polynomial methods** | Homogeneity and Hessian signatures make the comparison natural. | Some success polynomials have several positive Hessian directions, so they are not Lorentzian; Hodge/Lorentzian concavity does not subsume the present argument. |
-| **Good–Turing seen-$t$-times counts** | Any nondecreasing *utility of the number of $t$-frequent symbols* is covered. | Good–Turing fixed-count MSE is a different, generally nonmonotone statistic: the positive pivot may fail. Do not claim the MSE conjecture is solved. |
+| **Good–Turing seen-$`t`$-times counts** | Any nondecreasing *utility of the number of $`t`$-frequent symbols* is covered. | Good–Turing fixed-count MSE is a different, generally nonmonotone statistic: the positive pivot may fail. Do not claim the MSE conjecture is solved. |
 | **Shotgun sequencing, epidemic/extinction models** | Applies to *genuinely multinomial*, exchangeable one-step count allocations with common threshold. | Overlapping reads, dependencies, different thresholds, branching, and geometric correlations break hypotheses. |
 | **Poisson–binomial comparison / sharpened Kontorovich / 8/9 program** | The exact Bernoulli swap likelihood ratio exists (see below). | No fixed total count, and total variation can involve signed terms; no general extremizer theorem follows yet. |
 | **Luce/Tsetlin, CLIMB, LRU, random-permutation programs** | The exponential-race swap likelihood ratio exists (see below). | No automatic pivotal stationarity or conserved row sum; many stationary-law observables yield vacuous swap equalities. |
@@ -959,11 +959,11 @@ as the primary object. Seek a monotone ratio, total-positivity, variation-dimini
 
 **F. Random read-count active-uniformity (open conjecture).** Let $N$ be an allocation-independent nonnegative integer random variable and optimize
 
-$$
+```math
 \mathbb E\big[\psi(R_t(C^{(N)}))\big]
 =
 \sum_m\Pr(N=m)F_{\psi,m}(p).
-$$
+```
 
 Conjecture, cautiously, that under the same monotonicity/common-threshold hypotheses every global optimizer is still active-uniform. This contains deterministic fixed read count and Poissonized integer-shape sampling as special cases. The present proof does not establish it because mixing degrees destroys the exact Euler/row-sum cancellation. Search first for counterexamples before investing in a proof.
 

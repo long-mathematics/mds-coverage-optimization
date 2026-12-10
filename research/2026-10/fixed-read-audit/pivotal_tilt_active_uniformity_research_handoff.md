@@ -8,27 +8,27 @@
 
 ## 1. One-paragraph executive summary
 
-For fixed-read occupancy counts $C\sim\mathrm{Multinomial}(m;p)$, let $R(C)=\#\{i:C_i\ge t\}$ count cells recovered at common threshold $t\ge2$. A short stationarity-plus-curvature argument establishes that **every optimizer of $\mathbb E[\psi(R)]$ is uniform on its positive support**, for any nondecreasing utility $\psi$, as soon as some *feasible, positively rewarded* recovery level $k\ge2$ exists. It generalizes exact multinomial MDS success ($\psi(r)=\mathbf1_{\{r\ge k\}}$), gives the exact fixed-read terminal-cloud optimizer for Paper II ($\psi(r)=r$), and controls higher factorial moments of recovered-count statistics. The mechanism is a **positive pivotal measure, a coordinate-swap likelihood ratio that is an exponential tilt, strict convexity of a conditional log moment-generating function, a conserved total-count row-sum identity, and a minimum-coordinate-block Hessian contradiction**. This does *not* by itself prove the exact discrete fixed-read support staircase (single crossings, adjacent transitions, no re-entry), which is the main remaining target.
+For fixed-read occupancy counts $C\sim\mathrm{Multinomial}(m;p)$, let $`R(C)=\#\{i:C_i\ge t\}`$ count cells recovered at common threshold $t\ge2$. A short stationarity-plus-curvature argument establishes that **every optimizer of $\mathbb E[\psi(R)]$ is uniform on its positive support**, for any nondecreasing utility $\psi$, as soon as some *feasible, positively rewarded* recovery level $k\ge2$ exists. It generalizes exact multinomial MDS success ($`\psi(r)=\mathbf1_{\{r\ge k\}}`$), gives the exact fixed-read terminal-cloud optimizer for Paper II ($\psi(r)=r$), and controls higher factorial moments of recovered-count statistics. The mechanism is a **positive pivotal measure, a coordinate-swap likelihood ratio that is an exponential tilt, strict convexity of a conditional log moment-generating function, a conserved total-count row-sum identity, and a minimum-coordinate-block Hessian contradiction**. This does *not* by itself prove the exact discrete fixed-read support staircase (single crossings, adjacent transitions, no re-entry), which is the main remaining target.
 
 ## 2. Definitions, scope, and theorem
 
 Let $n\ge2$, $t\ge2$, $m\in\mathbb Z_{\ge0}$, and
 
-$$
+```math
 \Delta_n=\{p=(p_1,\ldots,p_n):p_i\ge0,\ \sum_{i=1}^n p_i=1\},
 \qquad
 C\sim\mathrm{Multinomial}(m;p).
-$$
+```
 
 Set
 
-$$
+```math
 R(C)=\sum_{i=1}^n\mathbf1_{\{C_i\ge t\}},
 \qquad
 F_\psi(p)=\mathbb E_p[\psi(R(C))].
-$$
+```
 
-The reward $\psi:\{0,1,\ldots,n\}\to\mathbb R$ is **nondecreasing**; write
+The reward $`\psi:\{0,1,\ldots,n\}\to\mathbb R`$ is **nondecreasing**; write
 
 $$
 d_j=\psi(j)-\psi(j-1)\ge0\quad (1\le j\le n).
@@ -36,9 +36,9 @@ $$
 
 Define the *first feasible higher-recovery reward level*
 
-$$
+```math
 k_0=\min\{j\in\{2,\ldots,n\}:jt\le m\ \text{and}\ d_j>0\},
-$$
+```
 
 provided the set is nonempty. Write $u_q=(1/q,\ldots,1/q,0,\ldots,0)$, with $q$ positive coordinates.
 
@@ -67,7 +67,7 @@ $$
 
 The positive probabilities on such a support may be arbitrary: these are the **pigeonhole ties**. Higher utility increments at unattainable recovery counts do not affect the objective.
 
-**In particular:** For the single-threshold MDS event $\{R\ge k\}$, $k\ge2$ and $m\ge kt$ imply active-uniformity. When $m<kt$, success is impossible and every allocation ties. For $k=1,m\ge t$, the pigeonhole classification applies and nonuniform ties exist.
+**In particular:** For the single-threshold MDS event $`\{R\ge k\}`$, $k\ge2$ and $m\ge kt$ imply active-uniformity. When $m<kt$, success is impossible and every allocation ties. For $k=1,m\ge t$, the pigeonhole classification applies and nonuniform ties exist.
 
 ## 3. Complete proof of Theorem A
 
@@ -75,19 +75,19 @@ It suffices to analyze the relative interior of a face with $q\ge k_0$ positive 
 
 ### 3.1 Positive pivotal derivatives
 
-Differentiating the degree-$m$ multinomial polynomial gives
+Differentiating the degree-$`m`$ multinomial polynomial gives
 
-$$
+```math
 \partial_iF_\psi(p)=m\,\mathbb E[\psi(R(X+e_i))].
-$$
+```
 
 Adding a read to $i$ affects recovery only at $X_i=a$; the utility change is $d_{R(X)+1}$. Thus
 
-$$
+```math
 \partial_iF_\psi=m(A+J_i),\qquad
 A=\mathbb E[\psi(R(X))],\qquad
 J_i=\mathbb E[\mathbf1_{\{X_i=a\}}d_{R(X)+1}].\tag{3.1}
-$$
+```
 
 At a relative-interior stationary point, the Lagrange multiplier equations imply
 
@@ -99,12 +99,12 @@ $$
 
 At stationarity, define *probability measures*, not merely signed weights,
 
-$$
+```math
 Q_i(x)=\frac{\Pr_p(X=x)\,\mathbf1_{\{x_i=a\}}\,d_{R(x)+1}}{J},
 \qquad
 \mu_{ij}=\mathbb E_{Q_i}[X_j],\qquad
 \alpha_{ij}=\mu_{ij}-a.\tag{3.3}
-$$
+```
 
 Then $\alpha_{ii}=0$ and the fixed-total constraint $\sum_jX_j=m-1$ gives identical row sums
 
@@ -145,9 +145,9 @@ $$
 
 The right derivative is $\alpha_{ij}$, and the tilted derivative is $\alpha_{ji}$. Thus
 
-$$
-\boxed{p_i<p_j\ \Longrightarrow\ \alpha_{ij}>0,\quad\alpha_{ji}<0\qquad(q>k_0).}\tag{3.6}
-$$
+```math
+\boxed{p_i\lt p_j\ \Longrightarrow\ \alpha_{ij}>0,\quad\alpha_{ji}<0\qquad(q>k_0).}\tag{3.6}
+```
 
 **Interpretation:** Conditioned on the *smaller* cell being one count short of recovery, a larger cell has conditional count above $t-1$; reversing the pivotal cell reverses the inequality. Equality of the two pivotal normalizers is what makes the two log-MGF zeros coincide.
 
@@ -159,11 +159,11 @@ $$
 D_vF_\psi=m\sum_i v_iJ_i.
 $$
 
-The score of the degree-$(m-1)$ multinomial polynomial gives, at stationarity,
+The score of the degree-$`(m-1)`$ multinomial polynomial gives, at stationarity,
 
-$$
+```math
 D_vJ_i=J\,\mathbb E_{Q_i}\left[\sum_j\frac{X_jv_j}{p_j}\right].
-$$
+```
 
 Consequently
 
@@ -177,7 +177,7 @@ because the common $a$ term vanishes when $\sum_iv_i=0$.
 
 ### 3.4 Minimum-coordinate-block curvature contradiction
 
-Suppose $q>k_0$ and a nonuniform relative-interior local maximum exists. Let $x=\min_i p_i$, $I=\{i:p_i=x\}$, $r=|I|$, and $\sigma=1-rx>0$. For distinct $i,h\in I$, permutation symmetry gives $\alpha_{ih}=\alpha_{hi}=:\alpha_0$.
+Suppose $q>k_0$ and a nonuniform relative-interior local maximum exists. Let $x=\min_i p_i$, $`I=\{i:p_i=x\}`$, $r=|I|$, and $\sigma=1-rx>0$. For distinct $i,h\in I$, permutation symmetry gives $\alpha_{ih}=\alpha_{hi}=:\alpha_0$.
 
 If $r\ge2$, use $v=e_i-e_h$ in (3.7):
 
@@ -228,11 +228,11 @@ If the support has $q<k_0$, no rewarded second-or-higher recovery level is attai
 
 **Correct:** “Every relative-interior local maximum on a $q$-face with $q\ge k_0$, if any, must be the barycenter.” This is *uniqueness conditional on existence*, not existence.
 
-**Exact counterexample to existence:** Let $m=4$, $t=2$, and take $\psi(r)=\mathbf1_{\{r\ge2\}}$. Then
+**Exact counterexample to existence:** Let $m=4$, $t=2$, and take $`\psi(r)=\mathbf1_{\{r\ge2\}}`$. Then
 
-$$
-F(p)=6\sum_{i<j}p_i^2p_j^2.
-$$
+```math
+F(p)=6\sum_{i\lt j}p_i^2p_j^2.
+```
 
 At the barycenter of a $q$-face,
 
@@ -269,7 +269,7 @@ $$
 
 ### 5.1 Paper I: exact fixed-read MDS
 
-Set $\psi(r)=\mathbf1_{\{r\ge k\}}$, with $2\le k\le n$, $m\ge kt$. Write
+Set $`\psi(r)=\mathbf1_{\{r\ge k\}}`$, with $2\le k\le n$, $m\ge kt$. Write
 
 $$
 V_q(m,t,k)=\frac{m!}{q^m}[z^m]
@@ -288,11 +288,11 @@ and *every* optimizer is active-uniform. This is an **exact fixed-read theorem**
 
 Set $\psi(r)=r$, and put $U_{m,t}=n-R(C)$, the number of unrecovered types. For $m\ge2t$,
 
-$$
+```math
 \boxed{
 \min_{p\in\Delta_n}\mathbb E_p U_{m,t}
 =n-\max_{2\le q\le n}q\Pr\!\left(\mathrm{Binomial}(m,1/q)\ge t\right).}
-$$
+```
 
 Every minimizer is active-uniform, and the maximizing support sizes on the right give the full equality class. Small-read cases, $t\ge2$:
 
@@ -355,13 +355,13 @@ The bracket is strictly decreasing for $k\ge2$, so $c(q)$ is unimodal as a funct
 
 Fix $q\ge k\ge2$ and $t\ge2$, and put $d=(q-k+1)(t-1)$. Coefficient extraction from the failure event $R<k$ yields
 
-$$
+```math
 1-V_q(m,t,k)
 \sim
 \frac{\binom q{k-1}}{((t-1)!)^{q-k+1}(k-1)^d}
 \,m^d\left(\frac{k-1}{q}\right)^m
 \quad(m\to\infty).
-$$
+```
 
 For fixed finite $n$, the exponential base $(k-1)/q$ is strictly smaller for larger supports. Therefore **full support $q=n$ is eventually uniquely optimal** for sufficiently large integer $m$.
 
@@ -369,7 +369,7 @@ For fixed finite $n$, the exponential base $(k-1)/q$ is strictly smaller for lar
 
 For $q<r$, study $\Delta_{q,r}(m)=V_r(m,t,k)-V_q(m,t,k)$ as an integer sequence in $m$ (or a suitable interpolation). Main goals:
 
-1. **Crossing uniqueness:** Do support comparisons change sign at most once, with an ordering determined by the first-feasible coefficients $c(q)$ and eventual large-$m$ behavior?
+1. **Crossing uniqueness:** Do support comparisons change sign at most once, with an ordering determined by the first-feasible coefficients $c(q)$ and eventual large-$`m`$ behavior?
 2. **Adjacent global transitions:** Do globally optimal supports progress only through consecutive integers, with no skipped support?
 3. **No re-entry:** Once support $q$ stops being globally optimal, can it ever return?
 4. **Strictness and ties:** Are global ties only between adjacent supports, with unique crossing budgets and no triple ties? There may be necessary lattice qualifications because $m$ is integer.
@@ -436,7 +436,7 @@ $$
 | **Paper I: fixed-read MDS** | Full optimizer classification and exact finite reduction. | Discrete support staircase not proved. |
 | **Paper II: expected terminal cloud** | Exact fixed-read optimizer and all equality exceptions. | Existing Poissonized support staircase is distinct; no fixed-read staircase yet. |
 | **Coupon collectors and occupancy factorial moments** | Exact finite-sample extremizers of $\mathbb E\binom Rd$, $d\ge2$. | Does not automatically apply to joint path laws or signed risk. Classical full-collection uniformity is not by itself a new novelty claim. |
-| **Good–Turing seen-$t$-times counts** | Any nondecreasing *utility of the number of $t$-frequent symbols* is covered. | Good–Turing fixed-count MSE is a different, generally nonmonotone statistic: the positive pivot may fail. Do not claim the MSE conjecture is solved. |
+| **Good–Turing seen-$`t`$-times counts** | Any nondecreasing *utility of the number of $`t`$-frequent symbols* is covered. | Good–Turing fixed-count MSE is a different, generally nonmonotone statistic: the positive pivot may fail. Do not claim the MSE conjecture is solved. |
 | **Shotgun sequencing, epidemic/extinction models** | Applies to *genuinely multinomial*, exchangeable one-step count allocations with common threshold. | Overlapping reads, dependencies, different thresholds, branching, and geometric correlations break hypotheses. |
 | **Poisson–binomial comparison / sharpened Kontorovich / 8/9 program** | The exact Bernoulli swap likelihood ratio exists (see below). | No fixed total count, and total variation can involve signed terms; no general extremizer theorem follows yet. |
 | **Luce/Tsetlin, CLIMB, LRU, random-permutation programs** | The exponential-race swap likelihood ratio exists (see below). | No automatic pivotal stationarity or conserved row sum; many stationary-law observables yield vacuous swap equalities. |

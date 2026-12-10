@@ -6,9 +6,9 @@ This is stronger than the MDS-only extension we discussed.
 
 Let container $i$ have an arbitrary sampling law $p_i$ on its stored columns, and define its subspace mass
 
-$$
+```math
 \pi_i(U)=\Pr\{g_{\text{sampled from }i}\in U\}.
-$$
+```
 
 Let
 
@@ -20,23 +20,23 @@ be **any exogenous random vector of numbers of reads obtained from the container
 
 Define its joint probability-generating function
 
-$$
+```math
 G_t(z_1,\ldots,z_M)
 =
 \mathbb E\prod_{i=1}^M z_i^{N_i(t)}.
-$$
+```
 
 Then for every proper subspace $U<\mathbb F_q^k$,
 
-$$
+```math
 \Pr(V_t\subseteq U)
 =
 G_t\bigl(\pi_1(U),\ldots,\pi_M(U)\bigr).
-$$
+```
 
 The paper's Möbius identity says that failure to span is the alternating subspace-lattice sum.  Therefore:
 
-$$
+```math
 \boxed{
 \Pr(\tau>t)
 =
@@ -44,9 +44,9 @@ $$
 (-1)^{d(U)-1}q^{\binom{d(U)}2}
 G_t\bigl(\pi_1(U),\ldots,\pi_M(U)\bigr),
 }
-$$
+```
 
-where $d(U)=\operatorname{codim}U$.
+where $`d(U)=\mathop{\mathrm{codim}}\nolimits U`$.
 
 ### Proof
 
@@ -96,33 +96,33 @@ $$
 
 Then
 
-$$
-N_i(t)\sim\operatorname{Poisson}(\lambda_i t),
-$$
+```math
+N_i(t)\sim\mathop{\mathrm{Poisson}}\nolimits(\lambda_i t),
+```
 
 so
 
-$$
+```math
 G_t(z)
 =
 \exp\left(
 -t\sum_i\lambda_i(1-z_i)
 \right).
-$$
+```
 
 Hence
 
-$$
+```math
 \boxed{
 \Pr(\tau>t)
 =
-\sum_{U<F_q^k}
+\sum_{U\lt F_q^k}
 \mu(U)
 \exp\left[
 -t\sum_i\lambda_i(1-\pi_i(U))
 \right],
 }
-$$
+```
 
 with
 
@@ -132,15 +132,15 @@ $$
 
 Integrating gives the exact expected recovery time:
 
-$$
+```math
 \boxed{
 \mathbb E\tau
 =
-\sum_{U<F_q^k}
+\sum_{U\lt F_q^k}
 \frac{\mu(U)}
 {\sum_i\lambda_i(1-\pi_i(U))}.
 }
-$$
+```
 
 This handles simultaneously:
 
@@ -162,7 +162,7 @@ $$
 
 Thus
 
-$$
+```math
 \boxed{
 \mathbb E\tau
 =
@@ -170,21 +170,21 @@ $$
 \frac{\mu(U)}
 {\sum_i\lambda_i\eta_i(1-\pi_i(U))}.
 }
-$$
+```
 
 Even strand-dependent erasure probabilities are straightforward. If strand $j$ in container $i$ is sampled with probability $p_{ij}$ and survives with probability $\eta_{ij}$, define
 
-$$
+```math
 \Lambda_i(U)
 =
 \lambda_i
 \sum_{\substack{j\in P_i\\g_j\notin U}}
 p_{ij}\eta_{ij}.
-$$
+```
 
 Then
 
-$$
+```math
 \boxed{
 \Pr(\tau>t)
 =
@@ -194,7 +194,7 @@ $$
 =
 \sum_U\frac{\mu(U)}{\sum_i\Lambda_i(U)}.
 }
-$$
+```
 
 That is a fairly comprehensive answer to the **nonadaptive** portion of Open Problem 4.
 
@@ -206,20 +206,20 @@ Our supplied theorem should not be presented merely as an MDS corollary.
 
 Let independent blocks satisfy
 
-$$
+```math
 C^{(a)}
 \sim
-\operatorname{Multinomial}
+\mathop{\mathrm{Multinomial}}\nolimits
 (m_a;p^{(a)}),
-$$
+```
 
 with potentially different thresholds $t_a$, and define
 
-$$
+```math
 R_a
 =
 \#\{j:C^{(a)}_j\ge t_a\}.
-$$
+```
 
 Let
 
@@ -231,13 +231,13 @@ be **any coordinatewise nondecreasing utility**.
 
 Then, fixing all blocks except $a$,
 
-$$
+```math
 \psi_a(r)
 =
 \mathbb E[
 \Psi(R_1,\ldots,R_{a-1},r,R_{a+1},\ldots,R_M)
 ]
-$$
+```
 
 is nondecreasing.
 
@@ -247,13 +247,13 @@ Consequently the pivotal-tilt theorem applies separately to each block.
 
 At a global maximizer, every block for which there is a feasible positively rewarded second-or-higher recovery level has
 
-$$
+```math
 \boxed{
 p^{(a)}
 =
 u_{q_a}
 }
-$$
+```
 
 up to a permutation of coordinates.
 
@@ -312,11 +312,11 @@ Suppose subsystem $i$ is in state $r$, and one attempt:
 
 Assume the marginal expected passage costs
 
-$$
+```math
 w_{i,r}
 =
 \frac{c_i}{s_{i,r}}
-$$
+```
 
 are nondecreasing in $r$.
 
@@ -324,7 +324,7 @@ Stop after $k$ total advances.
 
 Then Bellman's equation is
 
-$$
+```math
 V(r_1,\ldots,r_M)
 =
 \min_i
@@ -333,19 +333,19 @@ w_{i,r_i}
 +
 V(r+e_i)
 \right\}.
-$$
+```
 
 Since each chain $w_{i,0},w_{i,1},\ldots$ is ordered, the prefix constraints are automatic.
 
 ### Geometric-ladder scheduling theorem
 
-$$
+```math
 \boxed{
 V(0)=
-\text{sum of the $k$ smallest numbers among all }
+\text{sum of the }k\text{ smallest numbers among all }
 \{w_{i,r}\}.
 }
-$$
+```
 
 And an optimal policy always chooses the currently smallest $w_{i,r_i}$.
 
@@ -357,12 +357,12 @@ $$
 
 hence
 
-$$
+```math
 w_{i,r}
 =
 \frac{c_i n_i}
 {\eta_i(n_i-r)}.
-$$
+```
 
 So rates, erasures and costs all fall under one theorem.
 
@@ -420,24 +420,24 @@ This is a genuine structural necessary condition for one-round perfection.
 
 ## 6. For projective codes this becomes a size-only obstruction
 
-If $G$ is projective, a rank-$r$ block can contain at most
+If $G$ is projective, a rank-$`r`$ block can contain at most
 
-$$
+```math
 [r]_q
 =
 \frac{q^r-1}{q-1}
-$$
+```
 
 columns.
 
 Thus if block $i$ has size $n_i$,
 
-$$
+```math
 r_i\ge
 \ell_q(n_i)
 :=
 \min\{r:[r]_q\ge n_i\}.
-$$
+```
 
 Since
 
@@ -538,13 +538,13 @@ The paper currently illustrates balanced nonexistence with a special $RM(1,3)$ p
 
 Their Lemma II.5 assumes
 
-$$
-\operatorname{rank}G|_J
+```math
+\mathop{\mathrm{rank}}\nolimits G|_J
 \ge
-\operatorname{rank}\widetilde G|_J
+\mathop{\mathrm{rank}}\nolimits\widetilde G|_J
 \qquad
 \forall J\subseteq[n]
-$$
+```
 
 and then obtains pathwise stopping-time domination.
 
@@ -558,15 +558,15 @@ Then the identical coupling proof gives:
 
 If
 
-$$
+```math
 \boxed{
-\operatorname{rank}G|_J
+\mathop{\mathrm{rank}}\nolimits G|_J
 \ge
-\operatorname{rank}\widetilde G|_J
+\mathop{\mathrm{rank}}\nolimits\widetilde G|_J
 \qquad
 \forall J\in\mathcal R,
 }
-$$
+```
 
 then
 
@@ -595,7 +595,7 @@ That is much more tractable than asking for an ordinary MDS code.
 
 ---
 
-# 8. The simplex intermediate-$M$ problem is where the next new calculus should go
+# 8. The simplex intermediate-$`M`$ problem is where the next new calculus should go
 
 The paper's remaining sharp problem is:
 
@@ -613,7 +613,7 @@ Those are exactly the regimes left open in their simplex analysis.
 
 Their exact expansion is
 
-$$
+```math
 \Pr(\tau>t)
 =
 \sum_{d=1}^k
@@ -622,8 +622,8 @@ Z_{d,t},
 \qquad
 Z_{d,t}
 =
-\sum_{\operatorname{codim}U=d}\rho_U^t,
-$$
+\sum_{\mathop{\mathrm{codim}}\nolimits U=d}\rho_U^t,
+```
 
 and Appendix C truncates it after codimension two:
 
@@ -640,12 +640,12 @@ $$
 
 For a layout,
 
-$$
+```math
 \rho_U
 =
 \prod_i
 \frac{|P_i\cap U|}{|P_i|}.
-$$
+```
 
 Swapping $g\in P_a$ with $h\in P_b$ changes only those $U$ containing exactly one of $g,h$. If
 
@@ -663,11 +663,11 @@ $$
 
 and
 
-$$
+```math
 (A-1)(B+1)-AB
 =
 A-B-1.
-$$
+```
 
 So there is an **exact discrete transfer sign rule**.
 
@@ -696,30 +696,30 @@ $$
 
 where
 
-$$
+```math
 B_r(t)
 =
 \sum_{d=1}^r
 (-1)^{d-1}
 q^{\binom d2}
 Z_{d,t}.
-$$
+```
 
 The real task is therefore to control
 
-$$
+```math
 Z_{d,t}
 =
-\sum_{\operatorname{codim}U=d}\rho_U^t
-$$
+\sum_{\mathop{\mathrm{codim}}\nolimits U=d}\rho_U^t
+```
 
 uniformly over partitions.
 
 The paper already computes incidence moments at $d=1,2$.  We should derive, for all $d$,
 
-$$
-\sum_{\operatorname{codim}U=d}\rho_U,
-$$
+```math
+\sum_{\mathop{\mathrm{codim}}\nolimits U=d}\rho_U,
+```
 
 and preferably the first two or three moments of the $\rho_U$'s, from Gaussian-binomial incidence counts.
 

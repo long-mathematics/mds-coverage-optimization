@@ -19,11 +19,11 @@ The two active GitHub manuscripts contain fourteen additional formally stated re
 
 The new allocation range is
 
-$$
+```math
 kt\le m\le kt+S_t,
 \qquad
 S_t=\max\left\{3,\left\lfloor\frac{\sqrt{24t+1}-5}{2}\right\rfloor\right\}.
-$$
+```
 
 Every maximizing law in this range is uniform on its positive support. For a surplus $s\ge4$, the sufficient condition is equivalently $t\ge\lceil(s+2)(s+3)/6\rceil$. The independent support theorem applies throughout $kt\le m<(k+1)t$. On the overlap, the global support winner is unique and nondecreasing with the read budget. In particular, the entire initial support window is globally resolved for quotas two, three and four. Quota two at $m=2k+2$ has a separate support-uniqueness proof. The new arguments do not assert general support uniqueness for $t=2,m=2k+3$ or $t=3,m=3k+3$.
 
@@ -31,9 +31,9 @@ For example, at $k=5,t=2,m=11$, every globally optimal law on any catalogue of s
 
 For the expected-count staircase at threshold two, the analytic bound $\rho q+h-1/4<b_q<\rho q+h+1/4$ holds for every $q\ge256$, where $e^\rho=1+\rho+\rho^2$ and $h=1+1/[2(\rho-1)]$. It forces every support $q\ge257$ to win at an integer budget. Exact rational comparisons provide the remaining witnesses for $1\le q\le256$. This is a complete proof for expected count at threshold two; it does not establish no skips for fixed-read MDS success.
 
-For exponential deficit risk with two quota-two Poisson types, the budget thresholds are $M_0=2.512862417252339\ldots$ and $M_*=8.402063023929755\ldots$. As positive risk aversion increases, $0<M\le M_0$ always favors one active type; $M_0<M\le M_*$ passes directly from equal to one-type allocation; $M>M_*$ passes through an unequal positive phase. The note gives exact root definitions and every boundary tie. At $M=13,\theta=\log10000$, the unique unordered optimum is $(2.8415372838334606\ldots,10.1584627161665394\ldots)$.
+For exponential deficit risk with two quota-two Poisson types, the budget thresholds are $M_0=2.512862417252339\ldots$ and $`M_*=8.402063023929755\ldots`$. As positive risk aversion increases, $`0\lt M\le M_0`$ always favors one active type; $`M_0\lt M\le M_*`$ passes directly from equal to one-type allocation; $M>M_*$ passes through an unequal positive phase. The note gives exact root definitions and every boundary tie. At $M=13,\theta=\log10000$, the unique unordered optimum is $(2.8415372838334606\ldots,10.1584627161665394\ldots)$.
 
-For the Gamma question, $C_*$ denotes the infimum of the elasticity product divided by $\tau-1$ over all $\tau>1$ and positive tail parameters. The shape-one limit supplies an upper bound on this infimum, not a matching universal lower bound. The candidate equality $C_*=0.6321461760496851\ldots$ remains unproved. An exact shape-two example also excludes $2/\pi$ as a universal lower constant.
+For the Gamma question, $`C_*`$ denotes the infimum of the elasticity product divided by $`\tau-1`$ over all $`\tau>1`$ and positive tail parameters. The shape-one limit supplies an upper bound on this infimum, not a matching universal lower bound. The candidate equality $`C_*=0.6321461760496851\ldots`$ remains unproved. An exact shape-two example also excludes $2/\pi$ as a universal lower constant.
 
 ## Exact and asymptotic file recovery
 

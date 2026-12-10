@@ -17,7 +17,7 @@ Both manuscripts are standalone, with principal results stated near the beginnin
 
 The December 2, 2026 research note, **Resolutions and Reductions for MDS Coverage Open Questions** ([PDF](notes/mds_open_question_resolutions.pdf) · [LaTeX](notes/mds_open_question_resolutions.tex)), supplies further proofs alongside the two active papers. It is a supplementary note; the paper sources and public v1 editions retain their stated scope.
 
-- **Fixed-read allocation:** for every $n\ge k\ge2$ and $t\ge2$, every optimizer is active-uniform at $m=kt+s$ for $0\le s\le S_t$, where $S_t=\max\{3,\lfloor(\sqrt{24t+1}-5)/2\rfloor\}$.
+- **Fixed-read allocation:** for every $n\ge k\ge2$ and $t\ge2$, every optimizer is active-uniform at $m=kt+s$ for $0\le s\le S_t$, where $S_t=\max\lbrace 3,\lfloor(\sqrt{24t+1}-5)/2\rfloor\rbrace$.
 - **Fixed-read support phases:** the uniform-support winner is unique and nondecreasing for $kt\le m<(k+1)t$. Combined with the allocation theorem this gives global uniqueness on the overlapping range. Quota two at $m=2k+2$ also has a unique global optimizer up to permutation.
 - **Integer expected coverage:** every support occurs at an integer budget when $t=2$, with an analytic infinite-range proof and an exact finite certificate.
 - **Exponential deficit risk:** every optimizer has at most one light positive coordinate for common Gamma shape above one; the two-type, quota-two problem has a complete phase diagram for every positive budget and risk parameter.
@@ -30,8 +30,8 @@ The [updated open-question ledger](docs/OPEN_QUESTIONS.md) records the remaining
 Let $F_\tau$ be the unit-rate Gamma distribution function with common shape $\tau>0$, let $1\le k\le n$, and let $M>0$. For independent $B_i$ with success probabilities $F_\tau(\lambda_i)$ and total intensity $\sum_i\lambda_i=M$,
 
 $$
-\max_{\lambda_i\ge0,\,\sum_i\lambda_i=M}\mathbb P\!\left(\sum_i B_i\ge k\right)
-=\max_{k\le q\le n}\mathbb P\!\left(\mathrm{Bin}(q,F_\tau(M/q))\ge k\right).
+\max_{\lambda_i\ge0,\thinspace \sum_i\lambda_i=M}\mathbb P\negthinspace \left(\sum_i B_i\ge k\right)
+=\max_{k\le q\le n}\mathbb P\negthinspace \left(\mathrm{Bin}(q,F_\tau(M/q))\ge k\right).
 $$
 
 For $\tau>1$, **every maximizer is uniform on its positive support**, with an optimal support size on the right. For $0<\tau<1$, full uniformity is uniquely optimal. At $\tau=1$, full uniformity is uniquely optimal for $k\ge2$, whereas every allocation ties for $k=1$. For $\tau>1,k=1$, optimal support has size one. Integer shapes recover the Poissonized MDS model.
@@ -39,7 +39,7 @@ For $\tau>1$, **every maximizer is uniform on its positive support**, with an op
 For $\tau>1$ and $2\le k\le n$, write
 
 $$
-V_q(M)=\mathbb P\!\left(\mathrm{Bin}(q,F_\tau(M/q))\ge k\right),
+V_q(M)=\mathbb P\negthinspace \left(\mathrm{Bin}(q,F_\tau(M/q))\ge k\right),
 \qquad c(q)=\frac{\binom qk}{q^{\tau k}},
 $$
 
@@ -65,7 +65,7 @@ The proof combines Gamma cumulative-hazard geometry, a strict quantile-ratio com
 For integer $t\ge2$, put $\psi_t(x)=\mathbb P(\mathrm{Poisson}(x)<t)$. Then
 
 $$
-\min_{\lambda_i\ge0,\,\sum_i\lambda_i=M}\sum_i\psi_t(\lambda_i)
+\min_{\lambda_i\ge0,\thinspace \sum_i\lambda_i=M}\sum_i\psi_t(\lambda_i)
 =\min_{1\le q\le n}\left(n-q+q\psi_t(M/q)\right).
 $$
 
